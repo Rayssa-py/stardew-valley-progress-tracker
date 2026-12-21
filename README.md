@@ -87,7 +87,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] 27 recados secretos do Vale e 11 fragmentos do diário da Ilha, com checklist e pistas.
 - [x] Maestrias, livros e itens especiais; construções e melhorias da casa.
 - [x] Pedidos do Sr. Qi e conquistas oficiais.
-- [x] Importação **parcial** de saves XML e restauração de backup JSON, com prévia e confirmação. Catálogos de IDs do jogo ainda pendentes.
+- [x] Importação ampliada de saves XML e restauração de backup JSON, com prévia e confirmação. Catálogos de IDs do jogo ampliados; validação de saves reais pendente.
 - [x] Exportação/backup JSON do progresso da fazenda ativa; exclusão de conta publicada e testada pela desenvolvedora.
 - [x] Página de privacidade/créditos e roteiro de validação; revisão para lançamento público pendente.
 
@@ -227,9 +227,9 @@ aos respectivos titulares de direitos autorais.
 
 ## 🌻 Preparação para lançamento — versão candidata
 
-- **Perfil → Dados da fazenda:** backup JSON, restauração de backup com confirmação e importação parcial local do arquivo XML completo do Stardew Valley (nome + número, não SaveGameInfo). Importa níveis, amizades, nível da casa, data e recados/fragmentos reconhecidos, sem reduzir níveis, corações ou marcações existentes na importação de jogo. A restauração JSON substitui apenas o progresso da fazenda ativa; não inclui avatar, conta, tokens ou dados de outras fazendas. Exporte antes de restaurar. Arquivos de mods, multiplayer e outros campos/IDs exigem validação adicional. O arquivo original não é alterado nem enviado ao banco. [Onde encontrar o save](https://pt.stardewvalleywiki.com/Jogos_salvos).
+- **Perfil → Dados da fazenda:** backup JSON, restauração de backup com confirmação e importação parcial local do arquivo XML completo do Stardew Valley (nome + número, não SaveGameInfo). Importa níveis, amizades, nível da casa, data, recados/fragmentos, remessas, pesca, pratos, fabricação, doações, entregas padrão compatíveis, total histórico de nozes e frutas-estrela/edifícios de perfeição reconhecidos, sem reduzir níveis, corações ou marcações existentes na importação de jogo. A restauração JSON substitui apenas o progresso da fazenda ativa; não inclui avatar, conta, tokens ou dados de outras fazendas. Exporte antes de restaurar. O importador usa somente o jogador principal; mods, farmhands, conjuntos remisturados, metas de monstros, nozes individuais e campos desconhecidos não são importados automaticamente. O arquivo original não é alterado nem enviado ao banco. [Onde encontrar o save](https://pt.stardewvalleywiki.com/Jogos_salvos).
 - **Calendário e início:** data informada por fazenda, recomendações de aniversários, eventos, peixes, amizades e entregas padrão pendentes; disponibilidade real depende de clima e desbloqueios.
-- **Navegação:** menu recolhível no celular, atalhos de teclado, foco visível, layout de cartões adaptável e opção de menu em inglês. O conteúdo completo permanece em português. A seção de habitantes adicionais não altera as 34 amizades da perfeição; horários semanais e de chuva foram ampliados onde há dados, mas não constituem agenda exaustiva.
+- **Navegação:** menu recolhível no celular, atalhos de teclado, foco visível, layout de cartões adaptável e opção de menu em inglês. O conteúdo completo permanece em português. A seção de habitantes adicionais não altera as 34 amizades da perfeição; horários semanais e de chuva, consultas médicas, datas de festivais e cartões dos 12 habitantes sem amizade foram ampliados; não constituem agenda exaustiva.
 - **PWA:** manifesto e ícones originais de 192/512 px, service worker com página de contingência sem conexão. Instalação depende do navegador (menu Instalar aplicativo/Adicionar à tela inicial). Não armazena dados privados nem supõe funcionamento offline da autenticação.
 - **Gravação concorrente:** atualização com comparação de `updated_at`; se outra aba salvou, o site impede a sobrescrita, sinaliza conflito e orienta exportar/recarregar. Feche versões antigas do site, que não aplicam essa proteção. Nenhuma nova coluna SQL é necessária.
 - **Privacidade e créditos:** [página inicial](privacidade.html), com aviso inicial para revisão pela responsável; não representa certificação jurídica. Definir canal privado de contato e revisar políticas de retenção antes do lançamento público.
@@ -256,4 +256,16 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 - [ ] Revisar ilustrações originais, traduções dos catálogos, detalhes de horários especiais e privacidade; definir domínio próprio se desejado.
 - [ ] Criar Release v1.0.0 somente após a validação final.
 
-A revisão de segurança acima é uma inspeção do código, não uma auditoria do projeto Supabase publicado. Não foi possível executar testes visuais no navegador local deste ambiente.
+A revisão de segurança acima é uma inspeção do código, não uma auditoria do projeto Supabase publicado. O Chromium local não estava operacional. A validação automatizada em navegador foi configurada no GitHub Actions com Supabase simulado; veja os resultados na aba Actions. A validação de segurança real continua pendente.
+
+
+
+## 🌻 Evolução da versão candidata (21/12/2026)
+
+- Importação com correspondências para os 154 itens de remessa, 72 peixes, 81 pratos, 149 receitas de fabricação e 95 itens de museu. Os testes verificam a cobertura dos nomes locais; não garantem compatibilidade de todos os códigos com saves reais. A prévia indica códigos desconhecidos e a confirmação preserva as marcações anteriores. Não requer nova migração SQL.
+- Horários: escolha a data da consulta (por padrão, a data do calendário da fazenda), clima e ano; consultas médicas, festivais principais, disponibilidade de Kent e trechos semanais têm tratamento específico. Os outros 12 moradores sem amizade agora têm fichas consultáveis; horários especiais, eventos de amizade e outras exceções ainda não são simulados integralmente.
+- Ajustes móveis: áreas de toque, diálogo de horários, quebra de textos e prévia da importação; teste automatizado de 12 abas em 320, 360, 768 e 1280 px, ainda a confirmar no Actions.
+- [Relatório e roteiro de validação](docs/validacao-v1.md) com resultados efetivamente obtidos e testes manuais pendentes.
+- [Notas para lançamento e divulgação](docs/lancamento-v1.md). A tag estável v1.0.0 será criada somente após aprovação dos testes reais.
+
+Execute `node tests/lancamento.mjs` e `node tests/importacao.mjs` com Node 24 e Python 3. Para testes do navegador simulado, consulte o roteiro.

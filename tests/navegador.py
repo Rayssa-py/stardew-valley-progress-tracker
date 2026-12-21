@@ -1,0 +1,86 @@
+"""Teste local com Supabase simulado. Não usa contas, banco ou arquivos reais."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from functools import partial
+from playwright.sync_api import sync_playwright
+import os
+
+ARTIFACT = os.environ.get("ARTIFACT_DIR")
+if ARTIFACT: Path(ARTIFACT).mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}"
+mock = '''
+const user={id:"test-user",user_metadata:{nome:"Teste"}};
+const farm={id:"12345678-1234-1234-1234-123456789012",user_id:user.id,player_name:"Teste",farm_name:"Quinta de teste",farm_type:"padrao",pet:"gato",avatar:{}};
+let state=JSON.parse(sessionStorage.getItem("test-state")||"{}");
+function query(table){let row;const q={select(){return q},eq(){return q},order(){return q},update(value){row=value;return q},insert(value){row=value;return q},async maybeSingle(){if(row){sessionStorage.setItem("test-state",JSON.stringify(row.state));state=row.state}return {data:table==="farms"?farm:{state,updated_at:"2026-12-21T00:00:00Z"},error:null}},async single(){return q.maybeSingle()}};return q}
+export const supabase={auth:{getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null})},from:query};
+'''
+tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu"]
+try:
+ with sync_playwright() as p:
+  executable = os.environ.get("CHROMIUM_BIN")
+  browser = p.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
+  page = browser.new_page(viewport={"width": 1280, "height": 850}, service_workers="block")
+  errors = []
+  page.on("pageerror", lambda e: errors.append(str(e)))
+  def route(r):
+   if "/js/supabase.js" in r.request.url and r.request.url.startswith(base):
+    r.fulfill(content_type="application/javascript", body=mock)
+   elif r.request.url.startswith(base): r.continue_()
+   else: r.abort()
+  page.route("**/*",route)
+  page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#inicio")
+  page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
+  results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
+  d=results["data"]; m=results["merged"]
+  assert set(d["collections"]["shipping"])=={"Chirívia","Cenoura"},d
+  assert set(d["collections"]["fishing"])=={"Baiacu","Gobi"},d
+  assert d["collections"]["cooking"]==["Ovo Frito"]
+  assert d["collections"]["crafting"]==["Baú"]
+  assert d["museum"]==["Pergaminho dos Anões I"]
+  assert d["bundles"]=={"summer-forage":[1]},d["bundles"]
+  assert m["counts"]["walnuts"]==20 and results["invalid"]
+  page.evaluate("location.hash='perfil'")
+  page.locator("#data-management details").first.locator("summary").click()
+  page.locator("#progress-file").set_input_files(str(ROOT/"tests/save-fixture.xml"))
+  page.locator("#import-preview").wait_for(state="visible")
+  assert "Remessas: 2" in page.locator("#import-preview").inner_text()
+  page.once("dialog",lambda d:d.accept())
+  with page.expect_navigation(wait_until="load"):
+   page.locator("#apply-import").click()
+  page.locator("#painel-dashboard").wait_for(state="visible")
+  state=page.evaluate("JSON.parse(sessionStorage.getItem('test-state'))")
+  assert state["catalogs"]["shipping"]["selected"]==["Chirívia","Cenoura"]
+  print("OK: DOMParser real, prévia e confirmação com persistência simulada")
+  if ARTIFACT: page.screenshot(path=str(Path(ARTIFACT)/"perfil.png"),full_page=False)
+  for w in [320,360,768,1280]:
+   page.set_viewport_size({"width":w,"height":850})
+   for tab in tabs:
+    page.evaluate("(tab)=>location.hash=tab",tab)
+    page.locator("#"+tab).wait_for(state="visible")
+    dimensions=page.evaluate("({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
+    assert dimensions["scroll"]<=dimensions["w"]+2,(w,tab,dimensions)
+   print(f"OK: {w}px, 12 abas sem rolagem horizontal")
+   if ARTIFACT and w in (360,1280):
+    page.evaluate("location.hash='inicio'")
+    page.locator("#inicio").wait_for(state="visible")
+    page.screenshot(path=str(Path(ARTIFACT)/f"inicio-{w}.png"),full_page=False)
+  page.evaluate("location.hash='relacionamentos'")
+  page.locator("#villagers button", has_text="Horários e locais").first.click()
+  assert page.locator("#schedule-dialog").is_visible()
+  assert "Abigail" in page.locator("#schedule-title").inner_text()
+  assert "Consulta" in page.locator("#schedule-reference").inner_text()
+  page.keyboard.press("Escape")
+  assert not page.locator("#schedule-dialog").is_visible()
+  page.locator("#special-residents button").first.click()
+  assert "Passarinha" in page.locator("#schedule-title").inner_text()
+  page.keyboard.press("Escape")
+  assert not errors, errors
+  print("OK: rotinas, diálogo por teclado e ausência de erros JS")
+  browser.close()
+finally:
+ server.shutdown()

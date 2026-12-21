@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SaveGame>
+ <player>
+  <name>Teste</name><farmName>Quinta de teste</farmName><farmingLevel>10</farmingLevel><fishingLevel>7</fishingLevel>
+  <basicShipped>
+   <item><key><string>(O)24</string></key><value><int>12</int></value></item>
+   <item><key><string>Carrot</string></key><value><int>2</int></value></item>
+   <item><key><string>(BC)24</string></key><value><int>1</int></value></item>
+   <item><key><string>188</string></key><value><int>0</int></value></item>
+  </basicShipped>
+  <fishCaught>
+   <item><key><string>(O)128</string></key><value><ArrayOfInt><int>2</int><int>15</int></ArrayOfInt></value></item>
+   <item><key><string>Goby</string></key><value><ArrayOfInt><int>1</int><int>10</int></ArrayOfInt></value></item>
+   <item><key><string>129</string></key><value><ArrayOfInt><int>0</int><int>10</int></ArrayOfInt></value></item>
+  </fishCaught>
+  <recipesCooked><item><key><string>194</string></key><value><int>1</int></value></item></recipesCooked>
+  <craftingRecipes>
+   <item><key><string>Chest</string></key><value><int>4</int></value></item>
+   <item><key><string>Furnace</string></key><value><int>0</int></value></item>
+  </craftingRecipes>
+  <friendshipData><item><key><string>Abigail</string></key><value><Friendship><Points>1250</Points></Friendship></value></item></friendshipData>
+  <secretNotesSeen><int>1</int><int>1004</int></secretNotesSeen>
+ </player>
+ <year>2</year><dayOfMonth>4</dayOfMonth><currentSeason>spring</currentSeason>
+ <goldenWalnuts>3</goldenWalnuts><goldenWalnutsFound>20</goldenWalnutsFound>
+ <bundleData>
+  <item><key><string>Crafts Room/14</string></key><value><string>Summer Foraging/O 496 30/396 1 0 398 1 0 402 1 0/3</string></value></item>
+  <item><key><string>Pantry/0</string></key><value><string>Spring Crops/O 465 20/Carrot 1 0 188 1 0 190 1 0 192 1 0/0</string></value></item>
+ </bundleData>
+ <locations>
+  <GameLocation><name>ArchaeologyHouse</name><museumPieces><item><key><Vector2><X>1</X><Y>2</Y></Vector2></key><value><string>(O)96</string></value></item></museumPieces></GameLocation>
+  <GameLocation><name>CommunityCenter</name><bundles>
+   <item><key><int>14</int></key><value><ArrayOfBoolean><boolean>true</boolean><boolean>false</boolean><boolean>false</boolean></ArrayOfBoolean></value></item>
+   <item><key><int>0</int></key><value><ArrayOfBoolean><boolean>true</boolean><boolean>true</boolean><boolean>true</boolean><boolean>true</boolean></ArrayOfBoolean></value></item>
+  </bundles></GameLocation>
+ </locations>
+</SaveGame>

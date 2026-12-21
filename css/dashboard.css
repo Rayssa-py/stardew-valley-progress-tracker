@@ -152,3 +152,35 @@ a.villager-emblem:hover{border-color:var(--green-dark);box-shadow:0 2px 0 #7b925
 @media(max-width:360px){.app .sidebar nav{grid-template-columns:1fr}.calendar-day span{font-size:8px}.calendar-day{padding:2px}.schedule-timeline li{grid-template-columns:55px minmax(0,1fr);gap:.4rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .nav-language{display:grid;gap:4px;font-size:12px}.nav-language select{max-width:100%;background:#fff6db;color:#4b2b17;padding:6px;border-radius:4px}
+
+
+/* Prévia e datas de rotina; tamanhos de toque e textos em telas estreitas. */
+.import-preview{display:grid;gap:5px;padding:12px 12px 12px 30px;margin:8px 0;background:#fff8e6;border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+#schedule-day,#schedule-year{width:92px}
+#schedule-dialog{width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:var(--paper);border:3px solid var(--wood);border-radius:7px;padding:clamp(12px,3vw,24px)}
+#schedule-dialog::backdrop{background:#2e231bb8}
+#schedule-reference{margin:.8rem 0}
+.schedule-timeline li{grid-template-columns:minmax(72px,auto) minmax(0,1fr);overflow-wrap:anywhere}
+#schedule-filters label{display:inline-block}
+#schedule-filters select{max-width:100%}
+main,section,.card,.room,.bundle,.guide-card,.villager,.exp-card{min-width:0}
+@media(max-width:760px){
+ .app .sidebar nav button,.primary,.secondary,.season-button,.mobile-menu{min-height:44px}
+ .sidebar-bottom a,.sidebar-bottom button{min-height:44px;display:flex;align-items:center}
+ .catalog-header{flex-wrap:wrap}
+ .filter input[type=search]{width:100%;flex:1 1 180px}
+ .calendar-day{overflow:hidden}
+ .calendar-day span{max-width:100%;overflow-wrap:anywhere}
+ .guide-info,.guide-link{white-space:normal;min-height:36px;text-align:left}
+ #schedule-dialog .filter{gap:8px}
+}
+@media(max-width:400px){
+ main{padding-inline:10px}
+ .filter label,.filter input:not([type=number]),.filter select{max-width:100%;min-width:0}
+ .calendar-panel{padding:7px}
+ .calendar-day{min-height:54px}
+ .calendar-day span{font-size:9px;line-height:1.15}
+ .calendar-week{font-size:9px}
+ .overview progress{min-width:60px}
+ .schedule-timeline li{padding:.45rem;gap:.45rem}
+}

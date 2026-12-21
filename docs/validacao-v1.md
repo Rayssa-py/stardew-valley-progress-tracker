@@ -1,0 +1,47 @@
+# Relatório e roteiro de validação — versão candidata 1.0
+
+## Estado da revisão (21/12/2026)
+
+| Teste | Resultado |
+|---|---|
+| Sintaxe dos módulos JS e service worker | Aprovado localmente (Node 24) |
+| IDs HTML sem duplicatas (login, seletor, editor e dashboard) | Aprovado localmente |
+| Backup, normalização de data, preservação de dados, importação seletiva | Aprovado localmente com dados sintéticos |
+| Cobertura dos catálogos: 154 remessas, 72 peixes, 81 pratos, 149 artesanatos, 95 doações | Aprovado: todos os nomes locais têm correspondência; não equivale a teste de cada código em save real |
+| XML sintético com IDs qualificados, quantidades positivas, museu, nozes e ordem de entregas | Aprovado: XML validado por Python e adaptado para o teste JS |
+| Fichas: festival, consulta médica, Kent no ano 1 e habitantes adicionais | Aprovado por teste unitário |
+| Browser com XML via DOMParser, interface 320/360/768/1280, diálogo e gravação simulada | Roteiro automatizado criado; execução local bloqueada por Chromium indisponível. Ver resultado da aba Actions |
+| Login, confirmação, Google, reenvio, recuperação, exclusão de conta | Confirmado anteriormente pela desenvolvedora |
+| Supabase publicado: RLS, concorrência real, remoção em cascata | Pendente de validação em contas descartáveis |
+| Instalação PWA em Android e iOS e navegação sem conexão | Pendente em dispositivos reais |
+| Importação de save real 1.6 e multiplayer | Pendente |
+| Revisão final de privacidade/contato e publicação v1.0.0 | Pendente |
+
+## Testes automatizados
+
+Na raiz: `node tests/lancamento.mjs` e `node tests/importacao.mjs` (Node 24 e Python 3).
+Para o browser: `pip install playwright`, `python -m playwright install chromium` e `python tests/navegador.py`.
+O navegador só usa um servidor local e uma simulação do Supabase; nenhum dado privado é necessário. O arquivo de teste XML é inteiramente fictício. A execução também está configurada no GitHub Actions. As imagens produzidas pela CI usam dados fictícios e não representam a conta real da responsável.
+
+## Testes manuais antes de lançar
+
+Use duas contas de teste A e B e quaisquer fazendas descartáveis, nunca a conta principal. Não publique arquivos de save nem e-mails em issues.
+
+1. A: cadastre duas fazendas. Marque itens diferentes, recarregue e alterne entre elas. Confirme que as marcações permanecem independentes.
+2. A: exporte JSON da fazenda de teste. Importe um save 1.6 de teste e confira a prévia por categoria com o jogo. Aplique e recarregue; importe a mesma vez novamente e confirme que não há duplicações. Restaure o backup e compare as marcações.
+3. B: abra o link de dashboard da fazenda de A sem alterar o identificador; deve ser negado/redirecionado. Confirme que as fazendas de A não aparecem na lista de B. Faça a prova inversa. No Supabase, confira que RLS está ativo nas tabelas de fazenda/progresso e que as políticas correspondem às migrações; a ausência de dados na interface, sozinha, não prova RLS.
+4. A: abra a mesma fazenda em duas abas. Salve uma alteração na primeira, depois outra na segunda sem recarregar. A segunda deve indicar conflito e não sobrescrever a primeira. Exporte a alteração local, recarregue e reconcilie manualmente.
+5. A: depois de exportar backups, exclua somente A. Confirme que seus registros desapareceram das tabelas de perfis/progresso no Supabase e que B permanece funcionando. Tokens já emitidos e backups operacionais exigem revisão adicional.
+6. Teste login e recuperação em navegador sem sessão; confirme redirecionamento publicado; teste os principais controles de todas as abas em um celular real e no desktop, incluindo teclado, foco e leitura de rótulos.
+7. Android e iOS: instalar/adicionar à tela inicial pelo navegador, abrir, atualizar, desligar a rede e confirmar página de contingência sem exibir dados privados. Reativar a rede e confirmar sincronização. Não se promete funcionamento offline completo.
+8. Revise os horários sazonais e fontes de todos os catálogos; confira o aviso de privacidade, retenção e um canal privado de contato apropriado antes de divulgar. Só publique a versão estável quando os bloqueadores estiverem resolvidos.
+
+## Limites do importador
+
+- IDs de objeto com ou sem prefixo (O), receitas por nome interno e contagens positivas; IDs de mods e códigos desconhecidos são ignorados.
+- Importa o jogador principal do XML, não escolhe farmhands. Dados de mundo são lidos somente das estruturas reconhecidas.
+- Entregas padrão são importadas se as exigências originais no XML corresponderem exatamente às do catálogo, sem mudar a rota escolhida; conjuntos remisturados/Joja e dados ambíguos continuam manuais.
+- Nozes: total histórico como saldo não identificado, sem inferir coordenadas ou gastar moeda. Metas de monstros, renúncias, construções fora das metas e outros dados não reconhecidos continuam manuais. Frutas-estrela e construções de perfeição são importadas quando suas flags/tipos reconhecidos estão presentes.
+- O merge aumenta ou preserva marcações, não é espelho exato do jogo. Para remover dados incorretos, use controles manuais ou restaure um backup. Não compartilhe o arquivo privado.
+
+Referências factuais: [IDs 1.6](https://stardewvalleywiki.com/Modding:Migrate_to_Stardew_Valley_1.6), [receitas](https://stardewvalleywiki.com/Modding:Recipe_data), [conjuntos](https://stardewvalleywiki.com/Modding:Bundles), [IDs PT/EN](https://psverso.com.br/guias/stardew-valley-id-dos-itens/), [IDs complementares](https://nyxoo.com/wiki/stardew/item-codes/), [Stardew Checkup](https://github.com/MouseyPounds/stardew-checkup) (referência de formato XML), [clínica](https://stardewvalleywiki.com/Clinic), [moradores](https://stardewvalleywiki.com/Villagers), [Harvey](https://stardewvalleywiki.com/Harvey), [Robin](https://stardewvalleywiki.com/Robin), [Gunther](https://stardewvalleywiki.com/Gunther), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild).

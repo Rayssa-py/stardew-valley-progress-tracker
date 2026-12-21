@@ -1,9 +1,9 @@
-import {mountLaunch} from "./lancamento.js?v=17";
+import {mountLaunch} from "./lancamento.js?v=18";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
 import {mountSkills} from "./habilidades.js?v=13";
 import {mountCenter} from "./centro-avancado.js?v=17";
-import {mountSchedules} from "./rotinas-dados.js?v=17";
+import {mountSchedules} from "./rotinas-dados.js?v=18";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
@@ -12,7 +12,7 @@ import {mountGuides} from "./guias.js?v=11";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=17";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=18";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
@@ -147,7 +147,7 @@ $("gift-search").addEventListener("input",renderGifts);
 $("gift-close").addEventListener("click",()=>$("gift-dialog").close());
 $("gift-dialog").addEventListener("close",()=>{activeVillager=null});
 
-const schedulesUI=mountSchedules({wiki:villagerWiki});
+const schedulesUI=mountSchedules({wiki:villagerWiki,getDate:()=>state.gameDay});
 function renderVillagers(){
  for(const v of villagers){
   const box=create("article","villager");const head=create("div","villager-head");const initials=create("a","villager-emblem");initials.href=villagerWiki(v.id);initials.target="_blank";initials.rel="noopener noreferrer";initials.setAttribute("aria-label","Consultar retrato oficial de "+v.name+" na Wiki");initials.title="Ilustração original — abrir retrato oficial na Wiki";initials.append(genericPortrait(v.id));const title=create("h3","",v.name);head.append(initials,title);
@@ -253,3 +253,4 @@ $("btn-sair").addEventListener("click",async()=>{
 });
 supabase.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){rev=saved;location.replace(login)}});
 init().catch(()=>{$("carregando").textContent="Não foi possível carregar a fazenda. Atualize a página para tentar novamente."});
+

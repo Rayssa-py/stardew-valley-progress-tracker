@@ -1,8 +1,6 @@
 // Execute: node tests/lancamento.mjs
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
-const source=await readFile(new URL("../js/lancamento-dados.js",import.meta.url),"utf8");
-const {normalizeDay,readBackup,backupFile,mergeGameSave,readGameSave}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+import {normalizeDay,readBackup,backupFile,mergeGameSave,readGameSave} from "../js/lancamento-dados.js";
 const xmlNode=(localName,textContent="",children=[])=>({localName,textContent,children});
 const n=xmlNode;
 const player=n("player","",[n("name","Teste"),n("farmName","Teste"),n("farmingLevel","10"),n("combatLevel","4"),n("friendshipData","",[n("item","",[n("key","",[n("string","Abigail")]),n("value","",[n("Friendship","",[n("Points","1250")])])])]),n("houseUpgradeLevel","2"),n("secretNotesSeen","",[n("int","13"),n("int","1004")])]);
@@ -19,3 +17,4 @@ assert.equal(merged.skills.levels.cultivo,10);assert.equal(merged.skills.levels.
 assert.deepEqual(merged.notes.secret,[1,13]);assert.deepEqual(merged.notes.solved,[13]);assert.deepEqual(merged.notes.journal,[1,4]);assert.equal(state.skills.levels.cultivo,2);
 assert.deepEqual(readBackup(JSON.stringify(backupFile(state)),clone),state);assert.throws(()=>readBackup('{"state":{}}',clone));assert.equal(normalizeDay({day:99,year:0,season:"?"}).day,28);
 console.log("OK: XML sintético, proteção de dados legados, backup e calendário.");
+

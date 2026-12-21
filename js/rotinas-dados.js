@@ -47,20 +47,71 @@ const weekly={
  Vincent:{tue:"10:00 Museu e biblioteca",wed:"10:00 Museu e biblioteca",fri:"10:00 Museu e biblioteca"}
 };
 const rainy={Alex:"Casa de George e Evelyn",Haley:"Casa de Haley e Emily",Elliott:"Cabana da praia",Evelyn:"Casa de George e Evelyn",Linus:"Tenda e arredores"};
-export function mountSchedules({wiki}){
+// Consultas com datas registradas na Wiki da clínica; os horários incluem deslocamento.
+const clinicDates={
+ spring:{2:{Evelyn:"10:30–16:00"},4:{Abigail:"12:30–16:00"},9:{Willy:"10:10–16:00"},11:{Vincent:"11:30–16:00",Jodi:"11:30–16:00"},16:{Leah:"10:30–16:00"},18:{Jodi:"11:30–16:00"},23:{George:"10:30–16:00",Evelyn:"10:40–16:10"},25:{Pam:"11:30–16:00"}},
+ summer:{2:{Evelyn:"10:30–16:00"},4:{Sebastian:"10:00–16:00"},9:{Elliott:"10:30–16:00"},16:{Alex:"10:30–16:00"},18:{Robin:"08:00–16:00"},23:{George:"10:30–16:00",Evelyn:"10:40–16:10"},25:{Demetrius:"08:20–16:00"}},
+ fall:{2:{Evelyn:"10:30–16:00"},4:{Gus:"10:30–16:00"},9:{Lewis:"10:30–16:00"},11:{Sam:"11:30–16:00"},18:{Marnie:"10:30–16:00"},23:{George:"10:30–16:00",Evelyn:"10:40–16:10"},25:{Caroline:"12:00–16:00"}},
+ winter:{2:{Evelyn:"10:30–16:00"},4:{Penny:"11:30–16:00"},9:{Haley:"10:30–16:00"},11:{Emily:"10:30–16:00"},16:{Clint:"10:30–16:00"},18:{Jas:"10:30–16:00",Marnie:"10:40–16:00"},23:{George:"10:30–16:00",Evelyn:"11:00–16:00"}}
+};
+const festivals={spring:{13:"Festival do Ovo",24:"Dança das Flores"},summer:{11:"Luau",28:"Dança das Medusas-da-Lua"},fall:{16:"Feira do Vale",27:"Véspera dos Espíritos"},winter:{8:"Festival do Gelo",25:"Festa da Estrela Invernal"}};
+const week=["mon","tue","wed","thu","fri","sat","sun"];
+const clinicWork="07:30 Consultório da clínica;12:50 Sala de espera;13:30 Consultório;16:30 Balcão;18:00 Quarto;23:00 Descansa";
+weekly.Harvey={tue:clinicWork,thu:clinicWork,fri:"07:00 Quarto;08:30 Balcão;12:00 Armazém do Pierre;15:00 Quarto;22:00 Descansa",sat:"08:30 Sai para o museu;15:00 Sai do museu rumo à clínica"};
+weekly.Robin.tue="06:00 Quarto;09:30 Vai para Pierre;13:00 Exercícios;16:00 Conversa com as amigas;18:00 Sai para casa;19:30 Quarto;21:00 Descansa";
+weekly.Maru={tue:"09:00–15:00 Clínica (horário de abertura)",thu:"09:00–15:00 Clínica (horário de abertura)"};
+const weeklyHints={Abigail:{wed:"Pode visitar o cemitério; depende de estação e amizade."},Sam:{mon:"Trabalho no Joja ou museu, conforme a situação do Centro.",wed:"Trabalho no Joja ou museu, conforme a situação do Centro."},Sebastian:{fri:"Encontro com Sam no Saloon."},Marnie:{mon:"O balcão normalmente não funciona às segundas.",tue:"Exercícios em Pierre."},Pierre:{wed:"Loja fechada até restaurar o Centro Comunitário."},Willy:{sat:"Pode sair para pescar, em vez de atender na loja."},Robin:{fri:"Carpintaria fecha mais cedo; visita ao Saloon."}};
+export const specialResidents=[
+ {id:"Birdie",name:"Passarinha",home:"Oeste da Ilha Gengibre",notes:"Perto da cabana na praia; o encontro depende de acesso à ilha e clima.",hours:"Diurno · sem hora garantida"},
+ {id:"Bouncer",name:"Segurança",home:"Oásis, deserto",notes:"Habitante de encontro especial, sem amizade.",hours:"Não há agenda de amizade"},
+ {id:"Fizz",name:"Fizz",home:"Caverna de cogumelos da Ilha Gengibre",notes:"Aparece após o progresso necessário e a carta de convite.",hours:"Após desbloqueio"},
+ {id:"Gil",name:"Gil",home:"Guilda dos Aventureiros",notes:"Atende a partir do desbloqueio da Guilda.",hours:"14:00–02:00 · Guilda"},
+ {id:"Governor",name:"Governador",home:"Visita ao Vale",notes:"Encontro no Luau, dia 11 do verão.",hours:"Durante o festival"},
+ {id:"Grandpa",name:"Avô",home:"Fazenda",notes:"Aparece em cenas e na avaliação do terceiro ano.",hours:"Eventos específicos"},
+ {id:"Gunther",name:"Gunther",home:"Museu da vila",notes:"Aceita doações, não presentes de amizade.",hours:"08:00–18:00 · Museu"},
+ {id:"Henchman",name:"Ajudante",home:"Pântano da Bruxa",notes:"Encontro condicionado à missão correspondente.",hours:"Sem horário regular"},
+ {id:"Marlon",name:"Marlon",home:"Guilda dos Aventureiros",notes:"Horário normal de abertura da Guilda, com exceções de eventos.",hours:"14:00–02:00 · Guilda"},
+ {id:"Morris",name:"Morris",home:"Mercado Joja",notes:"Disponível enquanto a loja estiver aberta no save.",hours:"Durante o funcionamento do Joja"},
+ {id:"Mr._Qi",name:"Sr. Qi",home:"Sala de Nozes da Ilha Gengibre",notes:"Acesso condicionado ao progresso da ilha.",hours:"Após desbloqueio"},
+ {id:"Professor_Snail",name:"Professor Caracol",home:"Tenda de pesquisa na Ilha",notes:"Após resgate, fica no escritório de campo.",hours:"Após resgate"}
+];
+export function resolveSchedule(id,{season="spring",weekday="typical",weather="normal",day=0,year=0}={}){
+ const data=schedules[id];if(!data)return null;
+ if(day>=1&&day<=28)weekday=week[(day-1)%7];
+ if(id==="Kent"&&year===1)return {route:"—     Ainda não chegou ao Vale",label:"Indisponível no primeiro ano",note:data.notes};
+ const festival=festivals[season]?.[day];
+ if(festival)return {route:"—     "+festival+" · consulte a programação do evento",label:"Dia de festival: rotina normal não garantida",note:data.notes};
+ const clinic=clinicDates[season]?.[day]?.[id];
+ if(clinic)return {route:"—     "+clinic+" · deslocamento e consulta na clínica",label:"Consulta marcada no calendário (intervalo aproximado)",note:data.notes};
+ const variant=weather==="normal"?weekly[id]?.[weekday]:null,rain=weather==="rain"?rainy[id]:null;
+ const hint=weeklyHints[id]?.[weekday];
+ const route=rain?"—     "+rain:variant||data.seasons[season]||data.base;
+ const label=rain?"Local provável em dia chuvoso (sem horário exato)":variant?"Trechos registrados da rotina semanal":weather==="rain"||weekday!=="typical"?"Sem rotina específica registrada para esta condição; abaixo, referência geral.":data.seasons[season]||season==="spring"?"Rotina típica da estação":"Rotina de referência; confirme as variações da estação na Wiki.";
+ return {route,label,note:data.notes+(hint?" "+hint:"")};
+}
+export function mountSchedules({wiki,getDate}){
  const dialog=document.getElementById("schedule-dialog"),season=document.getElementById("schedule-season"),body=document.getElementById("schedule-body");
- let active;const weekday=document.getElementById("schedule-weekday"),weather=document.getElementById("schedule-weather");
- function draw(){
-  if(!active)return;const data=schedules[active.id];
+ let active;const weekday=document.getElementById("schedule-weekday"),weather=document.getElementById("schedule-weather"),day=document.getElementById("schedule-day"),year=document.getElementById("schedule-year");
+ const draw=()=>{
+  if(!active)return;
+  const data=schedules[active.id],extra=specialResidents.find(v=>v.id===active.id);
+  if(!data&&!extra)return;
   document.getElementById("schedule-title").textContent="Horários e locais: "+active.name;
-  document.getElementById("schedule-home").textContent="Residência: "+data.home;
-  document.getElementById("schedule-notes").textContent=data.notes;
-  document.getElementById("schedule-source").href=wiki(active.id);
-  const variant=weather.value==="normal"?weekly[active.id]?.[weekday.value]:null;const rain=weather.value==="rain"?rainy[active.id]:null;const route=rain?"—     "+rain:variant||data.seasons[season.value]||data.base;
+  document.getElementById("schedule-home").textContent="Local habitual: "+(data||extra).home;
+  document.getElementById("schedule-source").href=data?wiki(active.id):"https://stardewvalleywiki.com/"+extra.id;
+  document.getElementById("schedule-filters").hidden=!data;
+  const selectedDay=Number(day.value);weekday.disabled=selectedDay>=1&&selectedDay<=28;
+  if(weekday.disabled)weekday.value=week[(selectedDay-1)%7];
+  const result=data?resolveSchedule(active.id,{season:season.value,weekday:weekday.value,weather:weather.value,day:selectedDay,year:Number(year.value)}):{route:"—     "+extra.hours,label:"Disponibilidade habitual",note:extra.notes};
+  document.getElementById("schedule-notes").textContent=result.note;
   body.replaceChildren();
-  for(const entry of route.split(";")){const row=document.createElement("li"),time=document.createElement("strong"),place=document.createElement("span");time.textContent=entry.slice(0,5);place.textContent=entry.slice(6);row.append(time,place);body.append(row)}
-  document.getElementById("schedule-reference").textContent=rain?"Local provável em dia chuvoso (sem horário exato)":variant?"Trechos confirmados da rotina semanal":weather.value==="rain"||weekday.value!=="typical"?"Sem rotina específica registrada para esta condição; abaixo, referência geral.":data.seasons[season.value]||season.value==="spring"?"Rotina típica da estação":"Rotina de referência; confirme as variações da estação na Wiki.";
- }
- season.addEventListener("change",draw);weekday.addEventListener("change",draw);weather.addEventListener("change",draw);document.getElementById("schedule-close").addEventListener("click",()=>dialog.close());
- return {open(v){active=v;draw();dialog.showModal()}};
+  for(const entry of result.route.split(";")){const row=document.createElement("li"),time=document.createElement("strong"),place=document.createElement("span");const parts=entry.match(/^(\d\d:\d\d(?:–\d\d:\d\d)?|—)\s+(.*)$/);time.textContent=parts?.[1]||"—";place.textContent=parts?.[2]||entry;row.append(time,place);body.append(row)}
+  document.getElementById("schedule-reference").textContent=result.label;
+ };
+ for(const e of [season,weekday,weather,day,year])e.addEventListener("change",draw);
+ document.getElementById("schedule-close").addEventListener("click",()=>dialog.close());
+ function open(v){active=v;const date=getDate?.();if(date){season.value=({Primavera:"spring",Verão:"summer",Outono:"fall",Inverno:"winter"})[date.season]||"spring";day.value=date.day;year.value=date.year}draw();dialog.showModal()}
+ const residents=document.getElementById("special-residents");
+ if(residents)for(const v of specialResidents){const card=document.createElement("article");card.className="exp-card";const h=document.createElement("h3");h.textContent=v.name;const p=document.createElement("p");p.textContent=v.home;const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="Horários e locais →";b.addEventListener("click",()=>open(v));card.append(h,p,b);residents.append(card)}
+ return {open};
 }

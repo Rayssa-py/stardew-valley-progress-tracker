@@ -1,4 +1,4 @@
-import {normalizeDay} from "./lancamento-dados.js?v=17";
+import {normalizeDay} from "./lancamento-dados.js?v=18";
 import {normalizeExtras} from "./expansoes-dados.js?v=15";
 import {normalizeNotes,waiverCount,waiverTotal} from "./segredos-dados.js?v=14";
 import {makeRemix,normalizeCenter,activeRemix,remixDone} from "./centro-dados.js?v=13";
@@ -94,3 +94,4 @@ export const goalCount=(g,s)=>g.id==="friendship"?friendshipCount(s):g.id==="wal
 export const basePerfection=s=>goals.reduce((sum,g)=>{const n=goalCount(g,s);return sum+g.weight*(g.all?(n===g.max?1:0):n/g.max)},0);
 
 export const perfection=s=>waiverTotal(basePerfection(s),s.waivers);
+

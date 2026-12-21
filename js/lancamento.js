@@ -1,4 +1,4 @@
-import {backupFile,readBackup,readGameSave,mergeGameSave,normalizeDay} from "./lancamento-dados.js?v=17";
+import {backupFile,readBackup,readGameSave,mergeGameSave,normalizeDay} from "./lancamento-dados.js?v=18";
 import {fishGuide,guideMatch} from "./guias-dados.js?v=11";
 import {seasons} from "./colecoes-dados.js?v=12";
 const $=id=>document.getElementById(id);
@@ -23,18 +23,19 @@ export function mountLaunch({state,ready,onChange,normalize,villagers,activeBund
  function exportData(){const blob=new Blob([JSON.stringify(backupFile(state),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="stardew-tracker-progresso-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  download.disabled=!ready;download.addEventListener("click",exportData);file.disabled=!ready;apply.disabled=true;
  file.addEventListener("change",async()=>{
-  const request=++readVersion;pending=null;apply.disabled=true;const selected=file.files[0];if(!selected)return;
+  const request=++readVersion;pending=null;apply.disabled=true;$("import-preview").replaceChildren();$("import-preview").hidden=true;const selected=file.files[0];if(!selected)return;
   try{if(selected.size>30_000_000)throw Error("Arquivo maior que 30 MB.");const content=await selected.text();if(request!==readVersion)return;
    if(content.trimStart().startsWith("{")){pending={kind:"backup",data:readBackup(content,normalize)};message("Backup válido · perfeição estimada "+perfection(pending.data).toFixed(1)+"%. Restaurar substituirá o progresso da fazenda atual. Exporte antes para guardar o estado atual.")}
-   else{const data=readGameSave(content,villagers.map(v=>v.id));pending={kind:"game",data};message("Save: "+data.name+" · "+data.farm+" · "+Object.keys(data.levels).length+" habilidades, "+Object.keys(data.hearts).length+" amizades, "+data.recados.length+" recados e "+data.diario.length+" fragmentos reconhecidos. Importação parcial, combina os maiores níveis e mantém outros dados.")}
+   else{const data=readGameSave(content,villagers.map(v=>v.id));pending={kind:"game",data};message("Save: "+data.name+" · "+data.farm+". Confira os dados antes de aplicar. A importação combina o progresso e preserva as marcações existentes.");const summary=$("import-preview");const labels={shipping:"Remessas",fishing:"Peixes",cooking:"Pratos",crafting:"Fabricação",stardrops:"Frutas-estrela",obelisks:"Obeliscos",clock:"Relógio de ouro"};for(const [key,names] of Object.entries(data.collections)){const row=el("li","",labels[key]+": "+names.length+" reconhecidos"+(data.unknown[key]?" · "+data.unknown[key]+" códigos fora do catálogo ou não reconhecidos":""));summary.append(row)}for(const row of [Object.keys(data.levels).length+" habilidades",Object.keys(data.hearts).length+" amizades",data.museum.length+" doações ao museu",Object.values(data.bundles).reduce((sum,items)=>sum+items.length,0)+" entregas padrão reconhecidas",data.walnuts===null?"Total de nozes não encontrado":data.walnuts+" nozes históricas (sem localizar individualmente)",data.recados.length+" recados e "+data.diario.length+" fragmentos"])summary.append(el("li","",row));summary.hidden=false}
    apply.disabled=false;
   }catch(e){if(request===readVersion)message(e.message)}
  });
  apply.addEventListener("click",async()=>{if(!ready||!pending)return;const candidate=pending.kind==="game"?mergeGameSave(state,pending.data,normalize):pending.data;
-  if(!confirm(pending.kind==="backup"?"Substituir o progresso da fazenda atual pelo backup? O perfil e as outras fazendas não mudam.":"Importar progressos reconhecidos para a fazenda atual? O arquivo original não será modificado."))return;
+  if(!confirm(pending.kind==="backup"?"Substituir o progresso da fazenda atual pelo backup? O perfil e as outras fazendas não mudam.":"Importar progressos reconhecidos do save "+pending.data.farm+" para a fazenda atual? O arquivo original não será modificado."))return;
   apply.disabled=true;file.disabled=true;try{await replaceProgress(candidate)}catch(e){message(e.message);apply.disabled=false;file.disabled=false}
  });
  const remove=$("delete-account");remove.disabled=!ready;
  remove.addEventListener("click",async()=>{if(!ready)return;const phrase=prompt("Esta ação exclui a conta e todas as fazendas, de forma irreversível. Exporte seus backups primeiro. Digite EXCLUIR para confirmar.");if(phrase!=="EXCLUIR")return;remove.disabled=true;try{await deleteAccount()}catch(e){$("account-status").textContent=e.message;remove.disabled=false}});
  refresh();return {refresh};
 }
+

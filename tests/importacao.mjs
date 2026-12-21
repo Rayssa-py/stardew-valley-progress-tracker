@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import {saveCatalogs,standardBundleSpecs} from "../js/save-catalogos.js";
+import {catalogs} from "../js/catalogos.js";
+import {museumItems} from "../js/colecoes-dados.js";
+import {resolveSchedule,specialResidents} from "../js/rotinas-dados.js";
+import {normalize,bundles} from "../js/progresso-dados.js";
+import {mergeGameSave} from "../js/lancamento-dados.js";
+for(const [key,table] of Object.entries(saveCatalogs)){
+ const expected=key==="museum"?museumItems.map(x=>x.name):catalogs[key];
+ assert.deepEqual(Object.values(table).sort(),[...expected].sort(),key);
+}
+assert.equal(Object.keys(standardBundleSpecs).length,bundles.length);
+for(const b of bundles)assert.equal(standardBundleSpecs[b.id][1].split(" ").length/3,b.items.length,b.id);
+const data=normalize({catalogs:{shipping:{selected:["Abóbora"],unassigned:3}},walnuts:{items:{"volcano-rocks":3},unassigned:2}});
+const parsed={levels:{cultivo:10},hearts:{Abigail:5},house:null,date:null,recados:[],diario:[],collections:{shipping:["Chirívia","Abóbora"]},museum:["Quartzo"],walnuts:20,bundles:{"summer-forage":[1]}};
+const merged=mergeGameSave(data,parsed,normalize);
+assert.deepEqual(merged.catalogs.shipping,{selected:["Abóbora","Chirívia"],unassigned:2});
+assert.equal(merged.walnuts.items["volcano-rocks"],3);assert.equal(merged.counts.walnuts,20);
+assert.deepEqual(merged.museum,["Quartzo"]);assert.deepEqual(merged.bundles["summer-forage"],[1]);assert.deepEqual(data.catalogs.shipping.selected,["Abóbora"]);
+assert.deepEqual(mergeGameSave(merged,parsed,normalize),merged); // repetir não duplica
+assert.equal(resolveSchedule("Kent",{year:1}).label,"Indisponível no primeiro ano");
+assert.match(resolveSchedule("Abigail",{season:"spring",day:4}).route,/clínica/);
+assert.match(resolveSchedule("Abigail",{season:"spring",day:13}).label,/festival/i);
+assert.match(resolveSchedule("Harvey",{season:"summer",day:2}).route,/Consultório/);
+assert.equal(specialResidents.length,12);
+console.log("OK: cobertura dos catálogos, mesclagem, repetição, conjuntos e rotinas.");
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {readGameSave} from "../js/lancamento-dados.js";
+const path=fileURLToPath(new URL("./save-fixture.xml",import.meta.url));
+const parsedRoot=JSON.parse(execFileSync("python3",["-c",`import json,sys,xml.etree.ElementTree as ET
+def node(e): return dict(localName=e.tag.split('}')[-1],textContent=''.join(e.itertext()),children=[node(c) for c in e])
+print(json.dumps(node(ET.parse(sys.argv[1]).getroot())))`,path],{encoding:"utf8"}));
+class FixtureParser{parseFromString(){return {documentElement:parsedRoot,querySelector:()=>null}}}
+const xmlResult=readGameSave("<SaveGame/>",["Abigail"],FixtureParser);
+assert.deepEqual(xmlResult.collections.shipping,["Chirívia","Cenoura"]);
+assert.deepEqual(xmlResult.collections.fishing,["Baiacu","Gobi"]);
+assert.deepEqual(xmlResult.collections.cooking,["Ovo Frito"]);
+assert.deepEqual(xmlResult.collections.crafting,["Baú"]);
+assert.deepEqual(xmlResult.museum,["Pergaminho dos Anões I"]);
+assert.deepEqual(xmlResult.bundles,{"summer-forage":[1]});
+assert.equal(xmlResult.walnuts,20);
+assert.equal(xmlResult.unknown.shipping,1);
+console.log("OK: XML sintético serializado, IDs qualificados, entregas remisturadas ignoradas e saldo de nozes.");
