@@ -105,6 +105,10 @@
 
                 <div class="recuperar-senha">
 
+                    <button type="button" id="btn-reenviar">
+                        Reenviar confirmação
+                    </button>
+
                     <button type="button" id="btn-recuperar">
                         Esqueceu a senha?
                     </button>
@@ -243,6 +247,25 @@
                 <button type="button" class="botao-voltar">
                     ← Voltar para o login
                 </button>
+
+            </form>
+
+            <!-- Reenvio de confirmação -->
+
+            <form class="formulario-login" id="form-reenvio" hidden>
+
+                <h2>Reenviar confirmação</h2>
+
+                <p class="descricao">Não recebeu o e-mail? Solicite um novo link de confirmação do cadastro.</p>
+
+                <div class="campo">
+                    <label for="email-reenvio">E-mail</label>
+                    <input type="email" id="email-reenvio" placeholder="Seu e-mail cadastrado" autocomplete="email" required>
+                </div>
+
+                <button type="submit" class="botao-entrar">Reenviar e-mail</button>
+
+                <button type="button" class="botao-voltar">← Voltar para o login</button>
 
             </form>
 

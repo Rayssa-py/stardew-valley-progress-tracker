@@ -13,6 +13,8 @@ const abasLogin = document.getElementById("abas-login");
 const formLogin = document.getElementById("form-login");
 const formCadastro = document.getElementById("form-cadastro");
 const formRecuperacao = document.getElementById("form-recuperacao");
+const formReenvio = document.getElementById("form-reenvio");
+const btnReenviar = document.getElementById("btn-reenviar");
 const formNovaSenha = document.getElementById("form-nova-senha");
 
 const btnRecuperar = document.getElementById("btn-recuperar");
@@ -111,6 +113,7 @@ function mostrarTela(tela) {
     formCadastro.hidden = tela !== "cadastro";
     formRecuperacao.hidden = tela !== "recuperacao";
     formNovaSenha.hidden = tela !== "nova-senha";
+    formReenvio.hidden = tela !== "reenvio";
 
     const telaPrincipal =
         tela === "login" || tela === "cadastro";
@@ -159,6 +162,16 @@ btnRecuperar.addEventListener("click", () => {
         document.getElementById("email").value;
 
     mostrarTela("recuperacao");
+
+});
+
+btnReenviar.addEventListener("click", () => {
+
+    document.getElementById("email-reenvio").value =
+        document.getElementById("email").value;
+
+    mostrarTela("reenvio");
+    document.getElementById("email-reenvio").focus();
 
 });
 
@@ -358,6 +371,7 @@ formCadastro.addEventListener("submit", async evento => {
 
         formCadastro.reset();
 
+        document.getElementById("email").value = email;
         mostrarTela("login");
 
         mostrarMensagem(
@@ -428,6 +442,65 @@ formRecuperacao.addEventListener("submit", async evento => {
 
 });
 
+
+// ========================================
+// REENVIAR CONFIRMAÇÃO DO CADASTRO
+// ========================================
+
+let proximoReenvio = 0;
+
+formReenvio.addEventListener("submit", async evento => {
+
+    evento.preventDefault();
+    limparMensagem();
+
+    const campoEmail = document.getElementById("email-reenvio");
+    const email = campoEmail.value.trim();
+    const botao = formReenvio.querySelector('[type="submit"]');
+
+    if (botao.disabled) return;
+
+    if (Date.now() < proximoReenvio) {
+        const segundos = Math.ceil((proximoReenvio - Date.now()) / 1000);
+        mostrarMensagem(`Aguarde ${segundos} segundos antes de solicitar outro envio.`, "info");
+        return;
+    }
+
+    carregando(botao, true, "Enviando...");
+
+    try {
+        const { error } = await supabase.auth.resend({
+            type: "signup",
+            email,
+            options: { emailRedirectTo: urlLogin }
+        });
+
+        if (error) throw error;
+
+        proximoReenvio = Date.now() + 60000;
+
+        if (!formReenvio.hidden) {
+            mostrarMensagem(
+                "Se houver um cadastro pendente para esse e-mail, você receberá um novo link de confirmação. Confira também a pasta de spam.",
+                "sucesso"
+            );
+        }
+
+    } catch (erro) {
+        if (erro.status === 429 || erro.code === "over_email_send_rate_limit" ||
+            erro.code === "over_request_rate_limit") {
+            proximoReenvio = Date.now() + 60000;
+            if (!formReenvio.hidden) {
+                mostrarMensagem("Limite de envios atingido. Aguarde alguns minutos e tente novamente.", "erro");
+            }
+        } else if (!formReenvio.hidden) {
+            mostrarMensagem("Não foi possível solicitar um novo link agora. Verifique o e-mail e tente novamente mais tarde.", "erro");
+        }
+    } finally {
+        carregando(botao, false);
+    }
+
+});
 
 // ========================================
 // SALVAR NOVA SENHA
