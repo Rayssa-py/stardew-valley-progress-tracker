@@ -39,16 +39,20 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 ### Acompanhamento de progresso
 
-- [ ] Progresso geral de perfeição
+- [x] Progresso geral de perfeição (11 categorias, contadores manuais e cálculo estimado)
 - [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
 - [ ] Cadastro de múltiplas fazendas
 - [ ] Coleção de peixes
 - [ ] Receitas culinárias
 - [ ] Fabricação de itens
-- [ ] Amizades
+- [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [ ] Nozes douradas
 - [ ] Metas de extermínio de monstros
-- [ ] Centro Comunitário
+- [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição e Relacionamentos
+- [x] Salvamento individual no Supabase (migração necessária)
+- [ ] Conjuntos remisturados, conjunto perdido e catálogos individuais de objetos, peixes e receitas
+- [ ] Testar persistência e isolamento de progresso no site publicado
 
 ## 💻 Tecnologias
 
@@ -62,7 +66,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 [Stardew Tracker — GitHub Pages](https://rayssa-py.github.io/stardew-valley-progress-tracker/)
 
-O painel apresenta os dados da primeira fazenda e o avatar após a aplicação da migração. O acompanhamento de perfeição ainda é provisório.
+O painel apresenta a primeira fazenda, avatar e animal de estimação, além do acompanhamento de progresso.
 
 ## 🚀 Como executar
 
@@ -92,11 +96,24 @@ Os modelos de e-mail são mantidos no repositório como referência; a aplicaç�
 2. Entre no site. Contas sem perfil serão redirecionadas para a personalização.
 3. Salve o avatar e os dados; o painel oferece uma opção para editá-los posteriormente.
 
-A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Nesta versão há uma fazenda por conta; múltiplas fazendas e o progresso detalhado serão implementados depois.
+A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Nesta versão há uma fazenda por conta; múltiplas fazendas serão implementadas depois.
 
 O editor utiliza o desenho original da primeira versão em Canvas, restaurado por preferência visual. A galeria permite visualizar e selecionar cada penteado, roupa, parte de baixo e acessório. As opções persistidas continuam compatíveis. O gato ou cachorro escolhido aparece ao lado do personagem na criação e no dashboard e pode ter uma de quatro cores de pelagem; quem não quiser animal pode continuar sem ele. O catálogo inclui: 24 tons de pele, 14 penteados, 14 modelos de roupa com 8 cores (112 combinações), quatro modelos de parte de baixo, 13 acessórios além da opção sem acessório e cores personalizáveis de cabelo, olhos, calça e acessórios. A aparência não reproduz os sprites do jogo e não há correspondência individual com seu catálogo. Referência conceitual: [The Player — Stardew Valley Wiki](https://stardewvalleywiki.com/The_Player).
 
 Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [roteiro de testes da criação de fazenda](docs/testes-fazenda.md). A prévia da alternativa visual anterior permanece no histórico do projeto; nenhum sprite externo foi incorporado.
+
+### Configurar o acompanhamento de progresso
+
+1. Após configurar a primeira fazenda, abra o SQL Editor do Supabase e execute a [migração de progresso](supabase/migrations/20261221_progresso_fazenda.sql).
+2. Entre no painel e marque um item do Centro Comunitário, altere os corações ou informe um total de perfeição.
+3. Aguarde a confirmação de salvamento e recarregue a página para conferir a persistência.
+4. Teste uma segunda conta para confirmar que ela não vê os dados da primeira.
+
+A tabela `farm_progress` guarda o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
+
+**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os totais de envio, pesca, culinária, fabricação e demais metas são informados manualmente. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e o catálogo detalhado de objetos ainda não estão incluídos.
+
+Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Arte original do avatar preservada; nenhuma imagem de personagens ou objetos da Wiki é incorporada.
 
 ## ⚠️ Aviso
 

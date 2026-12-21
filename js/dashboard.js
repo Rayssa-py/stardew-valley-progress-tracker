@@ -1,138 +1,117 @@
-import { supabase } from "./supabase.js";
-import { buscarPerfil, mensagemPerfil, tiposFazenda, animais } from "./perfil.js";
-import { desenharAvatar } from "./avatar.js?v=4";
+import {supabase} from "./supabase.js";
+import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
+import {desenharAvatar} from "./avatar.js?v=4";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=5";
 
-
-// ========================================
-// ELEMENTOS
-// ========================================
-
-const nomeJogador = document.getElementById("nome-jogador");
-
-const painel = document.getElementById("painel-dashboard");
-
-const btnSair = document.getElementById("btn-sair");
-
-const mensagem = document.getElementById("mensagem-dashboard");
-
-const urlLogin = new URL(
-    "../index.html",
-    window.location.href
-).href;
-
-
-// ========================================
-// VERIFICAR AUTENTICAÇÃO
-// ========================================
-
-async function verificarUsuario() {
-
-    const { data, error } = await supabase.auth.getUser();
-
-    if (error || !data.user) {
-
-        window.location.replace(urlLogin);
-
-        return;
-
-    }
-
-    const usuario = data.user;
-
-    const nome =
-        usuario.user_metadata.nome ||
-        usuario.user_metadata.full_name ||
-        usuario.user_metadata.name ||
-        "Fazendeiro";
-
-    nomeJogador.textContent = nome;
-
-    // Uma conta sem perfil passa pela criação da primeira fazenda.
-    // Se a migração ainda não foi aplicada, mantenha o painel acessível.
-    try {
-        const { data: perfil, error: erroPerfil } = await buscarPerfil(usuario.id);
-        if (erroPerfil) throw erroPerfil;
-        if (!perfil) {
-            window.location.replace(new URL("./fazenda.html?v=4", window.location.href).href);
-            return;
-        }
-        nomeJogador.textContent = perfil.player_name;
-        document.getElementById("nome-fazenda-dashboard").textContent = perfil.farm_name;
-        document.getElementById("detalhes-fazenda").textContent =
-            (tiposFazenda[perfil.farm_type] || "Fazenda") + " · " + (animais[perfil.pet] || "Animal não escolhido");
-        const avatarCanvas=document.getElementById("avatar-dashboard");
-        avatarCanvas.setAttribute("aria-label",perfil.pet==="gato"?"Seu avatar com gato":perfil.pet==="cachorro"?"Seu avatar com cachorro":"Seu avatar");
-        desenharAvatar(avatarCanvas, perfil.avatar, perfil.pet);
-        document.getElementById("perfil-fazenda").hidden = false;
-    } catch (erroPerfil) {
-        mensagem.textContent = mensagemPerfil(erroPerfil);
-        mensagem.hidden = false;
-    }
-
-    painel.hidden = false;
-
+const $=id=>document.getElementById(id);
+const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+const wiki=(page,label="Consultar na Wiki ↗")=>{const a=create("a","",label);a.href="https://stardewvalleywiki.com/"+page;a.target="_blank";a.rel="noopener noreferrer";return a};
+const login=new URL("../index.html",location.href).href;
+const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos"};
+let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
+const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
+function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
+function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
+function track(el){trackingControls.push(el);el.disabled=!ready;return el}
+function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
+ document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=tabs[name];}
+document.querySelectorAll("[data-tab],[data-go]").forEach(btn=>btn.addEventListener("click",()=>{location.hash=btn.dataset.tab||btn.dataset.go;window.scrollTo(0,0)}));
+window.addEventListener("hashchange",showTab);showTab();
+function changed(){if(!ready)return;rev++;refresh();status("Alterações pendentes…");clearTimeout(timer);timer=setTimeout(flush,400)}
+async function flush(){
+ clearTimeout(timer);
+ if(!ready||saved===rev)return true;
+ if(activeSave)return activeSave;
+ activeSave=(async()=>{
+  while(saved!==rev){
+   const target=rev,snapshot=JSON.parse(JSON.stringify(state));status("Salvando…");
+   try{
+    const {error}=await supabase.from("farm_progress").upsert({user_id:userId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error)throw error;
+    saved=target;
+   }catch(e){status("Não foi possível salvar.",true);return false}
+  }
+  status("✓ Progresso salvo");return true;
+ })();
+ try{return await activeSave}finally{activeSave=null}
 }
-
-
-// ========================================
-// SAIR DA CONTA
-// ========================================
-
-btnSair.addEventListener("click", async () => {
-
-    btnSair.disabled = true;
-
-    btnSair.textContent = "Saindo...";
-
-    mensagem.hidden = true;
-
-    try {
-
-        const { error } = await supabase.auth.signOut();
-
-        if (error) {
-            throw error;
-        }
-
-        window.location.replace(urlLogin);
-
-    } catch (erro) {
-
-        mensagem.textContent =
-            "Não foi possível sair da conta. Tente novamente.";
-
-        mensagem.hidden = false;
-
-        btnSair.disabled = false;
-
-        btnSair.textContent = "Sair da conta";
-
-    }
-
+$("retry").addEventListener("click",flush);
+window.addEventListener("beforeunload",e=>{if(saved!==rev){e.preventDefault();e.returnValue=""}});
+function renderRooms(){
+ for(const room of rooms){
+  const opt=create("option","",room.name);opt.value=room.id;$("room-filter").append(opt);
+  const details=create("details","room");details.open=true;
+  const summary=create("summary");const title=create("span","",room.icon+" "+room.name);const count=create("span");summary.append(title,count);details.append(summary);
+  const grid=create("div","bundle-grid");
+  for(const b of room.bundles){
+   const box=create("article","bundle");const head=create("div","bundle-header");const badge=create("span");head.append(create("h3","",b.name),badge);box.append(head);
+   if(b.required<b.items.length)box.append(create("small","", "Escolha "+b.required+" de "+b.items.length+" entregas"));
+   b.items.forEach((item,i)=>{const label=create("label");const input=track(create("input"));input.type="checkbox";input.checked=state.bundles[b.id].includes(i);input.addEventListener("change",()=>{const selected=new Set(state.bundles[b.id]);if(input.checked)selected.add(i);else selected.delete(i);state.bundles[b.id]=[...selected];changed()});label.append(input,create("span","",item));box.append(label)});
+   grid.append(box);bundleViews.push({b,box,badge});
+  }
+  details.append(grid);$("rooms").append(details);roomViews.push({room,details,count});
+ }
+ $("room-filter").addEventListener("change",()=>{for(const v of roomViews)v.details.hidden=$("room-filter").value!=="all"&&$("room-filter").value!==v.room.id});
+}
+function renderGoals(){
+ for(const g of goals){
+  const box=create("article","goal");box.append(create("h3","",g.icon+" "+g.name));
+  const label=create("label");const count=create("strong");const bar=create("progress");bar.max=g.max;bar.setAttribute("aria-label",g.name);
+  if(g.id==="friendship"){const btn=create("button","secondary","Editar amizades");btn.addEventListener("click",()=>location.hash="relacionamentos");box.append(btn)}
+  else{const input=track(create("input"));input.type="number";input.min=0;input.max=g.max;input.step=1;input.value=state.counts[g.id];label.append("Concluído: ",input," / "+g.max);input.addEventListener("change",()=>{state.counts[g.id]=clamp(input.value,g.max);input.value=state.counts[g.id];changed()});box.append(label)}
+  box.append(count,bar,create("small","",g.weight+"% da perfeição"+(g.all?" · exige todas as metas":"")),wiki(g.wiki));$("goals").append(box);goalViews.push({g,count,bar});
+ }
+}
+function renderVillagers(){
+ for(const v of villagers){
+  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","initial",v.name.slice(0,1));initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
+  const hearts=create("div","hearts");hearts.setAttribute("aria-hidden","true");const goal=create("small","","Meta: "+v.target+" corações");
+  const label=create("label");const select=track(create("select"));select.setAttribute("aria-label","Corações de "+v.name);
+  for(let n=0;n<=v.max;n++){const opt=create("option","",String(n));opt.value=n;select.append(opt)}select.value=state.hearts[v.id];select.addEventListener("change",()=>{state.hearts[v.id]=clamp(select.value,v.max);changed()});
+  label.append("Corações: ",select);box.append(head,hearts,goal,label,wiki(v.id));$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
+ }
+ $("villager-search").addEventListener("input",filterVillagers);
+ $("villager-filter").addEventListener("change",filterVillagers);
+}
+const searchText=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function filterVillagers(){
+ const query=searchText($("villager-search").value.trim()),filter=$("villager-filter").value;let visible=0;
+ for(const {v,box} of villagerViews){const complete=state.hearts[v.id]>=v.target;box.hidden=!(searchText(v.name+" "+v.id).includes(query)&&(filter==="all"||(filter==="complete"?complete:!complete)));if(!box.hidden)visible++}
+ $("no-villagers").hidden=visible>0;
+}
+function refresh(){
+ const c=centerCount(state),f=friendshipCount(state),p=perfection(state);
+ const formatted=p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+ const metrics={centro:[c,c+"/30"],perfeicao:[p,formatted],amizades:[f,f+"/34"]};
+ for(const [id,[value,label]] of Object.entries(metrics)){document.querySelectorAll('[data-metric="'+id+'"]').forEach(el=>el.textContent=label);document.querySelectorAll('[data-bar="'+id+'"]').forEach(el=>{el.value=value;el.setAttribute("aria-label",label)})}
+ for(const {b,box,badge} of bundleViews){const n=bundleCount(b,state);badge.textContent=n+"/"+b.required;box.classList.toggle("complete",n===b.required)}
+ for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
+ for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
+ for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);goal.textContent=done?"✓ Objetivo atingido":"Meta: "+v.target+" corações"}
+ filterVillagers();
+}
+async function init(){
+ const {data,error}=await supabase.auth.getUser();if(error||!data.user){location.replace(login);return}
+ userId=data.user.id;const meta=data.user.user_metadata||{};$("nome-jogador").textContent=meta.nome||meta.full_name||meta.name||"Fazendeiro";
+ try{
+  const {data:perfil,error:err}=await buscarPerfil(userId);if(err)throw err;
+  if(!perfil){location.replace(new URL("fazenda.html?v=4",location.href));return}
+  $("nome-jogador").textContent=perfil.player_name;$("farm-mini").textContent=perfil.farm_name;$("nome-fazenda-dashboard").textContent=perfil.farm_name;
+  $("perfil-nome").textContent=perfil.player_name;$("perfil-tipo").textContent=tiposFazenda[perfil.farm_type]||"Fazenda";$("perfil-pet").textContent=animais[perfil.pet]||"Não escolhido";$("perfil-favorita").textContent=perfil.favorite_thing||"—";
+  desenharAvatar($("avatar-dashboard"),perfil.avatar,perfil.pet);
+  try{
+   const {data:row,error:errProgress}=await supabase.from("farm_progress").select("state").eq("user_id",userId).maybeSingle();if(errProgress)throw errProgress;
+   state=normalize(row?.state);ready=true;status("✓ Progresso sincronizado");
+  }catch(e){status("Progresso indisponível");notice(["PGRST205","42P01"].includes(e?.code)?"O banco de progresso ainda precisa da nova migração do Supabase. Por enquanto, as listas estão disponíveis apenas para consulta.":"Não foi possível carregar seu progresso. Atualize a página para tentar novamente. Os controles estão bloqueados para evitar perda de dados.")}
+ }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
+ renderRooms();renderGoals();renderVillagers();refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
+}
+$("btn-sair").addEventListener("click",async()=>{
+ const btn=$("btn-sair");btn.disabled=true;
+ try{const ok=await flush();if(!ok&&!confirm("Seu último progresso não foi salvo. Deseja sair mesmo assim?"))return;
+ const {error}=await supabase.auth.signOut();if(error)throw error;rev=saved;location.replace(login)}
+ catch(e){notice("Não foi possível sair da conta. Tente novamente.")}
+ finally{btn.disabled=false}
 });
-
-
-// ========================================
-// MONITORAR SESSÃO
-// ========================================
-
-supabase.auth.onAuthStateChange((evento) => {
-
-    if (evento === "SIGNED_OUT") {
-
-        window.location.replace(urlLogin);
-
-    }
-
-});
-
-
-// ========================================
-// INICIALIZAÇÃO
-// ========================================
-
-verificarUsuario().catch(() => {
-
-    window.location.replace(urlLogin);
-
-});
+supabase.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){rev=saved;location.replace(login)}});
+init().catch(()=>{$("carregando").textContent="Não foi possível carregar a fazenda. Atualize a página para tentar novamente."});
