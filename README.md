@@ -50,11 +50,11 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
 - [x] Ilha Gengibre: 130 nozes douradas em 67 fontes, oito regiões, legenda, filtros e checklist
-- [x] Recados secretos (27), fragmentos do diário (11) e pistas opcionais
+- [x] Aba própria de recados secretos (27), fragmentos do diário (11) na Ilha Gengibre e pistas opcionais
 - [x] Isenções de perfeição, contribuição separada e custo em moeda do jogo
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
-- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário e Museu
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário, Museu e Recados Secretos
 - [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
@@ -204,7 +204,7 @@ aos respectivos titulares de direitos autorais.
 
 ## 📜 Recados, diário e isenções de perfeição (1.6)
 
-- Na aba **Ilha Gengibre**, a seção de coleções reúne os 27 recados secretos encontrados no Vale e os 11 fragmentos do diário encontrados na Ilha. Cada coleção tem busca, filtros, contador de leitura e pistas reveláveis. Recados com objetivo próprio têm marcação de resolução independente. Os fragmentos com tesouros ou enigma das nozes têm atalhos para a fonte correspondente no mapa; ler a pista não marca automaticamente nenhuma noz. As descrições são resumos originais, e os textos, imagens e percursos oficiais ficam na Wiki.
+- A aba **Recados secretos** reúne os 27 recados encontrados no Vale, com atalho e contador no Início. Na aba **Ilha Gengibre** ficam os 11 fragmentos do diário encontrados na Ilha. A separação é apenas de interface e mantém todas as marcações existentes. Cada coleção tem busca, filtros, contador de leitura e pistas reveláveis. Recados com objetivo próprio têm marcação de resolução independente. Os fragmentos com tesouros ou enigma das nozes têm atalhos para a fonte correspondente no mapa; ler a pista não marca automaticamente nenhuma noz. As descrições são resumos originais, e os textos, imagens e percursos oficiais ficam na Wiki.
 - Na aba **Perfeição**, informe as isenções já adquiridas de Fizz (0 a 100). Cada uma soma um ponto percentual ao total, limitado a 100%; o valor do jogo é 500.000g por isenção. O painel mostra conquistas reais, isenções, estimativa total, custo registrado e quantas ainda seriam necessárias com o progresso atual. A opção não altera as metas nem compra itens no jogo. O cartão de Perfeição na página inicial também reflete o total com isenções. O cálculo segue a estimativa das categorias e pode diferir do arredondamento exibido no jogo.
 - **Persistência:** campos JSON `notes` e `waivers`, independentes por fazenda. Saves antigos iniciam sem marcações de recados e sem isenções; outros dados são mantidos. Nenhuma migração adicional do Supabase. Evite manter aberta a versão anterior enquanto usa esta.
 - **Fontes:** [Recados secretos](https://stardewvalleywiki.com/Secret_Notes), [Fragmentos do diário](https://stardewvalleywiki.com/Journal_Scraps), [Perfeição](https://stardewvalleywiki.com/Perfection) e [Fizz](https://pt.stardewvalleywiki.com/Fizz).
