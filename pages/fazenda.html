@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <title>Stardew Tracker | Sua fazenda</title>
     <link rel="stylesheet" href="../css/login.css">
-    <link rel="stylesheet" href="../css/fazenda.css">
+    <link rel="stylesheet" href="../css/fazenda.css?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,6 +48,16 @@
                         <section class="secao-criacao" aria-labelledby="aparencia-titulo">
                             <h2 id="aparencia-titulo">Aparência do avatar</h2>
                             <div class="campos-grade" id="opcoes-avatar"></div>
+                            <div class="galeria-avatar">
+                                <label for="categoria-galeria">Escolher pela aparência</label>
+                                <select id="categoria-galeria">
+                                    <option value="cabelo">Penteados</option>
+                                    <option value="camisa">Roupas</option>
+                                    <option value="calca">Calças e saias</option>
+                                    <option value="acessorio">Acessórios</option>
+                                </select>
+                                <div id="galeria-opcoes" class="galeria-opcoes" role="group" aria-label="Opções de aparência"></div>
+                            </div>
                             <div class="cores-grade">
                                 <label for="corCabelo">Cor do cabelo<input type="color" id="corCabelo" data-avatar-cor></label>
                                 <label for="corOlhos">Cor dos olhos<input type="color" id="corOlhos" data-avatar-cor></label>
@@ -66,6 +76,6 @@
         </section>
     </main>
     <footer class="rodape">Projeto de fãs não oficial de Stardew Valley.</footer>
-    <script type="module" src="../js/fazenda.js"></script>
+    <script type="module" src="../js/fazenda.js?v=2"></script>
 </body>
 </html>

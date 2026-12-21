@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js";
+import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js?v=2";
 import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
 
 const $=id=>document.getElementById(id);
@@ -19,7 +19,37 @@ function atualizarPreview(){
     $("nome-preview").textContent=$("nome-fazendeiro").value.trim()||"Seu fazendeiro";
     $("fazenda-preview").textContent=$("nome-fazenda").value.trim()||"Sua fazenda";
     desenharAvatar($("avatar-preview"),avatar);
+    atualizarGaleria();
 }
+
+// Galeria de miniaturas renderizada somente para a categoria selecionada.
+function atualizarGaleria(){
+    const categoria=$("categoria-galeria").value;
+    const lista=opcoes[categoria];
+    if(!["cabelo","camisa","calca","acessorio"].includes(categoria)||!lista)return;
+    const galeria=$("galeria-opcoes");
+    // Reutiliza os botões para preservar o foco de navegação pelo teclado.
+    if(galeria.dataset.categoria!==categoria){
+        galeria.replaceChildren();
+        galeria.dataset.categoria=categoria;
+        lista.forEach((nome,i)=>{
+            const botao=document.createElement("button");
+            botao.type="button";botao.className="galeria-item";botao.dataset.indice=String(i);
+            const canvas=document.createElement("canvas");canvas.width=32;canvas.height=40;
+            canvas.setAttribute("aria-hidden","true");
+            const label=document.createElement("span");label.textContent=nome;
+            botao.append(canvas,label);
+            botao.addEventListener("click",()=>{avatar[categoria]=i;atualizarPreview()});
+            galeria.append(botao);
+        });
+    }
+    for(const botao of galeria.children){
+        const i=Number(botao.dataset.indice);
+        botao.setAttribute("aria-pressed",String(avatar[categoria]===i));
+        desenharAvatar(botao.querySelector("canvas"),{...avatar,[categoria]:i},true);
+    }
+}
+$("categoria-galeria").addEventListener("change",atualizarGaleria);
 
 for(const [k,lista] of Object.entries(opcoes)){
     const box=document.createElement("div");box.className="campo";

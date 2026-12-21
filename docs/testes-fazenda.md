@@ -21,3 +21,12 @@ A verificação real das políticas RLS exige duas contas de teste distintas, se
 A criação inicial é limitada a uma fazenda por conta. Não há importação do save do jogo nem cálculo real de perfeição nesta fase.
 
 Foram verificadas em simulação as 78 opções individuais (24 tons, 14 cabelos, 14 roupas, 4 partes de baixo, 14 acessórios e 8 cores de roupa), 50 sorteios, normalização de parâmetros, criação, edição, campos obrigatórios, falha de banco e redirecionamento sem sessão. A migração e o teste visual em navegador ainda precisam de validação real.
+
+## Revisão visual do editor
+
+- Verificar as miniaturas na galeria: seleção de cabelo, roupa, calça e acessórios atualiza a prévia e o seletor.
+- Verificar se as opções salvas anteriormente aparecem corretamente ao editar.
+- Verificar se a escolha aparece no dashboard sem novo cadastro.
+- Verificar a galeria em celular e a navegação por teclado.
+
+Foram verificadas 11 condições em simulação, incluindo todas as variantes individuais por pixels efetivamente renderizados, 100 combinações aleatórias e a sincronização dos controles da galeria. A imagem de prévia foi renderizada com as próprias camadas de pixel art; a interface completa ainda precisa de teste no navegador.

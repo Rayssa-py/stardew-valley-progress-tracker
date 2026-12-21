@@ -37,3 +37,16 @@
 .perfil-dashboard a {display:inline-block;}
 @media(max-width:730px){.criacao-grade{grid-template-columns:1fr;gap:22px}.avatar-painel{display:grid;grid-template-columns:minmax(100px,145px) minmax(0,1fr);align-items:center;gap:6px 16px;text-align:left}.avatar-moldura{grid-row:1/5;margin:0;width:100%}.avatar-painel h2,.avatar-painel p{margin:0}.avatar-painel .botao-link{margin:0;justify-self:start}.avatar-painel .botao-madeira{font-size:16px}.criacao-painel{padding:20px}.cores-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.criacao-fazenda{padding:18px 20px 30px}.campos-grade{grid-template-columns:1fr}.criacao-acoes{flex-direction:column;align-items:stretch}.criacao-acoes .botao-entrar{width:100%}.avatar-painel{padding:12px;gap:6px 12px}.avatar-painel h2{font-size:20px}.avatar-painel p{font-size:16px}.cabecalho-fazenda{gap:8px}.cabecalho-fazenda .botao-sair{font-size:14px;padding:6px 8px}}
+
+/* Catálogo visual de peças */
+.galeria-avatar{margin:0 0 20px}
+.galeria-avatar>label{display:inline-block;margin-right:10px;font-size:17px;font-weight:600}
+.galeria-avatar>select{font:inherit;color:#62351e;background:#fff0cd;border:2px solid #a5652e;padding:6px 9px}
+.galeria-opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:12px;max-height:330px;overflow:auto;padding:5px;background:#efd1a0;border:2px solid #b4793e}
+.galeria-item{font:inherit;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:flex-start;background:#f8dfa9;border:2px solid #b27a43;padding:5px 3px 6px;min-width:0;color:#62351e}
+.galeria-item canvas{width:64px;height:80px;image-rendering:pixelated;display:block}
+.galeria-item span{font-size:13px;line-height:1.1;overflow-wrap:anywhere;text-align:center}
+.galeria-item[aria-pressed="true"]{border-color:#345c20;background:#dce8ad;box-shadow:inset 0 0 0 1px #538044}
+.galeria-item:hover{background:#fff0c5}
+.galeria-item:focus-visible{outline:2px solid #345c20;outline-offset:-2px}
+@media(max-width:420px){.galeria-opcoes{grid-template-columns:repeat(3,minmax(0,1fr));max-height:260px}.galeria-item canvas{width:48px;height:60px}.galeria-avatar>select{width:100%;margin-top:6px}}

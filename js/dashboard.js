@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { buscarPerfil, mensagemPerfil, tiposFazenda, animais } from "./perfil.js";
-import { desenharAvatar } from "./avatar.js";
+import { desenharAvatar } from "./avatar.js?v=2";
 
 
 // ========================================
