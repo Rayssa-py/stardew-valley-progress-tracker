@@ -56,7 +56,10 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
-- [ ] Conjuntos remisturados, conjunto perdido, outros habitantes
+- [x] Conjuntos remisturados, conjunto perdido e rota Joja
+- [x] Cinco habilidades no perfil, integradas ao nível do fazendeiro
+- [x] Horários e locais típicos de 34 moradores, estações e variações comuns
+- [ ] Outros habitantes e rotinas especiais detalhadas
 - [ ] Testar persistência e isolamento de progresso no site publicado
 
 ## 🗺️ Roadmap
@@ -64,11 +67,13 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 **Prioridade para concluir o rastreador de perfeição:**
 - [x] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente (pendente de validação no banco publicado).
 - [x] Nozes douradas com locais e quantidades e mapa esquemático.
-- [ ] Cinco habilidades separadas; revisão das renúncias de perfeição.
+- [x] Cinco habilidades separadas no perfil.
+- [ ] Revisão das renúncias de perfeição.
 - [x] Fichas de pesca e culinária; links internos dos itens do Centro Comunitário e da Perfeição.
 - [x] Detalhes individuais de fabricação e seus requisitos de desbloqueio.
-- [ ] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
-- [ ] Aniversários, localizações e demais habitantes; preservar o cálculo das 34 amizades exigidas.
+- [x] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
+- [x] Aniversários e rotinas típicas dos 34 moradores.
+- [ ] Demais habitantes e rotinas completas por dia, clima, eventos e desbloqueios; preservar o cálculo das 34 amizades exigidas.
 - [ ] Testes de regresso, RLS entre contas, dispositivos móveis, acessibilidade e conflitos de gravação.
 
 **Expansões após o rastreador principal:**
@@ -135,7 +140,7 @@ Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [ro
 
 A tabela legada `farm_progress` guardava o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
 
-**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. O nível do fazendeiro permanece como contador manual; as nozes douradas possuem checklist detalhado. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e itens que não fazem parte das metas de perfeição ainda não estão incluídos.
+**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. O nível do fazendeiro é derivado das cinco habilidades, com preservação do contador manual legado até a primeira edição; as nozes douradas possuem checklist detalhado. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). Os conjuntos remisturados, conjunto perdido e rota Joja são acompanhados separadamente. Personagens sem amizade contabilizada e outros itens fora das metas ainda não estão incluídos.
 
 Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 64 × 64 têm configurações individuais de molduras, penteados, silhuetas, roupas e pictogramas, sem buscar semelhança com os retratos oficiais. Krobus e o Anão usam emblemas abstratos de lua e gema, em vez de rostos humanos. As ilustrações são links para as fichas originais na Wiki. O desenho dos objetos de 32 × 32 permanece inalterado. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. A atualização das ilustrações foi visual; a atualização de múltiplas fazendas requer a nova migração.
 
@@ -179,3 +184,12 @@ aos respectivos titulares de direitos autorais.
 - **Fontes:** [Artesanato](https://pt.stardewvalleywiki.com/Artesanato), [Artefatos](https://pt.stardewvalleywiki.com/Artefatos), [Minerais](https://pt.stardewvalleywiki.com/Minerais), [Museu](https://pt.stardewvalleywiki.com/Museu), [Calendário](https://stardewvalleywiki.com/Calendar), [Festivais](https://stardewvalleywiki.com/Festivals) e [Cultivos](https://pt.stardewvalleywiki.com/Cultivo). Dados factuais do jogo, sem descrições ou gráficos copiados.
 
 **Testes pendentes no site publicado:** verificar navegação por teclado e celular, abrir fichas de materiais a partir da fabricação e presentes a partir do aniversário, marcar uma doação e uma receita, recarregar e alternar fazendas, confirmar isolamento de dados e total da perfeição.
+
+## 🌱 Habilidades, Centro Comunitário avançado e horários de moradores
+
+- **Perfil:** o cartão de avatar e dados da fazenda permanece intacto. Embaixo, informe níveis de Cultivo, Pesca, Coleta, Mineração e Combate (0–10). O nível agregado do fazendeiro é a parte inteira da soma dividida por dois (0–25); ele alimenta a categoria de 5% da Perfeição. Se havia um contador manual, ele é mantido até salvar os níveis individuais.
+- **Centro Comunitário:** selecione Padrão, Remisturado ou Joja. O modo remisturado permite configurar os conjuntos sorteados e os itens específicos conforme aparecem no save; cada sala informa o desbloqueio. As opções inicialmente selecionadas são sugestões, não uma leitura automática do jogo. Os 30 conjuntos padrão mantêm as entregas existentes; os remisturados possuem entregas independentes. A rota Joja acompanha cinco projetos. O cinema/conjunto perdido é opcional e separado do total principal. Os nomes localizados podem variar em relação à tradução do jogo.
+- **Relacionamentos:** botão Horários e locais em cada um dos 34 cartões, com residência, uma rotina típica, variações sazonais disponíveis e notas sobre dias específicos, clima e desbloqueios. A ficha liga à rotina completa na Wiki. Não é um simulador de localização exata; tabelas completas de exceções e horários especiais ainda estão pendentes.
+- **Dados:** campos JSON `skills` e `center` dentro de `farm_save_progress.state`; nenhuma migração SQL adicional. Feche abas de versões antigas para evitar a sobrescrita desses campos.
+- **Referências:** [Habilidades](https://stardewvalleywiki.com/Skills), [Conjuntos](https://stardewvalleywiki.com/Bundles), [Conjuntos remisturados](https://stardewvalleywiki.com/Remixed_Bundles), [Joja](https://stardewvalleywiki.com/JojaMart), [Cinema](https://stardewvalleywiki.com/Movie_Theater) e [Moradores](https://stardewvalleywiki.com/Villagers).
+- **Validação no site:** salvar cinco níveis e conferir o total na Perfeição; alternar as três rotas e retornar ao padrão sem perder entregas; ajustar um conjunto sorteado; marcar cinco itens do conjunto perdido; abrir fichas de moradores em outras estações; recarregar e alternar fazendas para conferir persistência independente.

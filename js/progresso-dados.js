@@ -1,3 +1,5 @@
+import {makeRemix,normalizeCenter,activeRemix,remixDone} from "./centro-dados.js?v=13";
+import {normalizeSkills,skillLevel} from "./habilidades.js?v=13";
 import {normalizeMuseum} from "./colecoes-dados.js?v=12";
 import {normalizeWalnuts,walnutTotal} from "./ilha-dados.js?v=10";
 import {catalogs,normalizeCatalog,catalogTotal} from "./catalogos.js?v=6";
@@ -41,6 +43,7 @@ b("vault5000","5.000 ouros",["Pagamento de 5.000g"]),
 b("vault10000","10.000 ouros",["Pagamento de 10.000g"]),
 b("vault25000","25.000 ouros",["Pagamento de 25.000g"])]}
 ];
+export const remixRooms=makeRemix(rooms);
 export const bundles = rooms.flatMap(r=>r.bundles);
 const romance = "Abigail Alex Elliott Emily Haley Harvey Leah Maru Penny Sam Sebastian Shane".split(" ");
 const others = "Caroline Clint Demetrius Dwarf Evelyn George Gus Jas Jodi Kent Krobus Leo Lewis Linus Marnie Pam Pierre Robin Sandy Vincent Willy Wizard".split(" ");
@@ -71,10 +74,14 @@ export function normalize(raw) {
  state.walnuts=normalizeWalnuts(raw?.walnuts,state.counts.walnuts);
  state.counts.walnuts=walnutTotal(state.walnuts);
  state.museum=normalizeMuseum(raw?.museum);
+ state.center=normalizeCenter(raw?.center,remixRooms);
+ state.skills=normalizeSkills(raw?.skills,state.counts.level);
+ state.counts.level=skillLevel(state.skills);
  return state;
 }
 export const bundleCount=(b,s)=>Math.min(b.required,s.bundles[b.id].length);
-export const centerCount=s=>bundles.filter(b=>bundleCount(b,s)===b.required).length;
+export const centerMax=s=>s.center.mode==="joja"?5:30;
+export const centerCount=s=>s.center.mode==="joja"?s.center.joja.length:s.center.mode==="remixed"?activeRemix(remixRooms,s.center).filter(b=>remixDone(b,s.center)).length:bundles.filter(b=>bundleCount(b,s)===b.required).length;
 export const friendshipCount=s=>villagers.filter(v=>s.hearts[v.id]>=v.target).length;
 export const goalCount=(g,s)=>g.id==="friendship"?friendshipCount(s):g.id==="walnuts"?walnutTotal(s.walnuts):catalogs[g.id]?catalogTotal(s.catalogs[g.id]):s.counts[g.id];
 export const perfection=s=>goals.reduce((sum,g)=>{const n=goalCount(g,s);return sum+g.weight*(g.all?(n===g.max?1:0):n/g.max)},0);

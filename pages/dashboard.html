@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/dashboard.css?v=12">
+<link rel="stylesheet" href="../css/dashboard.css?v=13">
 </head>
 <body>
 <div id="carregando" class="loading" role="status">🌱 Carregando sua fazenda...</div>
@@ -52,12 +52,13 @@
   <section id="perfil" class="page" hidden>
    <h1>Meu perfil</h1><p class="intro">Sua vida na fazenda.</p>
    <div class="card profile"><div class="portrait"><canvas id="avatar-dashboard" width="32" height="40" role="img" aria-label="Seu avatar e animal de estimação"></canvas></div><div><h2 id="nome-fazenda-dashboard">Minha fazenda</h2><dl><dt>Fazendeiro</dt><dd id="perfil-nome">—</dd><dt>Tipo de fazenda</dt><dd id="perfil-tipo">—</dd><dt>Animal de estimação</dt><dd id="perfil-pet">—</dd><dt>Coisa favorita</dt><dd id="perfil-favorita">—</dd></dl><a class="primary" id="editar-fazenda" href="fazendas.html?v=10">Editar fazenda e avatar</a></div></div>
+   <div class="card skills-panel" id="skills-panel"><h2>Minhas habilidades</h2><p class="note">Informe os níveis de 0 a 10. Eles atualizam automaticamente a meta de nível do fazendeiro na Perfeição.</p></div>
   </section>
   <section id="centro" class="page" hidden>
-   <h1>Centro Comunitário</h1><p class="intro">Marque cada entrega dos conjuntos padrão (não remisturados).</p>
-   <div class="card overview"><strong data-metric="centro">0/30</strong><progress data-bar="centro" max="30" value="0"></progress><span>Conjuntos concluídos</span></div>
-   <div class="filter"><label for="room-filter">Sala</label><select id="room-filter"><option value="all">Todas as salas</option></select><a href="https://stardewvalleywiki.com/Bundles" target="_blank" rel="noopener noreferrer">Guia de conjuntos ↗</a></div>
-   <div id="rooms"></div>
+   <h1>Centro Comunitário</h1><p class="intro">Escolha a rota e acompanhe as entregas da sua fazenda.</p>
+   <div class="card overview"><strong data-metric="centro">0/30</strong><progress data-bar="centro" max="30" value="0"></progress><span id="center-unit">Conjuntos concluídos</span></div>
+   <div class="filter"><label for="center-mode">Modo do save</label><select id="center-mode"><option value="standard">Padrão</option><option value="remixed">Remisturado</option><option value="joja">Joja</option></select><a href="https://stardewvalleywiki.com/Remixed_Bundles" target="_blank" rel="noopener noreferrer">Conjuntos remisturados ↗</a></div><div id="standard-center"><div class="filter"><label for="room-filter">Sala</label><select id="room-filter"><option value="all">Todas as salas</option></select><a href="https://stardewvalleywiki.com/Bundles" target="_blank" rel="noopener noreferrer">Guia de conjuntos ↗</a></div>
+   <div id="rooms"></div></div><div id="advanced-center"></div><div id="center-extra"></div>
   </section>
   <section id="perfeicao" class="page" hidden>
    <h1>Rumo à perfeição</h1><p class="intro">Acompanhe as 11 metas do jogo. Abra os catálogos e marque os itens que você já completou.</p>
@@ -108,5 +109,5 @@
  <a id="gift-wiki" href="https://pt.stardewvalleywiki.com/Amizade" target="_blank" rel="noopener noreferrer">Ficha original, retratos e presentes na Wiki ↗</a>
 </dialog>
 <dialog id="guide-dialog" aria-labelledby="guide-detail-title"><div class="catalog-header"><div class="guide-detail-heading"><div id="guide-detail-icon"></div><h2 id="guide-detail-title" tabindex="-1"></h2></div><button id="guide-detail-close" class="secondary">Fechar ×</button></div><div id="guide-detail-content"></div><button id="guide-open-tab" class="primary">Abrir guia →</button></dialog>
-<dialog id="collection-dialog" aria-labelledby="collection-title"><div class="catalog-header"><div class="guide-detail-heading"><div id="collection-icon"></div><h2 id="collection-title" tabindex="-1"></h2></div><button id="collection-close" class="secondary">Fechar ×</button></div><button id="collection-back" class="guide-link" hidden>← Voltar à ficha anterior</button><div id="collection-body"></div></dialog><script type="module" src="../js/dashboard.js?v=12"></script>
+<dialog id="collection-dialog" aria-labelledby="collection-title"><div class="catalog-header"><div class="guide-detail-heading"><div id="collection-icon"></div><h2 id="collection-title" tabindex="-1"></h2></div><button id="collection-close" class="secondary">Fechar ×</button></div><button id="collection-back" class="guide-link" hidden>← Voltar à ficha anterior</button><div id="collection-body"></div></dialog><dialog id="schedule-dialog" aria-labelledby="schedule-title"><div class="catalog-header"><h2 id="schedule-title"></h2><button id="schedule-close" class="secondary" type="button">Fechar ×</button></div><p id="schedule-home"></p><label for="schedule-season">Estação</label> <select id="schedule-season"><option value="spring">Primavera</option><option value="summer">Verão</option><option value="fall">Outono</option><option value="winter">Inverno</option></select><h3 id="schedule-reference"></h3><ol id="schedule-body" class="schedule-timeline"></ol><h3>Variações e condições</h3><p id="schedule-notes"></p><p class="note">Horários aproximados do jogo, não localização em tempo real. Chuva, festivais, amizade, casamento, ano e desbloqueios podem mudar a rotina.</p><a id="schedule-source" target="_blank" rel="noopener noreferrer">Rotina completa na Wiki ↗</a></dialog><script type="module" src="../js/dashboard.js?v=13"></script>
 </body></html>
