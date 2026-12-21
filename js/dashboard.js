@@ -1,9 +1,10 @@
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=6";
-import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=6";
-import {itemIcon,villagerEmblems} from "./miniaturas.js?v=6";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=7";
+import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=7";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=7";
+import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=7";
 
 const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
@@ -14,7 +15,7 @@ let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
 function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
-function thumb(name,group){const el=create("span","item-thumb",itemIcon(name,group));el.setAttribute("aria-hidden","true");return el}
+function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
  document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=tabs[name];}
@@ -66,13 +67,51 @@ function renderGoals(){
   box.append(count,bar,create("small","",g.weight+"% da perfeição"+(g.all?" · exige todas as metas":"")),wiki(g.wiki));$("goals").append(box);goalViews.push({g,count,bar});
  }
 }
+
+let activeVillager=null,activeGift="love";
+function giftTile(name){
+ const el=create("li","gift-item");el.append(thumb(name,""),create("span","",name));return el;
+}
+function openGifts(v){
+ activeVillager=v;activeGift="love";$("gift-title").textContent="Presentes de "+v.name;
+ $("gift-portrait").replaceChildren(genericPortrait(v.id));$("gift-wiki").href=villagerWiki(v.id);
+ $("gift-search").value="";renderGifts();$("gift-dialog").showModal();$("gift-search").focus();
+}
+function renderGifts(){
+ if(!activeVillager)return;
+ const id=activeVillager.id,level=giftLevels.find(l=>l.id===activeGift),data=giftTastes[id]?.[activeGift];
+ $("gift-tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gift===activeGift)));
+ $("gift-category").textContent=level.name+" · "+level.points+" pontos de amizade";
+ const query=searchText($("gift-search").value.trim());
+ const individual=individualGiftItems(id,activeGift);
+ const matches=name=>searchText(name).includes(query);
+ const matched=individual.filter(matches);
+ $("gift-items").replaceChildren(...matched.map(giftTile));
+ $("gift-empty").hidden=matched.length>0;
+ const rules=(data?.rules||[]);$("gift-rules").replaceChildren(...rules.map(rule=>create("li","",rule)));
+ $("gift-rules-box").hidden=rules.length===0;
+ // A lista universal é separada: regras e preferências individuais prevalecem.
+ const universal=universalGifts[activeGift];
+ $("gift-universal").hidden=activeGift==="love";
+ $("gift-universal-items").replaceChildren(...universal.items.filter(matches).map(giftTile));
+ $("gift-universal-rules").replaceChildren(...universal.rules.map(r=>create("li","",r)));
+ $("gift-universal").open=!!query;
+}
+for(const g of giftLevels){
+ const button=create("button","gift-tab",g.icon+" "+g.name);button.dataset.gift=g.id;button.type="button";
+ button.addEventListener("click",()=>{activeGift=g.id;renderGifts()});$("gift-tabs").append(button);
+}
+$("gift-search").addEventListener("input",renderGifts);
+$("gift-close").addEventListener("click",()=>$("gift-dialog").close());
+$("gift-dialog").addEventListener("close",()=>{activeVillager=null});
+
 function renderVillagers(){
  for(const v of villagers){
-  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","villager-emblem",villagerEmblems[v.id]||"🌻");initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
+  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","villager-emblem");initials.append(genericPortrait(v.id));initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
   const hearts=create("div","hearts");hearts.setAttribute("aria-hidden","true");const goal=create("small","","Meta: "+v.target+" corações");
   const label=create("label");const select=track(create("select"));select.setAttribute("aria-label","Corações de "+v.name);
   for(let n=0;n<=v.max;n++){const opt=create("option","",String(n));opt.value=n;select.append(opt)}select.value=state.hearts[v.id];select.addEventListener("change",()=>{state.hearts[v.id]=clamp(select.value,v.max);changed()});
-  label.append("Corações: ",select);box.append(head,hearts,goal,label,wiki(v.id,"Ver retrato e informações na Wiki ↗"));$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
+  label.append("Corações: ",select);const giftsBtn=create("button","secondary gift-open","Ver presentes →");giftsBtn.addEventListener("click",()=>openGifts(v));const portraitLink=create("a","","Ver retrato oficial na Wiki ↗");portraitLink.href=villagerWiki(v.id);portraitLink.target="_blank";portraitLink.rel="noopener noreferrer";box.append(head,hearts,goal,label,giftsBtn,portraitLink);$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
  }
  $("villager-search").addEventListener("input",filterVillagers);
  $("villager-filter").addEventListener("change",filterVillagers);
