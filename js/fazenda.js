@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js?v=2";
+import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js?v=3";
 import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
 
 const $=id=>document.getElementById(id);

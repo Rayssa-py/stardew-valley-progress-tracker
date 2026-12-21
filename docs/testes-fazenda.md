@@ -30,3 +30,7 @@ Foram verificadas em simulação as 78 opções individuais (24 tons, 14 cabelos
 - Verificar a galeria em celular e a navegação por teclado.
 
 Foram verificadas 11 condições em simulação, incluindo todas as variantes individuais por pixels efetivamente renderizados, 100 combinações aleatórias e a sincronização dos controles da galeria. A imagem de prévia foi renderizada com as próprias camadas de pixel art; a interface completa ainda precisa de teste no navegador.
+
+## Restauração do visual original
+
+O desenho da primeira versão foi restaurado por preferência da desenvolvedora. A galeria e os campos de aparência foram preservados. Foram verificadas em simulação as 78 opções individuais do renderizador restaurado, sem mudança nos valores persistidos. A prévia `avatar-preview.png` registra a alternativa visual anterior, não a atual. Testar a galeria e o dashboard no site publicado.
