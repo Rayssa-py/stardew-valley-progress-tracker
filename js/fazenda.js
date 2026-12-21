@@ -5,7 +5,7 @@ import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
 const $=id=>document.getElementById(id);
 const form=$("form-fazenda"),status=$("estado-criacao"),salvar=$("salvar-fazenda"),sair=$("sair-criacao");
 const urlLogin=new URL("../index.html",location.href).href;
-const urlPainel=new URL("./dashboard.html?v=5",location.href).href;
+const urlPainel=new URL("./dashboard.html?v=6",location.href).href;
 let avatar=normalizarAvatar(),usuario=null,editando=false,ocupado=false;
 const nomes={pele:"Tom de pele",cabelo:"Penteado",camisa:"Modelo da roupa",calca:"Calça ou saia",acessorio:"Acessório",corCamisa:"Cor da roupa"};
 const nomesCores=["Terracota","Dourado","Verde","Azul","Lilás","Rosa","Creme","Cinza"];

@@ -1,7 +1,9 @@
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=5";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=6";
+import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=6";
+import {itemIcon,villagerEmblems} from "./miniaturas.js?v=6";
 
 const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
@@ -12,6 +14,7 @@ let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
 function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
+function thumb(name,group){const el=create("span","item-thumb",itemIcon(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
  document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=tabs[name];}
@@ -46,7 +49,7 @@ function renderRooms(){
   for(const b of room.bundles){
    const box=create("article","bundle");const head=create("div","bundle-header");const badge=create("span");head.append(create("h3","",b.name),badge);box.append(head);
    if(b.required<b.items.length)box.append(create("small","", "Escolha "+b.required+" de "+b.items.length+" entregas"));
-   b.items.forEach((item,i)=>{const label=create("label");const input=track(create("input"));input.type="checkbox";input.checked=state.bundles[b.id].includes(i);input.addEventListener("change",()=>{const selected=new Set(state.bundles[b.id]);if(input.checked)selected.add(i);else selected.delete(i);state.bundles[b.id]=[...selected];changed()});label.append(input,create("span","",item));box.append(label)});
+   b.items.forEach((item,i)=>{const label=create("label");const input=track(create("input"));input.type="checkbox";input.checked=state.bundles[b.id].includes(i);input.addEventListener("change",()=>{const selected=new Set(state.bundles[b.id]);if(input.checked)selected.add(i);else selected.delete(i);state.bundles[b.id]=[...selected];changed()});label.append(input,thumb(item,room.id),create("span","",item));box.append(label)});
    grid.append(box);bundleViews.push({b,box,badge});
   }
   details.append(grid);$("rooms").append(details);roomViews.push({room,details,count});
@@ -58,17 +61,18 @@ function renderGoals(){
   const box=create("article","goal");box.append(create("h3","",g.icon+" "+g.name));
   const label=create("label");const count=create("strong");const bar=create("progress");bar.max=g.max;bar.setAttribute("aria-label",g.name);
   if(g.id==="friendship"){const btn=create("button","secondary","Editar amizades");btn.addEventListener("click",()=>location.hash="relacionamentos");box.append(btn)}
+  else if(catalogs[g.id]){const btn=create("button","secondary","Abrir lista de itens →");btn.addEventListener("click",()=>openCatalog(g));box.append(btn)}
   else{const input=track(create("input"));input.type="number";input.min=0;input.max=g.max;input.step=1;input.value=state.counts[g.id];label.append("Concluído: ",input," / "+g.max);input.addEventListener("change",()=>{state.counts[g.id]=clamp(input.value,g.max);input.value=state.counts[g.id];changed()});box.append(label)}
   box.append(count,bar,create("small","",g.weight+"% da perfeição"+(g.all?" · exige todas as metas":"")),wiki(g.wiki));$("goals").append(box);goalViews.push({g,count,bar});
  }
 }
 function renderVillagers(){
  for(const v of villagers){
-  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","initial",v.name.slice(0,1));initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
+  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","villager-emblem",villagerEmblems[v.id]||"🌻");initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
   const hearts=create("div","hearts");hearts.setAttribute("aria-hidden","true");const goal=create("small","","Meta: "+v.target+" corações");
   const label=create("label");const select=track(create("select"));select.setAttribute("aria-label","Corações de "+v.name);
   for(let n=0;n<=v.max;n++){const opt=create("option","",String(n));opt.value=n;select.append(opt)}select.value=state.hearts[v.id];select.addEventListener("change",()=>{state.hearts[v.id]=clamp(select.value,v.max);changed()});
-  label.append("Corações: ",select);box.append(head,hearts,goal,label,wiki(v.id));$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
+  label.append("Corações: ",select);box.append(head,hearts,goal,label,wiki(v.id,"Ver retrato e informações na Wiki ↗"));$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
  }
  $("villager-search").addEventListener("input",filterVillagers);
  $("villager-filter").addEventListener("change",filterVillagers);
@@ -79,6 +83,55 @@ function filterVillagers(){
  for(const {v,box} of villagerViews){const complete=state.hearts[v.id]>=v.target;box.hidden=!(searchText(v.name+" "+v.id).includes(query)&&(filter==="all"||(filter==="complete"?complete:!complete)));if(!box.hidden)visible++}
  $("no-villagers").hidden=visible>0;
 }
+
+let currentCatalog=null, catalogRows=[];
+function openCatalog(g){
+ currentCatalog=g;catalogRows=[];
+ $("catalog-title").textContent=g.icon+" "+g.name;
+ $("catalog-search").value="";$("catalog-filter").value="all";
+ $("catalog-items").replaceChildren();
+ const entry=state.catalogs[g.id];
+ for(const name of catalogs[g.id]){
+  const row=create("label","catalog-item");
+  const input=create("input");input.type="checkbox";input.disabled=!ready;input.checked=entry.selected.includes(name);
+  input.addEventListener("change",()=>{
+   toggleCatalog(entry,name,input.checked);
+   state.counts[g.id]=catalogTotal(entry);
+   changed();refreshCatalog();
+  });
+  row.append(thumb(name,g.id),create("span","catalog-name",name),input);
+  $("catalog-items").append(row);catalogRows.push({row,name,input});
+ }
+ $("catalog-clear").disabled=!ready;
+ refreshCatalog();$("catalog-dialog").showModal();$("catalog-search").focus();
+}
+function refreshCatalog(){
+ if(!currentCatalog)return;
+ const g=currentCatalog,entry=state.catalogs[g.id],n=catalogTotal(entry);
+ $("catalog-count").textContent=n+" de "+g.max+" · "+entry.selected.length+" identificados";
+ $("catalog-bar").max=g.max;$("catalog-bar").value=n;
+ $("catalog-legacy").hidden=entry.unassigned===0;
+ $("catalog-legacy-text").textContent=entry.unassigned+" item(ns) da contagem anterior ainda não identificados. Ao marcar os itens corretos, esse saldo diminui sem duplicar o progresso.";
+ const q=searchText($("catalog-search").value.trim()),f=$("catalog-filter").value;
+ let visible=0;
+ for(const {row,name,input} of catalogRows){
+  const done=entry.selected.includes(name);input.checked=done;row.classList.toggle("complete",done);
+  row.hidden=!(searchText(name).includes(q)&&(f==="all"||(f==="done"?done:!done)));if(!row.hidden)visible++;
+ }
+ $("catalog-empty").hidden=visible>0;
+}
+$("catalog-search").addEventListener("input",refreshCatalog);
+$("catalog-filter").addEventListener("change",refreshCatalog);
+$("catalog-clear").addEventListener("click",()=>{
+ if(!ready||!currentCatalog)return;
+ const entry=state.catalogs[currentCatalog.id];
+ if(entry.unassigned&&confirm("Remover apenas a contagem antiga não identificada? Os itens marcados serão preservados.")){
+  entry.unassigned=0;state.counts[currentCatalog.id]=catalogTotal(entry);changed();refreshCatalog();
+ }
+});
+$("catalog-close").addEventListener("click",()=>$("catalog-dialog").close());
+$("catalog-dialog").addEventListener("close",()=>{currentCatalog=null;catalogRows=[];$("catalog-items").replaceChildren()});
+
 function refresh(){
  const c=centerCount(state),f=friendshipCount(state),p=perfection(state);
  const formatted=p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";

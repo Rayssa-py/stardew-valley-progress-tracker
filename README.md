@@ -39,19 +39,21 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 ### Acompanhamento de progresso
 
-- [x] Progresso geral de perfeição (11 categorias, contadores manuais e cálculo estimado)
+- [x] Progresso geral de perfeição (11 categorias, listas individuais e cálculo estimado)
 - [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
 - [ ] Cadastro de múltiplas fazendas
-- [ ] Coleção de peixes
-- [ ] Receitas culinárias
-- [ ] Fabricação de itens
+- [x] Coleção de 72 peixes
+- [x] 81 receitas culinárias
+- [x] 149 receitas de fabricação (sem o anel de casamento)
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [ ] Nozes douradas
-- [ ] Metas de extermínio de monstros
+- [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
 - [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição e Relacionamentos
 - [x] Salvamento individual no Supabase (migração necessária)
-- [ ] Conjuntos remisturados, conjunto perdido e catálogos individuais de objetos, peixes e receitas
+- [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
+- [x] Catálogos com busca, filtros e miniaturas ilustrativas; emblemas e links para retratos na Wiki
+- [ ] Conjuntos remisturados, conjunto perdido, outros habitantes e detalhamento das nozes douradas
 - [ ] Testar persistência e isolamento de progresso no site publicado
 
 ## 💻 Tecnologias
@@ -105,15 +107,17 @@ Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [ro
 ### Configurar o acompanhamento de progresso
 
 1. Após configurar a primeira fazenda, abra o SQL Editor do Supabase e execute a [migração de progresso](supabase/migrations/20261221_progresso_fazenda.sql).
-2. Entre no painel e marque um item do Centro Comunitário, altere os corações ou informe um total de perfeição.
+2. Entre no painel e marque um item do Centro Comunitário, altere os corações ou marque um item do catálogo de perfeição.
 3. Aguarde a confirmação de salvamento e recarregue a página para conferir a persistência.
 4. Teste uma segunda conta para confirmar que ela não vê os dados da primeira.
 
 A tabela `farm_progress` guarda o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
 
-**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os totais de envio, pesca, culinária, fabricação e demais metas são informados manualmente. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e o catálogo detalhado de objetos ainda não estão incluídos.
+**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. Apenas nível do fazendeiro e nozes douradas permanecem manuais. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e itens que não fazem parte das metas de perfeição ainda não estão incluídos.
 
-Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Arte original do avatar preservada; nenhuma imagem de personagens ou objetos da Wiki é incorporada.
+Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas são símbolos Unicode ilustrativos e os cartões dos personagens usam emblemas associados a interesses/ocupações, com links para consultar os retratos originais na Wiki. Nenhum sprite é incorporado.
+
+Os novos itens são gravados no mesmo JSON da tabela `farm_progress`, sem nova migração. Totais manuais antigos são preservados como saldo não identificado. Cada item marcado baixa esse saldo antes de aumentar o total; o jogador também pode remover o saldo que restar, sem excluir itens já marcados. A versão antiga do painel não deve ser usada simultaneamente com a nova.
 
 ## ⚠️ Aviso
 

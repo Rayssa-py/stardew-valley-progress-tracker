@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/dashboard.css?v=5">
+<link rel="stylesheet" href="../css/dashboard.css?v=6">
 </head>
 <body>
 <div id="carregando" class="loading" role="status">🌱 Carregando sua fazenda...</div>
@@ -49,13 +49,13 @@
    <div id="rooms"></div>
   </section>
   <section id="perfeicao" class="page" hidden>
-   <h1>Rumo à perfeição</h1><p class="intro">Acompanhe as 11 metas do jogo. Informe os totais conforme avança.</p>
+   <h1>Rumo à perfeição</h1><p class="intro">Acompanhe as 11 metas do jogo. Abra os catálogos e marque os itens que você já completou.</p>
    <div class="card overview"><strong data-metric="perfeicao">0%</strong><progress data-bar="perfeicao" max="100" value="0"></progress><span>Estimativa sem renúncias de perfeição</span></div>
    <div id="goals" class="goal-grid"></div>
-   <p class="note">As metas de monstros e frutas-estrela só pontuam quando completas. Amizades são calculadas a partir da aba Relacionamentos. Os demais totais são manuais. <a href="https://stardewvalleywiki.com/Perfection" target="_blank" rel="noopener noreferrer">Referência da perfeição ↗</a></p>
+   <p class="note">As metas de monstros e frutas-estrela só pontuam quando completas. Amizades são calculadas a partir da aba Relacionamentos. Nível do fazendeiro e nozes douradas permanecem como contadores. <a href="https://stardewvalleywiki.com/Perfection" target="_blank" rel="noopener noreferrer">Referência da perfeição ↗</a></p>
   </section>
   <section id="relacionamentos" class="page" hidden>
-   <h1>Relacionamentos</h1><p class="intro">Acompanhe os 34 personagens que contam para a perfeição.</p>
+   <h1>Relacionamentos</h1><p class="intro">Acompanhe os 34 personagens que contam para a perfeição. Cada cartão tem um emblema e um link para o retrato na Wiki.</p>
    <div class="card overview"><strong data-metric="amizades">0/34</strong><progress data-bar="amizades" max="34" value="0"></progress><span>Amizades no objetivo</span></div>
    <div class="filter"><label for="villager-search">Buscar personagem</label><input id="villager-search" type="search" placeholder="Ex.: Robin"><label for="villager-filter">Exibir</label><select id="villager-filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="complete">Completos</option></select><a href="https://stardewvalleywiki.com/Villagers" target="_blank" rel="noopener noreferrer">Todos os habitantes ↗</a></div>
    <div id="villagers" class="villager-grid"></div><p id="no-villagers" hidden>Nenhum personagem encontrado.</p>
@@ -63,5 +63,13 @@
   <footer>Projeto de fãs não oficial · Stardew Valley pertence a ConcernedApe.</footer>
  </main>
 </div>
-<script type="module" src="../js/dashboard.js?v=5"></script>
+<dialog id="catalog-dialog" aria-labelledby="catalog-title">
+ <div class="catalog-header"><h2 id="catalog-title">Catálogo</h2><button id="catalog-close" class="secondary" aria-label="Fechar catálogo">Fechar ×</button></div>
+ <div class="catalog-summary"><strong id="catalog-count"></strong><progress id="catalog-bar" aria-label="Progresso da categoria" max="1" value="0"></progress></div>
+ <div id="catalog-legacy" class="notice" hidden><p id="catalog-legacy-text"></p><button id="catalog-clear" class="secondary">Remover somente saldo antigo</button></div>
+ <div class="filter catalog-filter"><label for="catalog-search">Buscar item</label><input id="catalog-search" type="search" placeholder="Digite um nome"><label for="catalog-filter">Exibir</label><select id="catalog-filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="done">Concluídos</option></select></div>
+ <p class="note catalog-note">Miniaturas ilustrativas, não são sprites oficiais.</p>
+ <div id="catalog-items" class="catalog-items"></div><p id="catalog-empty" hidden>Nenhum item encontrado.</p>
+</dialog>
+<script type="module" src="../js/dashboard.js?v=6"></script>
 </body></html>
