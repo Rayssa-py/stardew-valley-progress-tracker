@@ -11,7 +11,7 @@
 .criacao-grade {display:grid; grid-template-columns:minmax(180px,255px) minmax(0,1fr); gap:30px; align-items:start;}
 .avatar-painel {background:#f4ce91; border:3px solid #b4793e; padding:18px; text-align:center; box-shadow:inset 0 0 0 3px #fce2a7;}
 .avatar-moldura {background:#a7d7dc; border:5px solid #704025; box-shadow:0 0 0 3px #d39855; margin:6px auto 18px; max-width:192px;}
-.avatar-moldura canvas {display:block;width:100%;height:auto;aspect-ratio:32/40;image-rendering:pixelated;}
+.avatar-moldura canvas {display:block;width:100%;height:auto;aspect-ratio:auto;image-rendering:pixelated;}
 .avatar-painel h2 {font-size:25px;overflow-wrap:anywhere;}
 .avatar-painel p {color:#80532d;font-size:18px;overflow-wrap:anywhere;margin:5px 0 18px;}
 .botao-madeira {font:inherit;font-size:18px;color:#62351e;background:#ffd58c;border:3px solid #a5652e;padding:9px 14px;box-shadow:0 3px #a5652e,inset 0 2px #fff0bd;}
@@ -31,7 +31,7 @@
 .criacao-acoes {display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:28px;padding-top:20px;border-top:2px dashed #bc8346;}
 .criacao-acoes .botao-entrar {width:auto;padding-inline:26px;}
 .perfil-dashboard {display:flex;align-items:center;gap:18px;text-align:left;margin-bottom:20px;padding:15px;background:#f4ce91;border:3px solid #b4793e;}
-.perfil-dashboard canvas {display:block;flex-shrink:0;width:80px;height:100px;border:3px solid #704025;image-rendering:pixelated;}
+.perfil-dashboard canvas {display:block;flex-shrink:0;width:auto;height:100px;max-width:45%;object-fit:contain;border:3px solid #704025;image-rendering:pixelated;}
 .perfil-dashboard h3 {font-size:24px;overflow-wrap:anywhere;}
 .perfil-dashboard p {font-size:17px;margin:4px 0 8px;overflow-wrap:anywhere;}
 .perfil-dashboard a {display:inline-block;}
@@ -50,3 +50,6 @@
 .galeria-item:hover{background:#fff0c5}
 .galeria-item:focus-visible{outline:2px solid #345c20;outline-offset:-2px}
 @media(max-width:420px){.galeria-opcoes{grid-template-columns:repeat(3,minmax(0,1fr));max-height:260px}.galeria-item canvas{width:48px;height:60px}.galeria-avatar>select{width:100%;margin-top:6px}}
+
+.avatar-moldura:has(canvas[width="44"]) {max-width:220px;}
+.perfil-dashboard > div {min-width:0;}

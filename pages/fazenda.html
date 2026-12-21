@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <title>Stardew Tracker | Sua fazenda</title>
     <link rel="stylesheet" href="../css/login.css">
-    <link rel="stylesheet" href="../css/fazenda.css?v=2">
+    <link rel="stylesheet" href="../css/fazenda.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <body class="pagina-fazenda">
     <main class="criacao-fazenda">
         <header class="cabecalho-fazenda">
-            <a href="dashboard.html" class="marca-fazenda">Stardew Tracker</a>
+            <a href="dashboard.html?v=4" class="marca-fazenda">Stardew Tracker</a>
             <button type="button" id="sair-criacao" class="botao-sair">Sair da conta</button>
         </header>
         <section class="painel-login criacao-painel">
@@ -41,7 +41,8 @@
                                 <div class="campo"><label for="nome-fazendeiro">Nome do fazendeiro</label><input id="nome-fazendeiro" maxlength="50" placeholder="Seu apelido no jogo" required></div>
                                 <div class="campo"><label for="nome-fazenda">Nome da fazenda</label><input id="nome-fazenda" maxlength="60" placeholder="Ex.: Fazenda Girassol" required></div>
                                 <div class="campo"><label for="coisa-favorita">Coisa favorita (opcional)</label><input id="coisa-favorita" maxlength="60" placeholder="Ex.: Morangos"></div>
-                                <div class="campo"><label for="animal-favorito">Animal favorito</label><select id="animal-favorito"><option value="gato">Gato</option><option value="cachorro">Cachorro</option><option value="nenhum">Ainda não escolhi</option></select></div>
+                                <div class="campo"><label for="animal-favorito">Animal de estimação</label><select id="animal-favorito"><option value="gato">Gato</option><option value="cachorro">Cachorro</option><option value="nenhum">Sem animal por enquanto</option></select></div>
+                                <div class="campo" id="campo-pelagem"><label for="pelagem-animal">Pelagem do animal</label><select id="pelagem-animal"></select></div>
                                 <div class="campo"><label for="tipo-fazenda">Tipo de fazenda</label><select id="tipo-fazenda"><option value="padrao">Padrão</option><option value="rio">Entre rios</option><option value="floresta">Floresta</option><option value="colina">Colinas</option><option value="selvagem">Remota</option><option value="quatro-cantos">Quatro cantos</option><option value="praia">Praia</option><option value="prado">Prado</option></select></div>
                             </div>
                         </section>
@@ -68,7 +69,7 @@
                     </div>
                 </div>
                 <div class="criacao-acoes">
-                    <a id="cancelar-edicao" href="dashboard.html" class="botao-link" hidden>Cancelar edição</a>
+                    <a id="cancelar-edicao" href="dashboard.html?v=4" class="botao-link" hidden>Cancelar edição</a>
                     <button id="salvar-fazenda" type="submit" class="botao-entrar">Começar minha jornada</button>
                 </div>
             </form>
@@ -76,6 +77,6 @@
         </section>
     </main>
     <footer class="rodape">Projeto de fãs não oficial de Stardew Valley.</footer>
-    <script type="module" src="../js/fazenda.js?v=3"></script>
+    <script type="module" src="../js/fazenda.js?v=4"></script>
 </body>
 </html>

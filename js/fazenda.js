@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js?v=3";
+import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar, pelagens } from "./avatar.js?v=4";
 import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
 
 const $=id=>document.getElementById(id);
 const form=$("form-fazenda"),status=$("estado-criacao"),salvar=$("salvar-fazenda"),sair=$("sair-criacao");
 const urlLogin=new URL("../index.html",location.href).href;
-const urlPainel=new URL("./dashboard.html",location.href).href;
+const urlPainel=new URL("./dashboard.html?v=4",location.href).href;
 let avatar=normalizarAvatar(),usuario=null,editando=false,ocupado=false;
 const nomes={pele:"Tom de pele",cabelo:"Penteado",camisa:"Modelo da roupa",calca:"Calça ou saia",acessorio:"Acessório",corCamisa:"Cor da roupa"};
 const nomesCores=["Terracota","Dourado","Verde","Azul","Lilás","Rosa","Creme","Cinza"];
@@ -18,9 +18,30 @@ function atualizarPreview(){
     for(const campo of document.querySelectorAll("[data-avatar-cor]"))campo.value=avatar[campo.id];
     $("nome-preview").textContent=$("nome-fazendeiro").value.trim()||"Seu fazendeiro";
     $("fazenda-preview").textContent=$("nome-fazenda").value.trim()||"Sua fazenda";
-    desenharAvatar($("avatar-preview"),avatar);
+    const pet=$("animal-favorito").value;
+    atualizarPelagens(pet);
+    const preview=$("avatar-preview");
+    preview.setAttribute("aria-label",pet==="gato"?"Prévia do avatar com gato":pet==="cachorro"?"Prévia do avatar com cachorro":"Prévia do avatar");
+    desenharAvatar(preview,avatar,pet);
     atualizarGaleria();
 }
+
+function atualizarPelagens(pet){
+    const campo=$("campo-pelagem"),select=$("pelagem-animal");
+    campo.hidden=!pelagens[pet];
+    if(!pelagens[pet])return;
+    if(select.dataset.pet!==pet){
+        select.replaceChildren();
+        select.dataset.pet=pet;
+        pelagens[pet].forEach((nome,i)=>{
+            const option=document.createElement("option");
+            option.value=String(i);option.textContent=nome;select.append(option);
+        });
+    }
+    select.value=String(avatar.petVariant);
+}
+$("animal-favorito").addEventListener("change",()=>{avatar.petVariant=0;atualizarPreview()});
+$("pelagem-animal").addEventListener("change",()=>{avatar.petVariant=Number($("pelagem-animal").value);atualizarPreview()});
 
 // Galeria de miniaturas renderizada somente para a categoria selecionada.
 function atualizarGaleria(){
@@ -46,7 +67,7 @@ function atualizarGaleria(){
     for(const botao of galeria.children){
         const i=Number(botao.dataset.indice);
         botao.setAttribute("aria-pressed",String(avatar[categoria]===i));
-        desenharAvatar(botao.querySelector("canvas"),{...avatar,[categoria]:i},true);
+        desenharAvatar(botao.querySelector("canvas"),{...avatar,[categoria]:i});
     }
 }
 $("categoria-galeria").addEventListener("change",atualizarGaleria);
@@ -67,8 +88,8 @@ for(const campo of document.querySelectorAll("[data-avatar-cor]")){
     campo.addEventListener("input",()=>{avatar[campo.id]=campo.value;atualizarPreview()});
 }
 for(const campo of ["nome-fazendeiro","nome-fazenda"])$(campo).addEventListener("input",atualizarPreview);
-$("sortear-avatar").addEventListener("click",()=>{avatar=sortearAvatar();atualizarPreview()});
-$("reset-avatar").addEventListener("click",()=>{avatar=normalizarAvatar();atualizarPreview()});
+$("sortear-avatar").addEventListener("click",()=>{avatar={...sortearAvatar(),petVariant:avatar.petVariant};atualizarPreview()});
+$("reset-avatar").addEventListener("click",()=>{avatar=normalizarAvatar({petVariant:avatar.petVariant});atualizarPreview()});
 $("tentar-criacao").addEventListener("click",iniciar);
 
 async function iniciar(){

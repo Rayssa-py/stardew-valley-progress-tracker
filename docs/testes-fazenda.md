@@ -34,3 +34,15 @@ Foram verificadas 11 condições em simulação, incluindo todas as variantes in
 ## Restauração do visual original
 
 O desenho da primeira versão foi restaurado por preferência da desenvolvedora. A galeria e os campos de aparência foram preservados. Foram verificadas em simulação as 78 opções individuais do renderizador restaurado, sem mudança nos valores persistidos. A prévia `avatar-preview.png` registra a alternativa visual anterior, não a atual. Testar a galeria e o dashboard no site publicado.
+
+## Animal de estimação
+
+- Selecionar gato, cachorro ou nenhum: prévia atualizada imediatamente.
+- Escolher uma das quatro pelagens; salvar e conferir no dashboard.
+- Editar uma fazenda antiga com animal: usa pelagem padrão sem alterar o cadastro.
+- Trocar a aparência do fazendeiro: não deve alterar a pelagem.
+- Entrar novamente e conferir o avatar restaurado e o animal salvo no dashboard.
+
+A pelagem é um campo opcional no JSON de avatar; não precisa de nova migração SQL.
+
+Foram aprovadas 10 verificações simuladas, incluindo igualdade pixel a pixel do avatar antigo sem animal, quatro pelagens de cada espécie, compatibilidade do JSON, chamadas de desenho e sintaxe. As oito prévias foram renderizadas e conferidas. Teste integrado no navegador e Supabase ainda pendente.

@@ -8,6 +8,10 @@ export const opcoes = {
     corCamisa: ["#ad6543","#e3b748","#507d49","#477aa0","#8765a9","#c7738c","#ece1c1","#555b68"]
 };
 const padrao = {pele:3,cabelo:0,camisa:4,calca:0,acessorio:0,corCamisa:2,corCabelo:"#70432c",corOlhos:"#426a53",corCalca:"#41647b",corAcessorio:"#e6b24c"};
+export const pelagens = {
+    gato: ["Laranja", "Cinza", "Preto", "Creme"],
+    cachorro: ["Caramelo", "Marrom", "Preto", "Creme"]
+};
 const cores = ["corCabelo","corOlhos","corCalca","corAcessorio"];
 export function normalizarAvatar(valor={}) {
     const a={...padrao};
@@ -16,6 +20,7 @@ export function normalizarAvatar(valor={}) {
         if(Number.isInteger(n)&&n>=0&&n<opcoes[k].length)a[k]=n;
     }
     for(const k of cores) if(typeof valor?.[k]==="string"&&/^#[0-9a-f]{6}$/i.test(valor[k]))a[k]=valor[k];
+    a.petVariant = Number.isInteger(valor?.petVariant) && valor.petVariant >= 0 && valor.petVariant < 4 ? valor.petVariant : 0;
     return a;
 }
 export function sortearAvatar() {
@@ -28,14 +33,16 @@ export function sortearAvatar() {
 function sombra(hex,fator=.68){
     return "#"+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*fator).toString(16).padStart(2,"0")).join("");
 }
-export function desenharAvatar(canvas,valor) {
+export function desenharAvatar(canvas,valor,pet="nenhum") {
     const a=normalizarAvatar(valor),ctx=canvas.getContext("2d");
     if(!ctx)return;
-    canvas.width=32;canvas.height=40;ctx.imageSmoothingEnabled=false;
+    const temPet=pet==="gato"||pet==="cachorro";
+    canvas.width=temPet?44:32;canvas.height=40;ctx.imageSmoothingEnabled=false;
     const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
     const pele=opcoes.pele[a.pele],esc=sombra(pele),cabelo=a.corCabelo,cs=sombra(cabelo),camisa=opcoes.corCamisa[a.corCamisa],ss=sombra(camisa),calca=a.corCalca,ps=sombra(calca),ac=a.corAcessorio,cont="#382a2c";
     // Paisagem original: céu, colinas, flores e chão.
-    r(0,0,32,40,"#a7d7dc");r(0,20,32,20,"#78a960");r(0,19,7,9,"#649350");r(25,15,7,13,"#679956");r(0,32,32,8,"#a5bf72");
+    r(0,0,canvas.width,40,"#a7d7dc");r(0,20,canvas.width,20,"#78a960");r(0,19,7,9,"#649350");r(25,15,7,13,"#679956");r(0,32,canvas.width,8,"#a5bf72");
+    if(temPet){r(32,17,12,12,"#679956");r(35,29,1,3,"#548146");r(34,29,3,1,"#fff0c1");r(40,37,1,3,"#548146");r(39,37,3,1,"#fff0c1");}
     for(const [x,y] of [[2,31],[28,29],[6,36],[25,37]]){r(x,y,1,3,"#548146");r(x-1,y,3,1,"#fff0c1")}
     r(8,35,16,2,"#567c4b");
     // Cabelo posterior, silhueta e rosto.
@@ -97,4 +104,48 @@ export function desenharAvatar(canvas,valor) {
         case 12:r(12,15,3,1,cabelo);r(17,15,3,1,cabelo);break;
         case 13:r(8,8,16,2,ac);r(24,9,2,6,ac);break;
     }
+
+    // Animal de estimação original, ao lado do fazendeiro, sem cobrir o avatar.
+    if(temPet)desenharAnimal(ctx,pet,a.petVariant);
+}
+
+// Mapas de pixels independentes para as silhuetas do gato e do cachorro.
+const mapaGato=[
+    "..o...o.....",
+    ".oho.oho....",
+    ".ohhohhho...",
+    ".oHHHHHHo...",
+    ".oHeHeHHo..o",
+    "..oHnHHo..oh",
+    "...oHHooooho",
+    "...oHHHHhhho",
+    "...oHHHHhhoo",
+    "...oHHHHhho.",
+    "...oHohHo...",
+    "...ooo.oo..."
+];
+const mapaCachorro=[
+    "..ooooo......",
+    ".ohHHHhoo....",
+    "oohHHHhhoo...",
+    "ohHeHeHhho...",
+    "ohHnnHHhoo...",
+    ".ooHHHoo....o",
+    "...oHHoooooho",
+    "...oHHHHHHhho",
+    "...oHHHHHhho.",
+    "...oHHHHHhho.",
+    "...oHooHoo...",
+    "...ooo.ooo..."
+];
+function desenharAnimal(ctx,pet,variant){
+    const coresPet=pet==="gato"?["#d99753","#89939b","#514b55","#e6cb9e"]:["#d4a05d","#966148","#4f4951","#e4cda8"];
+    const cor=coresPet[variant]||coresPet[0];
+    const paleta={o:"#423033",h:sombra(cor,.72),H:cor,e:"#38413b",n:"#704647"};
+    const mapa=pet==="gato"?mapaGato:mapaCachorro;
+    ctx.fillStyle="#567c4b";ctx.fillRect(29,36,13,1);
+    mapa.forEach((linha,y)=>[...linha].forEach((ch,x)=>{
+        if(!paleta[ch])return;
+        ctx.fillStyle=paleta[ch];ctx.fillRect(29+x,25+y,1,1);
+    }));
 }

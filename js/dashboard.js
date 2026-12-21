@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { buscarPerfil, mensagemPerfil, tiposFazenda, animais } from "./perfil.js";
-import { desenharAvatar } from "./avatar.js?v=3";
+import { desenharAvatar } from "./avatar.js?v=4";
 
 
 // ========================================
@@ -53,14 +53,16 @@ async function verificarUsuario() {
         const { data: perfil, error: erroPerfil } = await buscarPerfil(usuario.id);
         if (erroPerfil) throw erroPerfil;
         if (!perfil) {
-            window.location.replace(new URL("./fazenda.html", window.location.href).href);
+            window.location.replace(new URL("./fazenda.html?v=4", window.location.href).href);
             return;
         }
         nomeJogador.textContent = perfil.player_name;
         document.getElementById("nome-fazenda-dashboard").textContent = perfil.farm_name;
         document.getElementById("detalhes-fazenda").textContent =
             (tiposFazenda[perfil.farm_type] || "Fazenda") + " · " + (animais[perfil.pet] || "Animal não escolhido");
-        desenharAvatar(document.getElementById("avatar-dashboard"), perfil.avatar);
+        const avatarCanvas=document.getElementById("avatar-dashboard");
+        avatarCanvas.setAttribute("aria-label",perfil.pet==="gato"?"Seu avatar com gato":perfil.pet==="cachorro"?"Seu avatar com cachorro":"Seu avatar");
+        desenharAvatar(avatarCanvas, perfil.avatar, perfil.pet);
         document.getElementById("perfil-fazenda").hidden = false;
     } catch (erroPerfil) {
         mensagem.textContent = mensagemPerfil(erroPerfil);

@@ -94,9 +94,9 @@ Os modelos de e-mail são mantidos no repositório como referência; a aplicaç�
 
 A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Nesta versão há uma fazenda por conta; múltiplas fazendas e o progresso detalhado serão implementados depois.
 
-O editor utiliza o desenho original da primeira versão em Canvas, restaurado por preferência visual. A galeria permite visualizar e selecionar cada penteado, roupa, parte de baixo e acessório. As opções persistidas continuam compatíveis. O catálogo inclui: 24 tons de pele, 14 penteados, 14 modelos de roupa com 8 cores (112 combinações), quatro modelos de parte de baixo, 13 acessórios além da opção sem acessório e cores personalizáveis de cabelo, olhos, calça e acessórios. A aparência não reproduz os sprites do jogo e não há correspondência individual com seu catálogo. Referência conceitual: [The Player — Stardew Valley Wiki](https://stardewvalleywiki.com/The_Player).
+O editor utiliza o desenho original da primeira versão em Canvas, restaurado por preferência visual. A galeria permite visualizar e selecionar cada penteado, roupa, parte de baixo e acessório. As opções persistidas continuam compatíveis. O gato ou cachorro escolhido aparece ao lado do personagem na criação e no dashboard e pode ter uma de quatro cores de pelagem; quem não quiser animal pode continuar sem ele. O catálogo inclui: 24 tons de pele, 14 penteados, 14 modelos de roupa com 8 cores (112 combinações), quatro modelos de parte de baixo, 13 acessórios além da opção sem acessório e cores personalizáveis de cabelo, olhos, calça e acessórios. A aparência não reproduz os sprites do jogo e não há correspondência individual com seu catálogo. Referência conceitual: [The Player — Stardew Valley Wiki](https://stardewvalleywiki.com/The_Player).
 
-Confira o [roteiro de testes da criação de fazenda](docs/testes-fazenda.md). A prévia da alternativa visual anterior permanece no histórico do projeto; nenhum sprite externo foi incorporado.
+Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [roteiro de testes da criação de fazenda](docs/testes-fazenda.md). A prévia da alternativa visual anterior permanece no histórico do projeto; nenhum sprite externo foi incorporado.
 
 ## ⚠️ Aviso
 
