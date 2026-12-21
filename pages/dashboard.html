@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stardew Tracker | Minha Fazenda</title>
+
+    <link rel="stylesheet" href="../css/login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <main class="pagina-login">
+
+        <header class="titulo-site">
+
+            <h1>Stardew Tracker</h1>
+
+            <p>Sua jornada rumo à perfeição!</p>
+
+        </header>
+
+        <section class="painel-login painel-dashboard" id="painel-dashboard" hidden>
+
+            <span class="parafuso superior-esquerdo"></span>
+            <span class="parafuso superior-direito"></span>
+            <span class="parafuso inferior-esquerdo"></span>
+            <span class="parafuso inferior-direito"></span>
+
+            <div class="icone-fazenda">🌻</div>
+
+            <h2>
+                Olá, <span id="nome-jogador">Fazendeiro</span>!
+            </h2>
+
+            <p>
+                Bem-vindo à sua nova aventura pelo vale.
+            </p>
+
+            <p>Progresso de perfeição</p>
+
+            <div
+                class="progresso-container"
+                role="progressbar"
+                aria-label="Progresso de perfeição"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+            >
+
+                <div class="progresso-barra"></div>
+
+            </div>
+
+            <p>0% concluído</p>
+
+            <p>
+                Em breve, você poderá acompanhar todas as suas conquistas!
+            </p>
+
+            <div id="mensagem-dashboard" class="mensagem erro" role="status" hidden></div>
+
+            <button type="button" class="botao-sair" id="btn-sair">
+
+                Sair da conta
+
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer class="rodape">
+
+        <p>Projeto de fãs não oficial de Stardew Valley.</p>
+
+        <p>Stardew Valley pertence a ConcernedApe.</p>
+
+    </footer>
+
+    <script type="module" src="../js/dashboard.js"></script>
+
+</body>
+
+</html>

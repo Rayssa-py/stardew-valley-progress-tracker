@@ -10,7 +10,6 @@
 
     <link rel="stylesheet" href="css/login.css">
 
-    <!-- Fonte pixelada -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +21,6 @@
 
     <main class="pagina-login">
 
-        <!-- Título do site -->
         <header class="titulo-site">
 
             <h1>Stardew Tracker</h1>
@@ -31,30 +29,34 @@
 
         </header>
 
-        <!-- Painel de madeira -->
         <section class="painel-login" aria-label="Autenticação">
 
-            <!-- Decorações do painel -->
             <span class="parafuso superior-esquerdo"></span>
             <span class="parafuso superior-direito"></span>
             <span class="parafuso inferior-esquerdo"></span>
             <span class="parafuso inferior-direito"></span>
 
             <!-- Abas -->
-            <nav class="abas-login">
 
-                <button type="button" class="aba ativa">
+            <nav class="abas-login" id="abas-login">
+
+                <button type="button" class="aba ativa" id="aba-entrar">
                     Entrar
                 </button>
 
-                <button type="button" class="aba">
+                <button type="button" class="aba" id="aba-cadastrar">
                     Cadastrar
                 </button>
 
             </nav>
 
-            <!-- Formulário -->
-            <form class="formulario-login">
+            <!-- Mensagens -->
+
+            <div id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></div>
+
+            <!-- Formulário de login -->
+
+            <form class="formulario-login" id="form-login">
 
                 <h2>Bem-vindo, fazendeiro!</h2>
 
@@ -69,7 +71,6 @@
                     <input
                         type="email"
                         id="email"
-                        name="email"
                         placeholder="Seu e-mail"
                         autocomplete="email"
                         required
@@ -81,20 +82,30 @@
 
                     <label for="senha">Senha</label>
 
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        placeholder="Sua senha"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <div class="campo-senha">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            placeholder="Sua senha"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-senha"
+                            data-alvo="senha"
+                            aria-label="Mostrar senha"
+                        >👁</button>
+
+                    </div>
 
                 </div>
 
                 <div class="recuperar-senha">
 
-                    <button type="button">
+                    <button type="button" id="btn-recuperar">
                         Esqueceu a senha?
                     </button>
 
@@ -104,7 +115,186 @@
                     Entrar
                 </button>
 
-                <!-- Divisor -->
+            </form>
+
+            <!-- Formulário de cadastro -->
+
+            <form class="formulario-login" id="form-cadastro" hidden>
+
+                <h2>Comece sua jornada!</h2>
+
+                <p class="descricao">
+                    Uma nova aventura espera por você.
+                </p>
+
+                <div class="campo">
+
+                    <label for="nome">Nome do jogador</label>
+
+                    <input
+                        type="text"
+                        id="nome"
+                        placeholder="Seu nome de fazendeiro"
+                        maxlength="50"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="email-cadastro">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email-cadastro"
+                        placeholder="Seu e-mail"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="senha-cadastro">Senha</label>
+
+                    <div class="campo-senha">
+
+                        <input
+                            type="password"
+                            id="senha-cadastro"
+                            placeholder="Mínimo de 8 caracteres"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-senha"
+                            data-alvo="senha-cadastro"
+                            aria-label="Mostrar senha"
+                        >👁</button>
+
+                    </div>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="confirmar-senha">Confirmar senha</label>
+
+                    <div class="campo-senha">
+
+                        <input
+                            type="password"
+                            id="confirmar-senha"
+                            placeholder="Repita sua senha"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-senha"
+                            data-alvo="confirmar-senha"
+                            aria-label="Mostrar senha"
+                        >👁</button>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="botao-entrar">
+                    Criar conta
+                </button>
+
+            </form>
+
+            <!-- Recuperação de senha -->
+
+            <form class="formulario-login" id="form-recuperacao" hidden>
+
+                <h2>Recuperar senha</h2>
+
+                <p class="descricao">
+                    Enviaremos um link para o seu e-mail.
+                </p>
+
+                <div class="campo">
+
+                    <label for="email-recuperacao">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email-recuperacao"
+                        placeholder="Seu e-mail cadastrado"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="botao-entrar">
+                    Enviar link
+                </button>
+
+                <button type="button" class="botao-voltar">
+                    ← Voltar para o login
+                </button>
+
+            </form>
+
+            <!-- Redefinição de senha -->
+
+            <form class="formulario-login" id="form-nova-senha" hidden>
+
+                <h2>Nova senha</h2>
+
+                <p class="descricao">
+                    Escolha uma nova senha para sua conta.
+                </p>
+
+                <div class="campo">
+
+                    <label for="nova-senha">Nova senha</label>
+
+                    <input
+                        type="password"
+                        id="nova-senha"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="confirmar-nova-senha">
+                        Confirmar nova senha
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmar-nova-senha"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="botao-entrar">
+                    Salvar nova senha
+                </button>
+
+            </form>
+
+            <!-- Login com Google -->
+
+            <div id="area-google">
+
                 <div class="divisor">
 
                     <span></span>
@@ -113,14 +303,10 @@
 
                 </div>
 
-                <!-- Login com Google -->
-                <button type="button" class="botao-google">
+                <button type="button" class="botao-google" id="btn-google">
 
-                    <svg
-                        class="icone-google"
-                        viewBox="0 0 48 48"
-                        aria-hidden="true"
-                    >
+                    <svg class="icone-google" viewBox="0 0 48 48" aria-hidden="true">
+
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.2 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
 
                         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.76 7.18l7.73 6C44.42 38.04 46.98 31.91 46.98 24.55z"/>
@@ -128,13 +314,14 @@
                         <path fill="#FBBC05" d="M10.53 28.59A14.41 14.41 0 0 1 9.75 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.87 23.87 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/>
 
                         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+
                     </svg>
 
-                    Entrar com Google
+                    <span id="texto-google">Entrar com Google</span>
 
                 </button>
 
-            </form>
+            </div>
 
         </section>
 
@@ -146,15 +333,13 @@
 
     <footer class="rodape">
 
-        <p>
-            Projeto de fãs não oficial de Stardew Valley.
-        </p>
+        <p>Projeto de fãs não oficial de Stardew Valley.</p>
 
-        <p>
-            Stardew Valley pertence a ConcernedApe.
-        </p>
+        <p>Stardew Valley pertence a ConcernedApe.</p>
 
     </footer>
+
+    <script type="module" src="js/login.js"></script>
 
 </body>
 
