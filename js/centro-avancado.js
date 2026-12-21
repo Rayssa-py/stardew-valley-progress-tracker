@@ -1,5 +1,5 @@
 import {chosenItems,remixDone,lost,joja,rewards} from "./centro-dados.js?v=13";
-import {remixRooms} from "./progresso-dados.js?v=15";
+import {remixRooms} from "./progresso-dados.js?v=17";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 export function mountCenter({state,ready,onChange,thumb,guideMatch,openGuide}){
  const c=state.center,root=document.getElementById("advanced-center"),mode=document.getElementById("center-mode"),standard=document.getElementById("standard-center"),filter=document.getElementById("room-filter"),extra=document.getElementById("center-extra");

@@ -87,9 +87,9 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] 27 recados secretos do Vale e 11 fragmentos do diário da Ilha, com checklist e pistas.
 - [x] Maestrias, livros e itens especiais; construções e melhorias da casa.
 - [x] Pedidos do Sr. Qi e conquistas oficiais.
-- [ ] Importação opcional de progresso a partir de um arquivo de save, mantendo o controle manual.
-- [ ] Exportação/backup de progresso e configurações de conta.
-- [ ] Revisão da documentação, privacidade e instruções públicas.
+- [x] Importação **parcial** de saves XML e restauração de backup JSON, com prévia e confirmação. Catálogos de IDs do jogo ainda pendentes.
+- [x] Exportação/backup JSON do progresso da fazenda ativa; configuração de exclusão de conta pendente de deploy.
+- [x] Página de privacidade/créditos e roteiro de validação; revisão para lançamento público pendente.
 
 ## 💻 Tecnologias
 
@@ -223,4 +223,36 @@ aos respectivos titulares de direitos autorais.
 - **Fontes:** [Maestria](https://pt.stardewvalleywiki.com/Caverna_de_Maestria), [Itens especiais e poderes](https://pt.stardewvalleywiki.com/Itens_Especiais_%26_Poderes), [Carpintaria](https://stardewvalleywiki.com/Carpenter%27s_Shop), [Torre do Feiticeiro](https://stardewvalleywiki.com/Wizard%27s_Tower), [Sala de Nozes do Qi](https://stardewvalleywiki.com/Qi%27s_Walnut_Room), [Conquistas](https://pt.stardewvalleywiki.com/Conquistas).
 - **Validação publicada pendente:** marcar uma maestria, ler um livro, registrar uma construção, conferir sincronização de obeliscos e relógio, completar/repetir uma missão Qi, registrar um troféu e recarregar/alternar fazendas.
 
-**Próximas prioridades:** importar e exportar arquivos de save, rotinas mais detalhadas dos moradores e demais NPCs, testes em dispositivos móveis, acessibilidade, segurança das políticas de acesso e documentação pública final.
+**Próximas prioridades:** consulte a seção de preparação para lançamento abaixo.
+
+## 🌻 Preparação para lançamento — versão candidata
+
+- **Perfil → Dados da fazenda:** backup JSON, restauração de backup com confirmação e importação parcial local do arquivo XML completo do Stardew Valley (nome + número, não SaveGameInfo). Importa níveis, amizades, nível da casa, data e recados/fragmentos reconhecidos, sem reduzir níveis, corações ou marcações existentes na importação de jogo. A restauração JSON substitui apenas o progresso da fazenda ativa; não inclui avatar, conta, tokens ou dados de outras fazendas. Exporte antes de restaurar. Arquivos de mods, multiplayer e outros campos/IDs exigem validação adicional. O arquivo original não é alterado nem enviado ao banco. [Onde encontrar o save](https://pt.stardewvalleywiki.com/Jogos_salvos).
+- **Calendário e início:** data informada por fazenda, recomendações de aniversários, eventos, peixes, amizades e entregas padrão pendentes; disponibilidade real depende de clima e desbloqueios.
+- **Navegação:** menu recolhível no celular, atalhos de teclado, foco visível, layout de cartões adaptável e opção de menu em inglês. O conteúdo completo permanece em português. A seção de habitantes adicionais não altera as 34 amizades da perfeição; horários semanais e de chuva foram ampliados onde há dados, mas não constituem agenda exaustiva.
+- **PWA:** manifesto e ícones originais de 192/512 px, service worker com página de contingência sem conexão. Instalação depende do navegador (menu Instalar aplicativo/Adicionar à tela inicial). Não armazena dados privados nem supõe funcionamento offline da autenticação.
+- **Gravação concorrente:** atualização com comparação de `updated_at`; se outra aba salvou, o site impede a sobrescrita, sinaliza conflito e orienta exportar/recarregar. Feche versões antigas do site, que não aplicam essa proteção. Nenhuma nova coluna SQL é necessária.
+- **Privacidade e créditos:** [página inicial](privacidade.html), com aviso inicial para revisão pela responsável; não representa certificação jurídica. Definir canal privado de contato e revisar políticas de retenção antes do lançamento público.
+
+### Publicar a função de exclusão de conta (necessário)
+
+A interface já contém o botão de exclusão, mas **só funciona quando a função estiver publicada no projeto Supabase**. Não execute para testar com uma conta real que queira preservar. Faça o teste com uma conta descartável e backups.
+
+1. No projeto Supabase, crie a Edge Function `delete-account` e copie o código de [index.ts](supabase/functions/delete-account/index.ts), ou utilize o Supabase CLI autenticado e vinculado ao projeto: `supabase functions deploy delete-account --no-verify-jwt`. A função verifica o JWT diretamente com `auth.getUser` antes de qualquer exclusão; não aceita ID de usuário no corpo.
+2. A chave de serviço deve existir somente no ambiente servidor da Edge Function, nunca no frontend ou em commits. As variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são fornecidas pelo ambiente Supabase. A origem padrão é `https://rayssa-py.github.io`; para um domínio próprio, ajuste a origem autorizada.
+3. Confirme que as quatro tabelas de perfis/progresso têm suas relações de exclusão em cascata corretamente aplicadas. Depois, teste a função com duas contas diferentes; a exclusão de uma não pode afetar a outra. O Supabase pode manter registros operacionais e backups, e os tokens de acesso existentes podem continuar válidos até expirar. Não inclua dados pessoais em logs.
+4. [Documentação de exclusão de usuários](https://supabase.com/docs/guides/auth/managing-user-data) e [API admin](https://supabase.com/docs/reference/javascript/auth-admin-deleteuser).
+
+### Checklist de validação antes da versão 1.0
+
+- [x] Validação estática de sintaxe e IDs HTML; testes unitários de backup/merge e limites: `node tests/lancamento.mjs` (XML sintético, não arquivo real).
+- [ ] Testar a importação XML com arquivos reais 1.6 (solteiro/multiplayer), backup/restore e mudança de fazenda.
+- [ ] Testar interface em largura 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
+- [ ] Testar conflito de gravação em duas abas da mesma fazenda e isolamento entre duas contas (incluindo acesso direto por ID de outra conta).
+- [ ] Publicar e testar a exclusão de conta exclusivamente em conta de teste.
+- [ ] Instalar PWA em Android e iOS, validar atualização e comportamento offline.
+- [ ] Fazer regressão completa de autenticação, migrações e todas as coleções.
+- [ ] Revisar ilustrações originais, traduções dos catálogos, detalhes de horários especiais e privacidade; definir domínio próprio se desejado.
+- [ ] Criar Release v1.0.0 somente após a validação final.
+
+A revisão de segurança acima é uma inspeção do código, não uma auditoria do projeto Supabase publicado. Não foi possível executar testes visuais no navegador local deste ambiente.

@@ -72,5 +72,5 @@ export function mountCollections({state,ready,onChange,openGuide,openGifts}){
  if(birthday){const row=el("div","calendar-detail-row");row.append(el("strong","","🎂 Aniversário: "+birthday));const btn=el("button","secondary","Ver presentes");btn.type="button";btn.addEventListener("click",()=>openGifts(birthday));row.append(btn);box.append(row);}
  for(const e of events)box.append(el("strong","","★ "+e[2]),el("p","",e[3]));for(const a of activities)box.append(el("strong","","🌿 "+a[2]),el("p","",a[3]));if(!birthday&&!events.length&&!activities.length)box.append(el("p","","Nenhum evento fixo nesta data."));
  }
- renderCalendar();refresh();return {refresh,open};
+ renderCalendar();refresh();return {refresh,open,setDate(season,day){if(!Object.hasOwn(seasons,season))return;activeSeason=season;activeDay=Math.max(1,Math.min(28,Number(day)||1));renderCalendar()}};
 }

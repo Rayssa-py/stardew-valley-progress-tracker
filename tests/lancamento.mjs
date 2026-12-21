@@ -1,0 +1,21 @@
+// Execute: node tests/lancamento.mjs
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const source=await readFile(new URL("../js/lancamento-dados.js",import.meta.url),"utf8");
+const {normalizeDay,readBackup,backupFile,mergeGameSave,readGameSave}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const xmlNode=(localName,textContent="",children=[])=>({localName,textContent,children});
+const n=xmlNode;
+const player=n("player","",[n("name","Teste"),n("farmName","Teste"),n("farmingLevel","10"),n("combatLevel","4"),n("friendshipData","",[n("item","",[n("key","",[n("string","Abigail")]),n("value","",[n("Friendship","",[n("Points","1250")])])])]),n("houseUpgradeLevel","2"),n("secretNotesSeen","",[n("int","13"),n("int","1004")])]);
+class Parser{parseFromString(){return {documentElement:n("SaveGame","",[player,n("year","2"),n("currentSeason","fall"),n("dayOfMonth","11")]),querySelector:()=>null}}}
+const imported=readGameSave("<SaveGame/>",["Abigail"],Parser);
+assert.equal(imported.levels.cultivo,10);assert.equal(imported.hearts.Abigail,5);assert.deepEqual(imported.recados,[13]);assert.deepEqual(imported.diario,[4]);assert.equal(imported.date.season,"Outono");
+assert.throws(()=>readGameSave("<!DOCTYPE SaveGame>",[],Parser));
+class Bad{parseFromString(){return {documentElement:n("SaveGameInfo"),querySelector:()=>null}}}
+assert.throws(()=>readGameSave("<SaveGameInfo/>",[],Bad));
+const state={skills:{levels:{cultivo:2,pesca:5,coleta:4,mineracao:5,combate:4},confirmed:true,legacy:0},hearts:{Abigail:8},extras:{house:2},notes:{secret:[1],journal:[1],solved:[13]},gameDay:{season:"Primavera",day:5,year:2}};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const merged=mergeGameSave(state,imported,clone);
+assert.equal(merged.skills.levels.cultivo,10);assert.equal(merged.skills.levels.pesca,5);assert.equal(merged.hearts.Abigail,8);assert.equal(merged.extras.house,2);
+assert.deepEqual(merged.notes.secret,[1,13]);assert.deepEqual(merged.notes.solved,[13]);assert.deepEqual(merged.notes.journal,[1,4]);assert.equal(state.skills.levels.cultivo,2);
+assert.deepEqual(readBackup(JSON.stringify(backupFile(state)),clone),state);assert.throws(()=>readBackup('{"state":{}}',clone));assert.equal(normalizeDay({day:99,year:0,season:"?"}).day,28);
+console.log("OK: XML sintético, proteção de dados legados, backup e calendário.");

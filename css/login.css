@@ -756,3 +756,7 @@ button:focus-visible {
     text-align: center;
     color: #80532d;
 }
+
+.rodape a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #395b26;outline-offset:3px}
+@media(max-width:360px){.pagina-login{padding:18px 12px;gap:15px}.painel-login{padding:14px;border-width:7px;max-width:100%}.titulo-site h1{font-size:34px}.aba{font-size:16px}.campo input{min-width:0;width:100%}.botao-google{font-size:16px}}

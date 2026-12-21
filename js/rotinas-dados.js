@@ -36,20 +36,31 @@ Vincent:s("Casa de Jodi","09:00 Casa;11:00 Casa;14:00 Praça;17:00 Volta para ca
 Willy:s("Peixaria","06:10 Pesca do lado de fora da loja;08:50 Volta à loja;09:00 Balcão;17:00 Praia;22:00 Casa","Sábados pode sair para pescar. Festivais e visitas à ilha alteram os horários."),
 Wizard:s("Torre do Feiticeiro","06:00 Torre;23:00 Fim do acesso habitual","Acesso inicial após a carta do Feiticeiro; algumas missões e festivais mudam a disponibilidade.")
 };
+const weekly={
+ Emily:{tue:"09:00 Quarto;10:20 Sai para Pierre;11:00 Armazém do Pierre;13:00 Exercícios;16:00 Sai do armazém;16:50 Saloon;00:30 Volta para casa"},
+ Penny:{tue:"09:00 Sai do trailer para o museu;10:00 Museu e biblioteca",wed:"09:00 Sai do trailer para o museu;10:00 Museu e biblioteca",fri:"09:00 Sai do trailer para o museu;10:00 Museu e biblioteca"},
+ Robin:{tue:"13:00 Aula de exercícios em Pierre;16:00 Fim da aula"},
+ Caroline:{tue:"13:00 Aula de exercícios em Pierre;16:00 Fim da aula"},
+ Jodi:{tue:"13:00 Aula de exercícios em Pierre;16:00 Fim da aula"},
+ Marnie:{tue:"13:00 Aula de exercícios em Pierre;16:00 Fim da aula"},
+ Jas:{tue:"10:00 Museu e biblioteca",wed:"10:00 Museu e biblioteca",fri:"10:00 Museu e biblioteca"},
+ Vincent:{tue:"10:00 Museu e biblioteca",wed:"10:00 Museu e biblioteca",fri:"10:00 Museu e biblioteca"}
+};
+const rainy={Alex:"Casa de George e Evelyn",Haley:"Casa de Haley e Emily",Elliott:"Cabana da praia",Evelyn:"Casa de George e Evelyn",Linus:"Tenda e arredores"};
 export function mountSchedules({wiki}){
  const dialog=document.getElementById("schedule-dialog"),season=document.getElementById("schedule-season"),body=document.getElementById("schedule-body");
- let active;
+ let active;const weekday=document.getElementById("schedule-weekday"),weather=document.getElementById("schedule-weather");
  function draw(){
   if(!active)return;const data=schedules[active.id];
   document.getElementById("schedule-title").textContent="Horários e locais: "+active.name;
   document.getElementById("schedule-home").textContent="Residência: "+data.home;
   document.getElementById("schedule-notes").textContent=data.notes;
   document.getElementById("schedule-source").href=wiki(active.id);
-  const route=data.seasons[season.value]||data.base;
+  const variant=weather.value==="normal"?weekly[active.id]?.[weekday.value]:null;const rain=weather.value==="rain"?rainy[active.id]:null;const route=rain?"—     "+rain:variant||data.seasons[season.value]||data.base;
   body.replaceChildren();
   for(const entry of route.split(";")){const row=document.createElement("li"),time=document.createElement("strong"),place=document.createElement("span");time.textContent=entry.slice(0,5);place.textContent=entry.slice(6);row.append(time,place);body.append(row)}
-  document.getElementById("schedule-reference").textContent=data.seasons[season.value]||season.value==="spring"?"Rotina típica da estação":"Rotina de referência; confirme as variações da estação na Wiki.";
+  document.getElementById("schedule-reference").textContent=rain?"Local provável em dia chuvoso (sem horário exato)":variant?"Trechos confirmados da rotina semanal":weather.value==="rain"||weekday.value!=="typical"?"Sem rotina específica registrada para esta condição; abaixo, referência geral.":data.seasons[season.value]||season.value==="spring"?"Rotina típica da estação":"Rotina de referência; confirme as variações da estação na Wiki.";
  }
- season.addEventListener("change",draw);document.getElementById("schedule-close").addEventListener("click",()=>dialog.close());
+ season.addEventListener("change",draw);weekday.addEventListener("change",draw);weather.addEventListener("change",draw);document.getElementById("schedule-close").addEventListener("click",()=>dialog.close());
  return {open(v){active=v;draw();dialog.showModal()}};
 }

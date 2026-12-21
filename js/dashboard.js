@@ -1,17 +1,18 @@
+import {mountLaunch} from "./lancamento.js?v=17";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
 import {mountSkills} from "./habilidades.js?v=13";
-import {mountCenter} from "./centro-avancado.js?v=15";
-import {mountSchedules} from "./rotinas-dados.js?v=13";
+import {mountCenter} from "./centro-avancado.js?v=17";
+import {mountSchedules} from "./rotinas-dados.js?v=17";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
-import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=16";
-import {mountCollections} from "./colecoes.js?v=12";
+import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
+import {mountCollections} from "./colecoes.js?v=17";
 import {mountGuides} from "./guias.js?v=11";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=15";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=17";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
@@ -21,18 +22,45 @@ const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.clas
 const wiki=(page,label="Consultar na Wiki ↗")=>{const a=create("a","",label);a.href="https://stardewvalleywiki.com/"+page;a.target="_blank";a.rel="noopener noreferrer";return a};
 const login=new URL("../index.html",location.href).href;
 const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos",ilha:"Ilha Gengibre",recados:"Recados secretos",pesca:"Pesca",receitas:"Receitas",fabricacao:"Fabricação",calendario:"Calendário",museu:"Museu"};
-const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,secretsUI=null,waiversUI=null,extrasUI=null;
-let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
+const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,secretsUI=null,waiversUI=null,extrasUI=null,launchUI=null;
+let serverUpdatedAt=null,userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
 function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
 function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
+const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang="pt";try{navLang=localStorage.getItem("stardew-nav-lang")==="en"?"en":"pt"}catch{}const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=langSelect.value;try{localStorage.setItem("stardew-nav-lang",navLang)}catch{}translateNav();showTab()});translateNav();
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
- document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=tabs[name];}
+ document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=(navLang==="en"?englishTabs:tabs)[name];}
 document.querySelectorAll("[data-tab],[data-go]").forEach(btn=>btn.addEventListener("click",()=>{location.hash=btn.dataset.tab||btn.dataset.go;window.scrollTo(0,0)}));
+const mobileMenu=$("mobile-menu"),menu=$("main-menu"),narrow=matchMedia("(max-width:760px)");
+function syncMenu(){menu.hidden=narrow.matches;mobileMenu.setAttribute("aria-expanded",String(!menu.hidden))}
+mobileMenu.addEventListener("click",()=>{menu.hidden=!menu.hidden;mobileMenu.setAttribute("aria-expanded",String(!menu.hidden))});
+narrow.addEventListener("change",syncMenu);syncMenu();
+menu.addEventListener("click",e=>{if(narrow.matches&&e.target.closest("[data-tab]")){menu.hidden=true;mobileMenu.setAttribute("aria-expanded","false")}});
+document.querySelector(".skip-link").addEventListener("click",e=>{e.preventDefault();$("main-content").focus()});
 window.addEventListener("hashchange",showTab);showTab();
 function changed(){if(!ready)return;rev++;refresh();status("Alterações pendentes…");clearTimeout(timer);timer=setTimeout(flush,400)}
+async function writeProgress(snapshot){
+ const stamp=new Date(Math.max(Date.now(),serverUpdatedAt?Date.parse(serverUpdatedAt)+1:0)).toISOString();
+ const row={state:snapshot,updated_at:stamp};
+ let result;
+ if(serverUpdatedAt===null)result=await supabase.from("farm_save_progress").insert({...row,farm_id:farmId,user_id:userId}).select("updated_at").single();
+ else result=await supabase.from("farm_save_progress").update(row).eq("farm_id",farmId).eq("user_id",userId).eq("updated_at",serverUpdatedAt).select("updated_at").maybeSingle();
+ if(result.error){if(result.error.code==="23505")throw Error("CONFLICT");throw result.error}
+ if(!result.data)throw Error("CONFLICT");serverUpdatedAt=result.data.updated_at;
+}
+async function replaceProgress(snapshot){
+ $("painel-dashboard").inert=true;
+ try{if(!await flush())throw Error("Salvamento pendente; exporte o progresso e recarregue antes de importar.");await writeProgress(snapshot);rev=saved;location.reload()}
+ catch(e){$("painel-dashboard").inert=false;throw Error(e.message==="CONFLICT"?"Outra aba alterou a fazenda. Exporte seu progresso e recarregue antes de tentar novamente.":e.message||"Falha ao salvar a importação.")}
+}
+async function deleteAccount(){
+ if(!await flush())throw Error("Não foi possível salvar. Exporte seu progresso antes de excluir.");
+ const {data,error}=await supabase.functions.invoke("delete-account",{body:{confirmation:"EXCLUIR"}});
+ if(error||data?.deleted!==true)throw Error("Exclusão não concluída. A função do Supabase precisa estar publicada e configurada; sua conta não foi confirmada como excluída.");
+ ready=false;rev=saved;await supabase.auth.signOut({scope:"local"});location.replace(login);
+}
 async function flush(){
  clearTimeout(timer);
  if(!ready||saved===rev)return true;
@@ -41,10 +69,9 @@ async function flush(){
   while(saved!==rev){
    const target=rev,snapshot=JSON.parse(JSON.stringify(state));status("Salvando…");
    try{
-    const {error}=await supabase.from("farm_save_progress").upsert({farm_id:farmId,user_id:userId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:"farm_id"});
-    if(error)throw error;
+    await writeProgress(snapshot);
     saved=target;
-   }catch(e){status("Não foi possível salvar.",true);return false}
+   }catch(e){status(e.message==="CONFLICT"?"Conflito: outra aba salvou. Exporte seu progresso e recarregue.":"Não foi possível salvar.",true);return false}
   }
   status("✓ Progresso salvo");return true;
  })();
@@ -196,7 +223,7 @@ function refresh(){
  for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
  for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
  for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);goal.textContent=done?"✓ Objetivo atingido":"Meta: "+v.target+" corações"}
- filterVillagers();islandUI?.refresh();guideUI?.refresh();collectionsUI?.refresh();secretsUI?.refresh();waiversUI?.refresh();extrasUI?.refresh();
+ filterVillagers();islandUI?.refresh();guideUI?.refresh();collectionsUI?.refresh();secretsUI?.refresh();waiversUI?.refresh();extrasUI?.refresh();launchUI?.refresh();
 }
 async function init(){
  const {data,error}=await supabase.auth.getUser();if(error||!data.user){location.replace(login);return}
@@ -210,11 +237,11 @@ async function init(){
   $("editar-fazenda").href=editFarmURL(farmId);
   desenharAvatar($("avatar-dashboard"),perfil.avatar,perfil.pet);
   try{
-   const {data:row,error:errProgress}=await supabase.from("farm_save_progress").select("state").eq("user_id",userId).eq("farm_id",farmId).maybeSingle();if(errProgress)throw errProgress;
-   state=normalize(row?.state);ready=true;status("✓ Progresso sincronizado");
+   const {data:row,error:errProgress}=await supabase.from("farm_save_progress").select("state,updated_at").eq("user_id",userId).eq("farm_id",farmId).maybeSingle();if(errProgress)throw errProgress;
+   state=normalize(row?.state);serverUpdatedAt=row?.updated_at??null;ready=true;status("✓ Progresso sincronizado");
   }catch(e){status("Progresso indisponível");notice(["PGRST205","42P01"].includes(e?.code)?"O banco de progresso ainda precisa da nova migração do Supabase. Por enquanto, as listas estão disponíveis apenas para consulta.":"Não foi possível carregar seu progresso. Atualize a página para tentar novamente. Os controles estão bloqueados para evitar perda de dados.")}
  }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
- guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
+ guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});launchUI=mountLaunch({state,ready,onChange:changed,normalize,villagers,activeBundles:()=>state.center.mode==="standard"?bundles.filter(b=>bundleCount(b,state)<b.required).flatMap(b=>b.items.filter((_,i)=>!state.bundles[b.id].includes(i))):[],guide:guideUI,replaceProgress,deleteAccount,perfection,calendar:collectionsUI});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
 }
 $("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm("Progresso pendente não salvo. Trocar de fazenda mesmo assim?"))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
 $("btn-sair").addEventListener("click",async()=>{

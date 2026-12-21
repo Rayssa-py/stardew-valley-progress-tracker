@@ -28,7 +28,7 @@ const mensagem = document.getElementById("mensagem");
 const urlLogin = new URL("./index.html", window.location.href).href;
 
 const urlDashboard = new URL(
-    "./pages/fazendas.html?v=16",
+    "./pages/fazendas.html?v=17",
     window.location.href
 ).href;
 

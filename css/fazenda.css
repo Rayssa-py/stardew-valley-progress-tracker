@@ -53,3 +53,5 @@
 
 .avatar-moldura:has(canvas[width="44"]) {max-width:220px;}
 .perfil-dashboard > div {min-width:0;}
+
+@media(max-width:360px){.criacao-fazenda{padding:12px}.avatar-painel,.campos-grade{min-width:0}.galeria-opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}.cabecalho-fazenda{flex-wrap:wrap}}

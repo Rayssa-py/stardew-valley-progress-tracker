@@ -1,3 +1,4 @@
+import {normalizeDay} from "./lancamento-dados.js?v=17";
 import {normalizeExtras} from "./expansoes-dados.js?v=15";
 import {normalizeNotes,waiverCount,waiverTotal} from "./segredos-dados.js?v=14";
 import {makeRemix,normalizeCenter,activeRemix,remixDone} from "./centro-dados.js?v=13";
@@ -82,6 +83,7 @@ export function normalize(raw) {
  state.notes=normalizeNotes(raw?.notes);
  state.waivers=waiverCount(raw?.waivers);
  state.extras=normalizeExtras(raw?.extras);
+ state.gameDay=normalizeDay(raw?.gameDay);
  return state;
 }
 export const bundleCount=(b,s)=>Math.min(b.required,s.bundles[b.id].length);

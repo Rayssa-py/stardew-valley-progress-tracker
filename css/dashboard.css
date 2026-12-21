@@ -132,3 +132,23 @@ a.villager-emblem:hover{border-color:var(--green-dark);box-shadow:0 2px 0 #7b925
 #mastery-xp-field{max-width:420px;margin-top:.6rem}
 #qi-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
 .exp-section [hidden]{display:none!important}
+
+/* Preparação para lançamento: dispositivos móveis e teclado */
+.skip-link{position:fixed;top:8px;left:8px;z-index:1000;transform:translateY(-150%);background:#fff1c9;color:#422a19;padding:12px;border:2px solid #633c28;border-radius:4px}
+.skip-link:focus{transform:none}
+:focus-visible{outline:3px solid #315f3c;outline-offset:3px}
+.sidebar :focus-visible{outline-color:#ffe9b9}
+.mobile-menu{display:none}
+.daily-panel{margin:1rem 0 1.6rem}
+.daily-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.suggestion-card{border:1px solid var(--line);background:#fff8e6;padding:12px;border-radius:5px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.suggestion-card p{margin:0;overflow-wrap:anywhere;font-size:.9rem}
+.suggestion-card button{align-self:start;margin-top:auto}
+#progress-file{max-width:100%;margin:.7rem 0;display:block}
+#game-date input{max-width:110px}
+.danger-action{background:#9b3c2d;border:2px solid #783124;border-radius:4px;color:#fff6dc;padding:10px;font-weight:700}
+@media(max-width:760px){.mobile-menu{display:block;background:#f5d29a;color:#4b2b17;border:2px solid #a76d3b;border-radius:4px;padding:10px;text-align:left;font-weight:700}.app .sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.app .sidebar nav[hidden]{display:none!important}.app .sidebar nav button{white-space:normal;min-height:44px;overflow-wrap:anywhere}.sidebar-bottom{flex-wrap:wrap}.top{flex-wrap:wrap;gap:6px}.card,.stat,.goal,.villager{padding:13px}.sidebar{padding:12px}.calendar-day{min-height:70px}.calendar-grid{min-width:0}.filter input,.filter select{max-width:100%}}
+@media(max-width:360px){.app .sidebar nav{grid-template-columns:1fr}.calendar-day span{font-size:8px}.calendar-day{padding:2px}.schedule-timeline li{grid-template-columns:55px minmax(0,1fr);gap:.4rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.nav-language{display:grid;gap:4px;font-size:12px}.nav-language select{max-width:100%;background:#fff6db;color:#4b2b17;padding:6px;border-radius:4px}
