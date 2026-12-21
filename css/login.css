@@ -1,0 +1,537 @@
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
+:root {
+    --madeira-escura: #683315;
+    --madeira-media: #a85d25;
+    --madeira-clara: #d99042;
+
+    --dourado: #ffc66d;
+    --creme: #ffe2a8;
+    --marrom-texto: #62351e;
+
+    --verde: #629b39;
+    --verde-escuro: #345c20;
+
+    --fonte-principal: "Pixelify Sans", monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family: var(--fonte-principal);
+
+    background-image: url("../assets/images/background.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    display: flex;
+    flex-direction: column;
+
+    color: var(--marrom-texto);
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* ========================================
+   PÁGINA DE LOGIN
+======================================== */
+
+.pagina-login {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 35px 20px;
+
+    gap: 25px;
+}
+
+
+/* ========================================
+   TÍTULO DO SITE
+======================================== */
+
+.titulo-site {
+    text-align: center;
+}
+
+.titulo-site h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 700;
+
+    color: #ffce65;
+
+    text-shadow:
+        3px 0 #713b16,
+        -3px 0 #713b16,
+        0 3px #713b16,
+        0 -3px #713b16,
+        4px 6px #3c2115;
+
+    letter-spacing: 2px;
+}
+
+.titulo-site p {
+    margin-top: 12px;
+
+    font-size: 23px;
+    color: #fff3c7;
+
+    text-shadow: 2px 2px #27414b;
+}
+
+
+/* ========================================
+   PAINEL DE MADEIRA
+======================================== */
+
+.painel-login {
+    position: relative;
+
+    width: 100%;
+    max-width: 430px;
+
+    padding: 28px;
+
+    background-color: var(--creme);
+
+    border: 12px solid var(--madeira-media);
+
+    border-radius: 5px;
+
+    box-shadow:
+        0 0 0 4px var(--madeira-escura),
+        0 0 0 8px var(--madeira-clara),
+        0 0 0 11px var(--madeira-escura),
+        inset 0 0 0 4px #b87632,
+        inset 0 0 15px #c68c45,
+        0 15px 0 10px #00000035;
+
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 35px,
+        #a96b2610 35px,
+        #a96b2610 38px
+    );
+}
+
+
+/* ========================================
+   PARAFUSOS DECORATIVOS
+======================================== */
+
+.parafuso {
+    position: absolute;
+
+    width: 10px;
+    height: 10px;
+
+    background-color: #e4a750;
+
+    border: 2px solid #713b16;
+
+    box-shadow: 2px 2px #683315;
+
+    z-index: 2;
+}
+
+.superior-esquerdo {
+    top: -10px;
+    left: -10px;
+}
+
+.superior-direito {
+    top: -10px;
+    right: -10px;
+}
+
+.inferior-esquerdo {
+    bottom: -10px;
+    left: -10px;
+}
+
+.inferior-direito {
+    bottom: -10px;
+    right: -10px;
+}
+
+
+/* ========================================
+   ABAS ENTRAR E CADASTRAR
+======================================== */
+
+.abas-login {
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 24px;
+}
+
+.aba {
+    flex: 1;
+
+    padding: 10px;
+
+    font-size: 21px;
+    font-weight: 600;
+
+    color: var(--marrom-texto);
+
+    background-color: #d99b55;
+
+    border: 3px solid var(--madeira-escura);
+
+    box-shadow:
+        inset 0 3px #f5bc76,
+        0 4px #683315;
+
+    transition: background-color 0.2s;
+}
+
+.aba:hover {
+    background-color: #efb86e;
+}
+
+.aba.ativa {
+    background-color: #ffd58c;
+
+    box-shadow:
+        inset 0 3px #fff0bd,
+        0 4px #683315;
+}
+
+
+/* ========================================
+   FORMULÁRIO
+======================================== */
+
+.formulario-login {
+    display: flex;
+    flex-direction: column;
+}
+
+.formulario-login h2 {
+    font-size: 27px;
+
+    text-align: center;
+
+    margin-bottom: 6px;
+}
+
+.descricao {
+    text-align: center;
+
+    font-size: 17px;
+
+    margin-bottom: 24px;
+
+    color: #936239;
+}
+
+
+/* ========================================
+   CAMPOS DE PREENCHIMENTO
+======================================== */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    margin-bottom: 17px;
+}
+
+.campo label {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.campo input {
+    width: 100%;
+
+    padding: 12px;
+
+    font-size: 18px;
+
+    color: var(--marrom-texto);
+
+    background-color: #fff0cd;
+
+    border: 3px solid #a5652e;
+
+    border-radius: 0;
+
+    box-shadow: inset 2px 3px #dfba83;
+
+    outline: none;
+
+    transition: background-color 0.2s;
+}
+
+.campo input::placeholder {
+    color: #b38b62;
+}
+
+.campo input:focus {
+    background-color: #fff8e7;
+
+    border-color: #d88c32;
+
+    box-shadow: 0 0 0 2px #f5b34d;
+}
+
+
+/* ========================================
+   RECUPERAÇÃO DE SENHA
+======================================== */
+
+.recuperar-senha {
+    text-align: right;
+
+    margin-top: -5px;
+    margin-bottom: 20px;
+}
+
+.recuperar-senha button {
+    background: none;
+    border: none;
+
+    color: #925023;
+
+    font-size: 16px;
+
+    text-decoration: underline;
+}
+
+.recuperar-senha button:hover {
+    color: #d47b23;
+}
+
+
+/* ========================================
+   BOTÃO ENTRAR
+======================================== */
+
+.botao-entrar {
+    width: 100%;
+
+    padding: 12px;
+
+    font-size: 24px;
+    font-weight: 600;
+
+    color: #fff6ce;
+
+    background-color: var(--verde);
+
+    border: 3px solid var(--verde-escuro);
+
+    text-shadow: 2px 2px var(--verde-escuro);
+
+    box-shadow:
+        inset 0 4px #9ac95b,
+        0 5px var(--verde-escuro);
+
+    transition:
+        background-color 0.2s,
+        transform 0.1s;
+}
+
+.botao-entrar:hover {
+    background-color: #7ab849;
+}
+
+.botao-entrar:active {
+    transform: translateY(4px);
+
+    box-shadow: inset 0 3px #9ac95b;
+}
+
+
+/* ========================================
+   DIVISOR
+======================================== */
+
+.divisor {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 24px 0 18px;
+}
+
+.divisor span {
+    flex: 1;
+
+    height: 2px;
+
+    background-color: #c39154;
+}
+
+.divisor p {
+    font-size: 18px;
+
+    color: #a46c39;
+}
+
+
+/* ========================================
+   BOTÃO GOOGLE
+======================================== */
+
+.botao-google {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    padding: 12px;
+
+    background-color: #fff3d5;
+
+    color: var(--marrom-texto);
+
+    font-size: 19px;
+
+    border: 3px solid #a5652e;
+
+    box-shadow:
+        inset 0 3px #ffffff80,
+        0 4px #a5652e;
+
+    transition:
+        background-color 0.2s,
+        transform 0.1s;
+}
+
+.icone-google {
+    width: 21px;
+    height: 21px;
+}
+
+.botao-google:hover {
+    background-color: #ffffff;
+}
+
+.botao-google:active {
+    transform: translateY(3px);
+
+    box-shadow: none;
+}
+
+button:focus-visible {
+    outline: 3px solid #ed9a24;
+    outline-offset: 4px;
+}
+
+
+/* ========================================
+   MENSAGEM INFERIOR
+======================================== */
+
+.mensagem-final {
+    margin-top: 10px;
+
+    font-size: 19px;
+
+    color: #fff1bd;
+
+    text-shadow: 2px 2px #163d31;
+
+    text-align: center;
+}
+
+
+/* ========================================
+   RODAPÉ
+======================================== */
+
+.rodape {
+    padding: 15px;
+
+    text-align: center;
+
+    color: #fff1bd;
+
+    background-color: #102e2466;
+
+    font-size: 14px;
+
+    text-shadow: 1px 2px #173025;
+}
+
+.rodape p + p {
+    margin-top: 4px;
+}
+
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 480px) {
+
+    .pagina-login {
+        padding: 30px 25px;
+        gap: 22px;
+    }
+
+    .titulo-site h1 {
+        font-size: 42px;
+    }
+
+    .titulo-site p {
+        font-size: 18px;
+    }
+
+    .painel-login {
+        padding: 20px;
+
+        border-width: 9px;
+    }
+
+    .formulario-login h2 {
+        font-size: 23px;
+    }
+
+    .aba {
+        font-size: 18px;
+    }
+
+    .mensagem-final {
+        font-size: 16px;
+    }
+
+    .botao-google {
+        font-size: 17px;
+    }
+
+}
