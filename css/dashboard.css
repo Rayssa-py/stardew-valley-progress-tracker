@@ -108,3 +108,27 @@ a.villager-emblem:hover{border-color:var(--green-dark);box-shadow:0 2px 0 #7b925
 .waiver-metrics>div{border:2px solid #c28a50;background:#fff0cb;padding:.65rem;display:grid;gap:.3rem}
 .waiver-metrics strong{font-size:1.35rem;color:#683b22;overflow-wrap:anywhere}
 #waiver-count{max-width:110px}
+
+/* Expansões de perfil, Ilha Gengibre e conquistas */
+.exp-panel{margin-top:1.2rem}
+.exp-section{border:2px solid #b77e44;background:#ffedc5;padding:.8rem;margin:.8rem 0;border-radius:5px}
+.exp-section>summary{cursor:pointer;display:flex;gap:.7rem;justify-content:space-between;align-items:center;color:#754421;font-weight:700;flex-wrap:wrap}
+.exp-section>summary::before{content:"▸";color:#9a612e}
+.exp-section[open]>summary::before{content:"▾"}
+.exp-section>summary>span{flex:1}
+.exp-section>progress{width:100%;height:17px;margin:.6rem 0}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem;margin-top:.8rem}
+.exp-card{display:flex;flex-direction:column;gap:.5rem;min-width:0;border:2px solid #c08b52;background:#fff7de;border-radius:4px;padding:.75rem;overflow-wrap:anywhere}
+.exp-card.complete{background:#eff2d4;border-color:#6f914c}
+.exp-card h3{margin:0;font-size:1.12rem;color:#69401f}
+.exp-card p{margin:0}
+.exp-heading{display:flex;align-items:center;gap:.45rem}
+.exp-check,.exp-number{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+.exp-check{justify-content:flex-start;margin-top:auto}
+.exp-number input{width:min(130px,45%);min-width:0}
+.exp-hint{font-size:.86rem;color:#6d4c29}
+.exp-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto}
+.exp-actions button{padding:.4rem .65rem;font-size:.87rem}
+#mastery-xp-field{max-width:420px;margin-top:.6rem}
+#qi-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.exp-section [hidden]{display:none!important}

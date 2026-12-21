@@ -60,6 +60,10 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
 - [x] Conjuntos remisturados, conjunto perdido e rota Joja
 - [x] Cinco habilidades no perfil, integradas ao nível do fazendeiro
+- [x] Cinco maestrias e recompensas, 19 livros de poder e 12 itens especiais
+- [x] Construções da fazenda, melhorias da casa e reformas
+- [x] Dez missões repetíveis da Sala de Nozes do Qi
+- [x] 49 conquistas oficiais, incluindo conquistas específicas de plataforma
 - [x] Horários e locais típicos de 34 moradores, estações e variações comuns
 - [ ] Outros habitantes e rotinas especiais detalhadas
 - [ ] Testar persistência e isolamento de progresso no site publicado
@@ -81,6 +85,8 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 **Expansões após o rastreador principal:**
 - [x] Museu (artefatos e minerais), calendário sazonal e festivais.
 - [x] 27 recados secretos do Vale e 11 fragmentos do diário da Ilha, com checklist e pistas.
+- [x] Maestrias, livros e itens especiais; construções e melhorias da casa.
+- [x] Pedidos do Sr. Qi e conquistas oficiais.
 - [ ] Importação opcional de progresso a partir de um arquivo de save, mantendo o controle manual.
 - [ ] Exportação/backup de progresso e configurações de conta.
 - [ ] Revisão da documentação, privacidade e instruções públicas.
@@ -204,4 +210,17 @@ aos respectivos titulares de direitos autorais.
 - **Fontes:** [Recados secretos](https://stardewvalleywiki.com/Secret_Notes), [Fragmentos do diário](https://stardewvalleywiki.com/Journal_Scraps), [Perfeição](https://stardewvalleywiki.com/Perfection) e [Fizz](https://pt.stardewvalleywiki.com/Fizz).
 - **Validação:** conferir as duas coleções, filtrar pendentes, abrir pistas, ir ao ponto de uma noz sem alterar seu progresso, salvar isenções e comparar os totais na página inicial e na perfeição. Recarregar e alternar fazendas para verificar persistência e isolamento.
 
-**Próximas melhorias:** rotinas completas de moradores e NPCs adicionais; progresso/importação opcional do arquivo de save; exportação e backup; responsividade, acessibilidade, privacidade e testes finais.
+**Próximas melhorias:** ver prioridades ao final do README.
+
+## 🏅 Maestrias, poderes, construções, Qi e conquistas (1.6)
+
+- **Perfil:** cinco maestrias com suas três recompensas e XP acumulado até 100.000. Os patamares são 10.000, 25.000, 45.000, 70.000 e 100.000; as maestrias podem ser resgatadas em qualquer ordem. O painel usa os níveis de habilidade já informados para orientar sobre o acesso à caverna. Resgatar uma maestria eleva o XP registrado ao mínimo correspondente para manter dados coerentes.
+- **Poderes:** 19 livros de poder e 12 itens especiais, com busca e status. A marcação indica leitura ou obtenção confirmada pelo jogador; itens de XP e maestrias não duplicam a lista.
+- **Construções:** 24 tipos, três expansões da casa e nove reformas opcionais. Custos, materiais e prazos em moeda e dias do jogo. Quantidades representam o edifício no estágio atual (não somar versões anteriores de uma melhoria); a estufa é registrada como desbloqueio. Os obeliscos e relógio de ouro reutilizam exatamente os catálogos existentes da perfeição, inclusive a migração de saldos não identificados.
+- **Ilha Gengibre:** dez pedidos especiais repetíveis da Sala de Nozes do Sr. Qi. Prazo máximo, recompensa, objetivos individuais, progresso de tentativa e histórico de conclusões; cada conclusão registrada reinicia a tentativa. As gemas exibidas são a soma das recompensas registradas, não o saldo da moeda. O rastreador não sabe quais pedidos estão disponíveis nesta semana nem altera o jogo.
+- **Perfeição:** checklist das 49 conquistas oficiais da versão 1.6, inclusive troféus específicos de plataforma identificados. Os indicadores de outras coleções são apenas referências (há diferenças entre registros de plataforma e metas do jogo); a marcação das conquistas é manual e não altera o cálculo de perfeição. Nomes traduzidos podem variar conforme a versão.
+- **Persistência:** campo JSON `extras` em `farm_save_progress.state`; dados anteriores continuam intactos. Sem migração SQL adicional. Feche versões antigas abertas para evitar sobrescritas de novos campos.
+- **Fontes:** [Maestria](https://pt.stardewvalleywiki.com/Caverna_de_Maestria), [Itens especiais e poderes](https://pt.stardewvalleywiki.com/Itens_Especiais_%26_Poderes), [Carpintaria](https://stardewvalleywiki.com/Carpenter%27s_Shop), [Torre do Feiticeiro](https://stardewvalleywiki.com/Wizard%27s_Tower), [Sala de Nozes do Qi](https://stardewvalleywiki.com/Qi%27s_Walnut_Room), [Conquistas](https://pt.stardewvalleywiki.com/Conquistas).
+- **Validação publicada pendente:** marcar uma maestria, ler um livro, registrar uma construção, conferir sincronização de obeliscos e relógio, completar/repetir uma missão Qi, registrar um troféu e recarregar/alternar fazendas.
+
+**Próximas prioridades:** importar e exportar arquivos de save, rotinas mais detalhadas dos moradores e demais NPCs, testes em dispositivos móveis, acessibilidade, segurança das políticas de acesso e documentação pública final.

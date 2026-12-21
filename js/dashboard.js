@@ -1,16 +1,17 @@
+import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=14";
 import {mountSkills} from "./habilidades.js?v=13";
-import {mountCenter} from "./centro-avancado.js?v=14";
+import {mountCenter} from "./centro-avancado.js?v=15";
 import {mountSchedules} from "./rotinas-dados.js?v=13";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
-import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=14";
+import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=15";
 import {mountCollections} from "./colecoes.js?v=12";
 import {mountGuides} from "./guias.js?v=11";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=14";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=15";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
@@ -20,7 +21,7 @@ const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.clas
 const wiki=(page,label="Consultar na Wiki ↗")=>{const a=create("a","",label);a.href="https://stardewvalleywiki.com/"+page;a.target="_blank";a.rel="noopener noreferrer";return a};
 const login=new URL("../index.html",location.href).href;
 const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos",ilha:"Ilha Gengibre",pesca:"Pesca",receitas:"Receitas",fabricacao:"Fabricação",calendario:"Calendário",museu:"Museu"};
-const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,secretsUI=null,waiversUI=null;
+const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,secretsUI=null,waiversUI=null,extrasUI=null;
 let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
@@ -195,7 +196,7 @@ function refresh(){
  for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
  for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
  for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);goal.textContent=done?"✓ Objetivo atingido":"Meta: "+v.target+" corações"}
- filterVillagers();islandUI?.refresh();guideUI?.refresh();collectionsUI?.refresh();secretsUI?.refresh();waiversUI?.refresh();
+ filterVillagers();islandUI?.refresh();guideUI?.refresh();collectionsUI?.refresh();secretsUI?.refresh();waiversUI?.refresh();extrasUI?.refresh();
 }
 async function init(){
  const {data,error}=await supabase.auth.getUser();if(error||!data.user){location.replace(login);return}
@@ -213,7 +214,7 @@ async function init(){
    state=normalize(row?.state);ready=true;status("✓ Progresso sincronizado");
   }catch(e){status("Progresso indisponível");notice(["PGRST205","42P01"].includes(e?.code)?"O banco de progresso ainda precisa da nova migração do Supabase. Por enquanto, as listas estão disponíveis apenas para consulta.":"Não foi possível carregar seu progresso. Atualize a página para tentar novamente. Os controles estão bloqueados para evitar perda de dados.")}
  }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
- guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
+ guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
 }
 $("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm("Progresso pendente não salvo. Trocar de fazenda mesmo assim?"))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
 $("btn-sair").addEventListener("click",async()=>{
