@@ -88,7 +88,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Maestrias, livros e itens especiais; construções e melhorias da casa.
 - [x] Pedidos do Sr. Qi e conquistas oficiais.
 - [x] Importação **parcial** de saves XML e restauração de backup JSON, com prévia e confirmação. Catálogos de IDs do jogo ainda pendentes.
-- [x] Exportação/backup JSON do progresso da fazenda ativa; configuração de exclusão de conta pendente de deploy.
+- [x] Exportação/backup JSON do progresso da fazenda ativa; exclusão de conta publicada e testada pela desenvolvedora.
 - [x] Página de privacidade/créditos e roteiro de validação; revisão para lançamento público pendente.
 
 ## 💻 Tecnologias
@@ -234,9 +234,9 @@ aos respectivos titulares de direitos autorais.
 - **Gravação concorrente:** atualização com comparação de `updated_at`; se outra aba salvou, o site impede a sobrescrita, sinaliza conflito e orienta exportar/recarregar. Feche versões antigas do site, que não aplicam essa proteção. Nenhuma nova coluna SQL é necessária.
 - **Privacidade e créditos:** [página inicial](privacidade.html), com aviso inicial para revisão pela responsável; não representa certificação jurídica. Definir canal privado de contato e revisar políticas de retenção antes do lançamento público.
 
-### Publicar a função de exclusão de conta (necessário)
+### Função de exclusão de conta (publicada)
 
-A interface já contém o botão de exclusão, mas **só funciona quando a função estiver publicada no projeto Supabase**. Não execute para testar com uma conta real que queira preservar. Faça o teste com uma conta descartável e backups.
+A Edge Function `delete-account` foi publicada no Supabase, com a verificação legada de JWT desativada e autenticação implementada no código. A desenvolvedora confirmou um teste de exclusão bem-sucedido em 21/12/2026. A validação do isolamento entre duas contas e da remoção em cascata dos dados ainda está pendente. As instruções abaixo documentam a configuração para novas instalações. Não execute para testar com uma conta real que queira preservar. Faça o teste com uma conta descartável e backups.
 
 1. No projeto Supabase, crie a Edge Function `delete-account` e copie o código de [index.ts](supabase/functions/delete-account/index.ts), ou utilize o Supabase CLI autenticado e vinculado ao projeto: `supabase functions deploy delete-account --no-verify-jwt`. A função verifica o JWT diretamente com `auth.getUser` antes de qualquer exclusão; não aceita ID de usuário no corpo.
 2. A chave de serviço deve existir somente no ambiente servidor da Edge Function, nunca no frontend ou em commits. As variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são fornecidas pelo ambiente Supabase. A origem padrão é `https://rayssa-py.github.io`; para um domínio próprio, ajuste a origem autorizada.
@@ -249,7 +249,8 @@ A interface já contém o botão de exclusão, mas **só funciona quando a funç
 - [ ] Testar a importação XML com arquivos reais 1.6 (solteiro/multiplayer), backup/restore e mudança de fazenda.
 - [ ] Testar interface em largura 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
 - [ ] Testar conflito de gravação em duas abas da mesma fazenda e isolamento entre duas contas (incluindo acesso direto por ID de outra conta).
-- [ ] Publicar e testar a exclusão de conta exclusivamente em conta de teste.
+- [x] Publicar a função de exclusão de conta e confirmar o funcionamento da exclusão (relato da desenvolvedora).
+- [ ] Verificar a remoção em cascata dos dados e confirmar que a exclusão não afeta outra conta.
 - [ ] Instalar PWA em Android e iOS, validar atualização e comportamento offline.
 - [ ] Fazer regressão completa de autenticação, migrações e todas as coleções.
 - [ ] Revisar ilustrações originais, traduções dos catálogos, detalhes de horários especiais e privacidade; definir domínio próprio se desejado.
