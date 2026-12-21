@@ -6,6 +6,8 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="referrer" content="no-referrer">
+
     <title>Stardew Tracker | Login</title>
 
     <link rel="stylesheet" href="css/login.css">
@@ -263,7 +265,9 @@
                     <input type="email" id="email-reenvio" placeholder="Seu e-mail cadastrado" autocomplete="email" required>
                 </div>
 
-                <button type="submit" class="botao-entrar">Reenviar e-mail</button>
+                <button type="submit" class="botao-entrar" id="btn-enviar-confirmacao" aria-describedby="aviso-reenvio">Reenviar e-mail</button>
+
+                <p id="aviso-reenvio" class="aviso-reenvio">Aguarde 60 segundos entre solicitações. O servidor pode exigir uma espera maior.</p>
 
                 <button type="button" class="botao-voltar">← Voltar para o login</button>
 

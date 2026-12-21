@@ -746,3 +746,13 @@ button:focus-visible {
     }
 
 }
+
+
+/* Orientação do contador de reenvio */
+.aviso-reenvio {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+    color: #80532d;
+}

@@ -36,9 +36,14 @@ const urlRecuperacao = new URL(urlLogin);
 
 urlRecuperacao.searchParams.set("recuperacao", "true");
 
-let recuperandoSenha =
-    new URLSearchParams(window.location.search)
-        .get("recuperacao") === "true";
+const parametrosIniciais = new URLSearchParams(window.location.search);
+const fragmentoInicial = new URLSearchParams(window.location.hash.slice(1));
+const retornoRecuperacao = parametrosIniciais.get("recuperacao") === "true" ||
+    fragmentoInicial.get("type") === "recovery";
+const erroNoLink = parametrosIniciais.has("error") || fragmentoInicial.has("error");
+
+// A URL identifica a tela; o evento do Supabase confirma a recuperação.
+let recuperandoSenha = false;
 
 
 // ========================================
@@ -369,6 +374,7 @@ formCadastro.addEventListener("submit", async evento => {
 
         }
 
+        iniciarEsperaReenvio();
         formCadastro.reset();
 
         document.getElementById("email").value = email;
@@ -447,7 +453,51 @@ formRecuperacao.addEventListener("submit", async evento => {
 // REENVIAR CONFIRMAÇÃO DO CADASTRO
 // ========================================
 
+const botaoReenvio = document.getElementById("btn-enviar-confirmacao");
+const chaveEsperaReenvio = "stardew-tracker:reenvio-ate";
+const intervaloReenvio = 60000;
 let proximoReenvio = 0;
+let relogioReenvio = null;
+let enviandoConfirmacao = false;
+
+try {
+    const salvo = Number(sessionStorage.getItem(chaveEsperaReenvio));
+    if (Number.isFinite(salvo) && salvo > Date.now()) proximoReenvio = salvo;
+} catch {
+    // O formulário continua funcionando sem armazenamento.
+}
+
+function atualizarEsperaReenvio() {
+    const segundos = Math.max(0, Math.ceil((proximoReenvio - Date.now()) / 1000));
+    botaoReenvio.disabled = enviandoConfirmacao || segundos > 0;
+    botaoReenvio.textContent = enviandoConfirmacao
+        ? "Enviando..."
+        : segundos > 0 ? `Reenviar em ${segundos}s` : "Reenviar e-mail";
+
+    if (segundos === 0 && relogioReenvio !== null) {
+        clearInterval(relogioReenvio);
+        relogioReenvio = null;
+    }
+}
+
+function acompanharEsperaReenvio() {
+    atualizarEsperaReenvio();
+    if (proximoReenvio > Date.now() && relogioReenvio === null) {
+        relogioReenvio = setInterval(atualizarEsperaReenvio, 250);
+    }
+}
+
+function iniciarEsperaReenvio() {
+    proximoReenvio = Date.now() + intervaloReenvio;
+    try {
+        sessionStorage.setItem(chaveEsperaReenvio, String(proximoReenvio));
+    } catch {
+        // Mantém o contador em memória.
+    }
+    acompanharEsperaReenvio();
+}
+
+acompanharEsperaReenvio();
 
 formReenvio.addEventListener("submit", async evento => {
 
@@ -456,17 +506,10 @@ formReenvio.addEventListener("submit", async evento => {
 
     const campoEmail = document.getElementById("email-reenvio");
     const email = campoEmail.value.trim();
-    const botao = formReenvio.querySelector('[type="submit"]');
+    if (enviandoConfirmacao || Date.now() < proximoReenvio) return;
 
-    if (botao.disabled) return;
-
-    if (Date.now() < proximoReenvio) {
-        const segundos = Math.ceil((proximoReenvio - Date.now()) / 1000);
-        mostrarMensagem(`Aguarde ${segundos} segundos antes de solicitar outro envio.`, "info");
-        return;
-    }
-
-    carregando(botao, true, "Enviando...");
+    enviandoConfirmacao = true;
+    atualizarEsperaReenvio();
 
     try {
         const { error } = await supabase.auth.resend({
@@ -477,7 +520,7 @@ formReenvio.addEventListener("submit", async evento => {
 
         if (error) throw error;
 
-        proximoReenvio = Date.now() + 60000;
+        iniciarEsperaReenvio();
 
         if (!formReenvio.hidden) {
             mostrarMensagem(
@@ -489,15 +532,16 @@ formReenvio.addEventListener("submit", async evento => {
     } catch (erro) {
         if (erro.status === 429 || erro.code === "over_email_send_rate_limit" ||
             erro.code === "over_request_rate_limit") {
-            proximoReenvio = Date.now() + 60000;
+            iniciarEsperaReenvio();
             if (!formReenvio.hidden) {
-                mostrarMensagem("Limite de envios atingido. Aguarde alguns minutos e tente novamente.", "erro");
+                mostrarMensagem("Limite de envios atingido. O contador indica quando tentar novamente; o limite do servidor pode durar mais.", "erro");
             }
         } else if (!formReenvio.hidden) {
             mostrarMensagem("Não foi possível solicitar um novo link agora. Verifique o e-mail e tente novamente mais tarde.", "erro");
         }
     } finally {
-        carregando(botao, false);
+        enviandoConfirmacao = false;
+        atualizarEsperaReenvio();
     }
 
 });
@@ -511,6 +555,12 @@ formNovaSenha.addEventListener("submit", async evento => {
     evento.preventDefault();
 
     limparMensagem();
+
+    if (!recuperandoSenha) {
+        mostrarTela("recuperacao");
+        mostrarMensagem("Solicite um novo link para confirmar a recuperação.", "erro");
+        return;
+    }
 
     const senha = document.getElementById("nova-senha").value;
 
@@ -553,9 +603,16 @@ formNovaSenha.addEventListener("submit", async evento => {
             throw error;
         }
 
-        await supabase.auth.signOut();
+        const { error: erroSaida } = await supabase.auth.signOut();
 
         recuperandoSenha = false;
+        if (erroSaida) {
+            window.history.replaceState({}, "", urlLogin);
+            formNovaSenha.reset();
+            mostrarTela("login");
+            mostrarMensagem("Senha alterada. Não foi possível encerrar a sessão; entre novamente ou saia pelo painel.", "info");
+            return;
+        }
 
         window.history.replaceState({}, "", urlLogin);
 
@@ -629,7 +686,7 @@ btnGoogle.addEventListener("click", async () => {
 
 supabase.auth.onAuthStateChange((evento, sessao) => {
 
-    if (evento === "PASSWORD_RECOVERY") {
+    if (evento === "PASSWORD_RECOVERY" && sessao && retornoRecuperacao && !erroNoLink) {
 
         recuperandoSenha = true;
 
@@ -643,6 +700,8 @@ supabase.auth.onAuthStateChange((evento, sessao) => {
         (evento === "SIGNED_IN" || evento === "INITIAL_SESSION")
         && sessao
         && !recuperandoSenha
+        && !retornoRecuperacao
+        && !erroNoLink
     ) {
 
         window.location.replace(urlDashboard);
@@ -658,11 +717,10 @@ supabase.auth.onAuthStateChange((evento, sessao) => {
 
 async function iniciar() {
 
-    const parametros = new URLSearchParams(window.location.hash.slice(1));
+    if (erroNoLink) {
 
-    if (parametros.has("error")) {
-
-        mostrarTela("login");
+        window.history.replaceState({}, "", urlLogin);
+        mostrarTela(retornoRecuperacao ? "recuperacao" : "login");
 
         mostrarMensagem(
             "O link é inválido ou expirou. Solicite um novo link.",
@@ -686,25 +744,13 @@ async function iniciar() {
 
     }
 
-    if (recuperandoSenha) {
+    if (recuperandoSenha) return;
 
-        if (data.session) {
-
-            mostrarTela("nova-senha");
-
-        } else {
-
-            mostrarTela("recuperacao");
-
-            mostrarMensagem(
-                "O link expirou. Solicite uma nova recuperação.",
-                "erro"
-            );
-
-        }
-
+    if (retornoRecuperacao) {
+        // PASSWORD_RECOVERY pode chegar após getSession().
+        mostrarTela("recuperacao");
+        mostrarMensagem("Se o link não abrir o formulário de nova senha, solicite uma nova recuperação.", "info");
         return;
-
     }
 
     if (data.session) {

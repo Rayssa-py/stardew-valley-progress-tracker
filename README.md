@@ -25,11 +25,17 @@ interativa para alcançar os 100% de perfeição.
 
 ### Autenticação
 
-- [ ] Cadastro de jogadores
-- [ ] Login com e-mail e senha
-- [ ] Login com Google
-- [ ] Recuperação de senha
-- [ ] Gerenciamento de sessão
+- [x] Cadastro e confirmação de e-mail
+- [x] Login com e-mail e senha
+- [x] Login com Google
+- [x] Recuperação de senha
+- [x] Reenvio de confirmação de cadastro
+- [x] Contador de espera para reenvio
+- [x] Gerenciamento de sessão e encerramento de sessão (implementados)
+- [x] Modelos personalizados ([templates](templates/emails/))
+- [ ] Testes finais de regressão e validação em outros dispositivos
+
+Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio foram testados pela desenvolvedora. O contador e os ajustes de segurança desta versão passaram por verificações simuladas; ainda precisam de teste real no navegador. Consulte o [roteiro de testes](docs/testes-autenticacao.md).
 
 ### Acompanhamento de progresso
 
@@ -51,16 +57,35 @@ interativa para alcançar os 100% de perfeição.
 - Supabase
 - PostgreSQL
 
+## 🌐 Site publicado
+
+[Stardew Tracker — GitHub Pages](https://rayssa-py.github.io/stardew-valley-progress-tracker/)
+
+O painel atual é provisório; o progresso ainda não é armazenado no banco.
+
 ## 🚀 Como executar
 
 Execute o seguinte comando na raiz do projeto:
 
     python3 -m http.server 5500
 
-Acesse o endereço localhost na porta 5500.
+Acesse http://localhost:5500/.
 
-Configure a URL e a chave pública do Supabase
-no arquivo js/supabase.js.
+Configure a URL e a chave pública (publishable) do Supabase em `js/supabase.js`.
+Nunca utilize chaves secretas, senha do banco ou credenciais SMTP no frontend.
+
+### Serviços externos
+
+- Supabase Auth: cadastro, login, sessões e recuperação.
+- Google OAuth: login social.
+- Brevo SMTP: envio de e-mails transacionais.
+- GitHub Pages: hospedagem do frontend.
+
+As URLs de retorno precisam estar autorizadas no Supabase. Mantenha os endereços de `index.html` e `index.html?recuperacao=true` de cada ambiente na lista de redirecionamento.
+
+Os modelos de e-mail são mantidos no repositório como referência; a aplicação no Supabase é feita separadamente. O contador de 60 segundos é um intervalo mínimo da interface, persistido na mesma aba por sessionStorage. Não substitui os limites do servidor.
+
+Antes de armazenar as fazendas, será necessário configurar tabelas e políticas de Row Level Security (RLS) para proteger os dados de cada usuário. A proteção da página pelo JavaScript não é suficiente para autorizar acesso a dados privados.
 
 ## ⚠️ Aviso
 
