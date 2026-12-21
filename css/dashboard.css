@@ -40,3 +40,10 @@ main{min-width:0;padding:0 clamp(15px,4vw,55px);max-width:1550px;width:100%;marg
 .gift-heading .villager-emblem{width:52px;height:52px}.gift-item span:last-child{min-width:0}
 @media(min-width:761px) and (max-width:1200px){.villager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.villager-emblem{width:76px;height:76px}.catalog-item .item-thumb,.gift-item .item-thumb{width:52px;height:52px}.catalog-item,.gift-item{min-height:65px}}
+
+/* Cartões de perfil: ilustrações originais 64x64; link para o retrato da Wiki. */
+.villager-emblem{display:block;position:relative;width:100px;height:100px;flex:none;transition:border-color .15s}
+a.villager-emblem:hover{border-color:var(--green-dark);box-shadow:0 2px 0 #7b925c}
+.gift-heading .villager-emblem{width:68px;height:68px}
+@media(max-width:760px){.villager-emblem{width:76px;height:76px}.gift-heading .villager-emblem{width:68px;height:68px}}
+@media(max-width:440px){.gift-heading .villager-emblem{width:52px;height:52px}}

@@ -195,55 +195,113 @@ function paintItem(name,group){
 // Os rostos são personagens genéricos originais para o diário; não são retratos
 // dos habitantes do jogo. A cor e o emblema criam identidade visual por cartão.
 const roleItems={Abigail:"Livro",Alex:"Ovo",Elliott:"Livro",Emily:"Lã",Haley:"Câmera",Harvey:"Elixir da Vida",Leah:"Madeira",Maru:"Conjunto de Pilhas",Penny:"Livro",Sam:"Bloco de Flauta",Sebastian:"Computador",Shane:"Ovo de Pata",Caroline:"Chá Verde",Clint:"Barra de Ferro",Demetrius:"Broto de Samambaia",Dwarf:"Geodo",Evelyn:"Narciso",George:"Livro",Gus:"Sopa de Vagens",Jas:"Rosa-de-fada",Jodi:"Pão",Kent:"Livro",Krobus:"Essência Nula",Leo:"Pena de Pato",Lewis:"Moeda",Linus:"Cogumelo Comum",Marnie:"Leite",Pam:"Chirívia",Pierre:"Baú",Robin:"Madeira",Sandy:"Fruto do Cacto",Vincent:"Uva",Willy:"Peixe-sol",Wizard:"Fragmento Prismático"};
+// Configurações independentes dos retratos oficiais: cor, forma, fundo e
+// adereços de ilustrações genéricas. Não mapeiam os traços dos personagens.
+// Os pictogramas e a legenda textual distinguem as fichas.
+const profileDesigns={
+ Abigail:["bob",2,3,"teal",0,0,"book"], Alex:["curl",3,4,"gold",1,1,"sun"],
+ Elliott:["short",0,0,"coral",2,2,"book"], Emily:["wrap",1,2,"purple",3,0,"thread"],
+ Haley:["wave",0,1,"blue",4,1,"camera"], Harvey:["side",2,3,"brown",1,2,"cross"],
+ Leah:["braid",4,0,"gold",2,0,"leaf"], Maru:["short",3,4,"teal",3,1,"gear"],
+ Penny:["bun",0,1,"purple",4,0,"book"], Sam:["curl",1,5,"coral",0,2,"music"],
+ Sebastian:["long",3,2,"gold",2,1,"gear"], Shane:["cap",0,4,"blue",3,2,"egg"],
+ Caroline:["wave",4,1,"coral",1,0,"leaf"], Clint:["side",2,5,"teal",4,2,"anvil"],
+ Demetrius:["short",1,0,"purple",0,1,"leaf"], Dwarf:["emblem",0,0,"brown",2,1,"gem"],
+ Evelyn:["bun",3,5,"blue",3,3,"flower"], George:["cap",4,3,"coral",4,3,"paper"],
+ Gus:["curl",0,1,"teal",1,2,"pot"], Jas:["braid",2,4,"gold",0,4,"flower"],
+ Jodi:["bob",4,5,"purple",2,1,"bread"], Kent:["short",1,2,"coral",3,2,"paper"],
+ Krobus:["emblem",0,0,"purple",4,1,"moon"], Leo:["curl",3,3,"teal",2,4,"feather"],
+ Lewis:["side",2,0,"gold",0,3,"coin"], Linus:["long",4,5,"blue",1,3,"leaf"],
+ Marnie:["wrap",0,2,"purple",4,2,"milk"], Pam:["wave",1,4,"teal",3,1,"sun"],
+ Pierre:["cap",3,1,"coral",2,0,"box"], Robin:["short",2,3,"purple",1,1,"wood"],
+ Sandy:["braid",4,0,"blue",0,0,"leaf"], Vincent:["side",0,5,"teal",4,4,"grapes"],
+ Willy:["wrap",1,2,"gold",3,3,"fish"], Wizard:["bob",3,0,"green",2,3,"gem"]
+};
+const rolePalette={book:"brown",sun:"gold",thread:"purple",camera:"gray",cross:"red",leaf:"green",gear:"gray",music:"blue",egg:"cream",anvil:"gray",gem:"purple",flower:"pink",paper:"cream",pot:"coral",bread:"gold",moon:"purple",feather:"teal",coin:"gold",milk:"cream",box:"brown",wood:"brown",grapes:"purple",fish:"blue"};
 function portraitPixels(id){
- const n=hash(id),r=raster(48),{pix,rect,flat,shape,pg,ell,box,line,put,ink}=r;
- const bg=["#8ba99a","#c9aa85","#9babc7","#b4b18d","#c99eae","#b2c4a2"][n%6];
- const skinSets=[["#80543e","#c58f6e","#e4b89a"],["#9a6853","#d7ac8c","#f4d5b0"],["#644638","#a8795d","#d9a78a"],["#b18b6b","#ebcba7","#ffebd0"],["#553b33","#89624b","#b78d6d"]];
- const hairSets=[["#302b35","#51404a","#7e646a"],["#4b382f","#866049","#b49270"],["#5b4a3f","#ab8960","#d4b17b"],["#51454f","#88808d","#b5a8b2"],["#2e4648","#49645c","#719187"],["#563c39","#a16c52","#cb9f77"]];
- const hair=hairSets[(n>>>4)%hairSets.length],skin=skinSets[(n>>>7)%skinSets.length],coat=P[tint(n>>>12,["blue","teal","purple","green","coral","gold","brown"])];
- rect(0,0,48,48,bg);for(let y=3;y<48;y+=8)for(let x=3+(y%3);x<48;x+=8)rect(x,y,1,1,"#f3e6c6");rect(0,38,48,10,"#806e59");
- // Independently designed bust, with framed paper background and hand-placed details.
- const variant=(n>>>16)%5,shoulder=(n>>>11)%3;
- const poly=(pts,c)=>flat(pg(pts),c);
- poly([[3,47],[5,39],[14,35],[20,32],[29,32],[36,36],[44,39],[46,47]],ink);
- poly([[5,47],[7,40],[15,36],[20,35],[28,35],[36,37],[42,40],[44,47]],coat[1]);
- poly([[7,42],[15,38],[17,47],[5,47]],coat[2]);poly([[32,37],[42,40],[44,47],[35,47]],coat[0]);
- if(shoulder===0){line(13,38,18,47,2,coat[0]);line(35,38,30,47,2,coat[0])}
- if(shoulder===1){rect(8,42,9,2,coat[2]);rect(30,42,10,2,coat[2])}
- rect(19,28,10,10,ink);rect(20,29,8,7,skin[0]);rect(21,29,6,6,skin[1]);
- // Hair silhouette variants intentionally do not follow official character designs.
- const styles=[
- [[10,19],[8,13],[12,7],[18,4],[27,4],[35,9],[38,18],[36,31],[28,35],[12,33]],
- [[10,16],[9,9],[15,4],[23,2],[30,5],[36,11],[37,20],[34,30],[12,30]],
- [[9,18],[7,12],[10,7],[16,4],[23,5],[28,3],[35,7],[39,13],[37,22],[35,33],[10,32]],
- [[12,15],[11,7],[18,4],[30,5],[35,10],[36,24],[32,30],[13,31]],
- [[9,19],[8,11],[12,6],[22,3],[31,6],[37,12],[38,22],[34,32],[12,33]]
- ];
- poly(styles[variant],ink);
- flat(ell(24,18,14,14),hair[0]);flat(ell(23,14,12,10),hair[1]);
- // ears, head, cheeks, chin and tiny highlights.
- flat(ell(11,23,4,5),ink);flat(ell(36,23,4,5),ink);flat(ell(11,23,3,4),skin[0]);flat(ell(36,23,3,4),skin[1]);
- poly([[14,11],[32,11],[35,17],[35,27],[31,32],[25,35],[20,35],[14,31],[12,26],[12,17]],ink);
- poly([[15,12],[31,12],[34,18],[34,27],[30,31],[24,34],[20,34],[15,30],[13,26],[13,18]],skin[1]);
- poly([[15,17],[17,13],[29,13],[31,16],[29,21],[27,27],[22,31],[17,29],[14,24]],skin[2]);
- poly([[32,17],[34,21],[34,27],[30,31],[25,34],[23,33],[29,28]],skin[0]);
- if(variant===0){poly([[10,17],[13,7],[21,6],[30,6],[35,12],[33,18],[27,14],[20,17],[14,21]],hair[1]);rect(14,8,7,2,hair[2]);}
- if(variant===1){poly([[11,14],[13,7],[24,4],[33,8],[35,15],[32,19],[29,12],[23,15],[17,12],[13,19]],hair[1]);rect(20,7,9,2,hair[2]);}
- if(variant===2){poly([[9,17],[12,7],[21,5],[30,6],[36,11],[36,22],[31,17],[28,12],[22,15],[17,14],[14,22]],hair[1]);rect(12,29,4,6,hair[0]);rect(32,28,4,8,hair[0]);}
- if(variant===3){poly([[12,14],[13,8],[20,5],[30,7],[35,13],[32,18],[28,13],[22,12],[17,16],[14,20]],hair[1]);rect(17,8,11,2,hair[2]);}
- if(variant===4){poly([[10,19],[10,11],[18,5],[28,5],[34,10],[36,18],[32,22],[29,12],[23,13],[17,18],[12,23]],hair[1]);rect(11,25,5,9,hair[0]);rect(33,23,4,10,hair[0]);}
- // expressive, readable eyes; no likeness is claimed.
- rect(16,20,5,2,hair[0]);rect(27,20,5,2,hair[0]);rect(17,23,3,3,ink);rect(28,23,3,3,ink);put(17,23,"#fff2d8");put(28,23,"#fff2d8");
- rect(23,25,2,2,skin[0]);rect(21,30,6,1,"#95554f");put(21,29,"#b57769");put(26,29,"#b57769");
- if(n%4===0){rect(14,22,8,1,"#554954");rect(14,26,8,1,"#554954");rect(14,22,1,5,"#554954");rect(21,22,1,5,"#554954");rect(26,22,8,1,"#554954");rect(26,26,8,1,"#554954");rect(26,22,1,5,"#554954");rect(33,22,1,5,"#554954");line(22,23,26,23,1,"#554954")}
- if(n%7===1){rect(10,11,29,3,coat[0]);poly([[14,11],[16,3],[32,3],[35,11]],coat[1]);rect(16,8,17,2,coat[2])}
- if(n%7===2){rect(15,13,18,2,coat[2]);rect(31,13,4,4,coat[0])}
- if(n%7===3){rect(10,27,2,3,"#e7bc62");rect(36,27,2,3,"#e7bc62")}
- if(shoulder===2){poly([[18,36],[23,40],[17,43],[15,38]],"#edddba");poly([[30,36],[25,40],[31,43],[33,38]],"#edddba")}
- // occupation-associated original tiny pictogram, legible even without a face.
- const icon=paintItem(roleItems[id]||"Livro","");if(id==="Krobus"){rect(0,0,48,48,"#58556f");for(let i=0;i<11;i++)rect(3+(i*17)%42,3+(i*11)%42,1,1,"#ebe1af");flat(ell(24,22,12,12),"#e8cf98");flat(ell(29,18,10,12),"#58556f");rect(0,39,48,9,"#695c6e")}rect(32,32,15,15,"#674c3b");rect(33,33,13,13,"#f6e0ad");
- for(let y=0;y<12;y++)for(let x=0;x<12;x++){const c=icon.pixels[Math.floor(y*32/12)*32+Math.floor(x*32/12)];if(c)put(34+x,34+y,c)}
- return {pixels:pix,size:48};
+ const r=raster(64),{pix,rect,flat,shape,pg,ell,box,line,put,ink}=r;
+ const [style,skinIndex,hairIndex,coatKey,bgIndex,face,role]=profileDesigns[id]||["short",0,0,"green",0,0,"leaf"];
+ const skinSets=[["#8e594a","#c9856a","#f1b69b"],["#77513f","#ad795b","#d7a581"],["#53372f","#8d5d47","#bd8a64"],["#ab7862","#dfac8b","#ffe0bb"],["#714535","#b77c59","#e6b38d"]];
+ const hairSets=[["#332837","#5f4959","#956d80"],["#5a362a","#966047","#cf9467"],["#463932","#785e47","#bd9663"],["#283d43","#466b71","#7c9d98"],["#443c52","#7e7195","#afa2be"],["#665348","#ab9382","#e6d1b5"]];
+ const skin=skinSets[skinIndex],hair=hairSets[hairIndex],coat=P[coatKey]||P.green;
+ const bgSets=[["#586d60","#91a78c","#dce0af"],["#6b738c","#9daac3","#d9ddea"],["#947557","#c2a67f","#f0d5a6"],["#886779","#b69da9","#ead4d4"],["#678b87","#a2c2b7","#e2e5be"]];
+ const [darkBg,bg,lightBg]=bgSets[bgIndex],poly=(pts,c)=>flat(pg(pts),c);
+ rect(0,0,64,64,darkBg);rect(2,2,60,60,bg);
+ // Framed original portrait-card backgrounds: patterned paper, not a game UI.
+ flat(ell(31,28,27,25),lightBg);flat(ell(31,34,28,20),bg);
+ for(let i=0;i<7;i++){const x=5+(i*17+bgIndex*3)%55,y=5+(i*13)%30;rect(x,y,2,2,lightBg)}
+ rect(3,52,58,9,darkBg);
+ if(style!=="emblem"){
+  const young=face===4,old=face===3;
+  const width=young?15:face===2?18:face===1?14:16;
+  // Broad range of original silhouettes and garment profiles.
+  if(style==="long"||style==="wave"||style==="braid"){
+   poly([[32-width-4,14],[21,6],[43,6],[50,16],[53,49],[46,55],[16,55],[11,40]],ink);
+   poly([[15,16],[23,8],[43,8],[49,16],[51,48],[44,52],[17,52],[13,40]],hair[0]);
+   line(17,25,19,45,2,hair[1]);line(47,22,45,44,2,hair[1]);
+  }
+  // Body and layered jackets/apron.
+  poly([[5,64],[7,50],[17,44],[24,41],[39,41],[48,45],[58,50],[60,64]],ink);
+  poly([[7,64],[9,51],[20,45],[26,43],[38,43],[46,47],[56,51],[58,64]],coat[1]);
+  poly([[10,52],[20,47],[24,64],[8,64]],coat[2]);poly([[42,46],[55,51],[58,64],[46,64]],coat[0]);
+  rect(27,36,11,10,skin[0]);rect(28,37,9,7,skin[1]);
+  if(face===2||old){poly([[18,46],[25,44],[32,52],[23,57]],coat[0]);poly([[46,46],[39,44],[32,52],[41,57]],coat[0]);}
+  else{poly([[21,45],[27,44],[32,51],[25,54]],"#f4dfb7");poly([[43,45],[37,44],[32,51],[39,54]],"#f4dfb7");}
+  // Face geometry varies by profile; rounded raster edges, highlighted cheeks.
+  const cy=young?28:27,ry=young?15:18;
+  flat(ell(32-width,cy+1,4,5),ink);flat(ell(32+width,cy+1,4,5),ink);
+  flat(ell(32-width,cy+1,3,4),skin[0]);flat(ell(32+width,cy+1,3,4),skin[1]);
+  flat(ell(32,cy,width,ry),ink);flat(ell(32,cy,width-1,ry-1),skin[0]);
+  flat(ell(30,cy-1,width-3,ry-3),skin[1]);flat(ell(27,cy-5,Math.max(6,width-7),Math.max(5,ry-8)),skin[2]);
+  if(face===2){poly([[18,24],[45,24],[45,35],[39,42],[25,42],[18,35]],skin[1]);line(38,41,42,36,1,skin[0]);}
+  // Hair styles drawn as original geometric forms, without following the game art.
+  const top=young?12:7;
+  switch(style){
+   case "curl":
+    for(const [cx,yy,rad] of [[20,top+7,8],[27,top+3,9],[37,top+4,8],[44,top+9,7]]){flat(ell(cx,yy,rad,rad),ink);flat(ell(cx-1,yy-1,rad-1,rad-1),hair[1]);flat(ell(cx-3,yy-3,3,2),hair[2]);}break;
+   case "bob":
+    poly([[13,28],[13,15],[18,7],[32,4],[45,8],[50,18],[49,32],[44,39],[43,18],[36,14],[27,21],[18,21],[18,37],[13,37]],ink);
+    poly([[14,27],[15,15],[20,8],[32,6],[44,10],[48,18],[47,33],[44,34],[44,17],[37,12],[26,19],[18,19],[17,34],[15,34]],hair[1]);
+    line(18,13,28,9,2,hair[2]);line(44,14,46,24,2,hair[2]);break;
+   case "wave": case "long":
+    poly([[13,24],[15,12],[24,7],[35,5],[48,12],[51,23],[43,28],[43,17],[36,13],[32,18],[22,22],[17,32]],ink);
+    poly([[15,23],[17,13],[25,8],[35,7],[46,13],[49,22],[44,25],[44,16],[36,11],[30,16],[22,20],[18,28]],hair[1]);line(22,12,33,9,2,hair[2]);line(46,31,48,44,2,hair[1]);break;
+   case "braid":
+    poly([[14,24],[16,12],[26,6],[39,6],[49,15],[47,23],[40,17],[32,12],[23,18],[18,30]],ink);
+    poly([[16,23],[18,13],[27,8],[39,8],[47,15],[45,21],[39,15],[32,10],[23,16],[18,25]],hair[1]);line(22,12,31,9,2,hair[2]);
+    for(let j=0;j<5;j++){flat(ell(47+(j%2)*2,29+j*4,4,5),ink);flat(ell(47+(j%2)*2,28+j*4,3,4),hair[j%2]);}rect(46,46,5,2,coat[2]);break;
+   case "bun":
+    flat(ell(35,6,9,7),ink);flat(ell(35,6,7,5),hair[1]);flat(ell(32,12,18,9),ink);flat(ell(31,12,16,8),hair[1]);line(19,13,32,7,2,hair[2]);poly([[14,14],[24,14],[20,23],[15,25]],hair[1]);break;
+   case "wrap":
+    poly([[12,23],[13,14],[21,7],[40,6],[50,15],[51,23],[43,19],[21,20]],ink);
+    poly([[14,21],[15,14],[22,9],[39,8],[48,16],[49,21],[42,17],[21,18]],coat[0]);line(18,13,41,11,3,coat[2]);flat(ell(47,23,4,4),coat[1]);break;
+   case "cap":
+    flat(ell(31,13,19,10),ink);flat(ell(31,13,17,8),coat[0]);rect(14,16,43,4,ink);rect(15,16,40,2,coat[2]);rect(28,7,7,5,coat[1]);break;
+   case "short": case "side": default:
+    poly([[14,23],[13,15],[18,8],[27,5],[39,6],[48,13],[49,23],[42,19],[36,13],[27,16],[19,22]],ink);
+    poly([[16,21],[15,16],[20,9],[28,7],[39,8],[46,14],[47,21],[42,17],[36,11],[27,14],[19,20]],hair[1]);line(20,11,30,9,2,hair[2]);if(style==="side")line(39,10,43,15,2,hair[2]);break;
+  }
+  const ey=young?27:26;
+  // Eyes, varying brow and cheek details, gentle expressive shapes.
+  rect(20,ey-4,8,2,hair[0]);rect(36,ey-4,8,2,hair[0]);
+  rect(22,ey,4,4,ink);rect(38,ey,4,4,ink);put(22,ey,"#fff0d5");put(38,ey,"#fff0d5");
+  rect(31,ey+4,3,2,skin[0]);rect(29,ey+10,7,1,"#94554d");rect(30,ey+11,5,1,"#b7796a");
+  if(face===1){rect(19,ey+5,4,1,"#db9a88");rect(42,ey+5,4,1,"#db9a88")}
+  if(old){line(18,ey+4,21,ey+6,1,skin[0]);line(43,ey+4,46,ey+6,1,skin[0]);line(25,ey+8,23,ey+10,1,skin[0]);line(39,ey+8,41,ey+10,1,skin[0])}
+  if(face===2){rect(27,ey+8,11,2,hair[0]);rect(29,ey+10,7,1,skin[0])}
+  if(face===3||role==="gear"){for(const x of [18,35]){rect(x,ey-1,12,1,ink);rect(x,ey+5,12,1,ink);rect(x,ey-1,1,7,ink);rect(x+11,ey-1,1,7,ink)}line(29,ey,35,ey,1,ink);}
+  if(style==="wrap"){rect(14,23,2,4,"#e2c272");rect(48,23,2,4,"#e2c272")}
+ }else{
+  // Non-human entries use abstract emblems rather than misleading human faces.
+  flat(ell(32,31,23,23),darkBg);flat(ell(32,31,20,20),lightBg);
+  if(role==="moon"){flat(ell(31,30,17,20),"#cfb076");flat(ell(38,25,15,18),darkBg);for(let i=0;i<4;i++)rect(11+i*11,8+(i*11)%36,2,2,"#f9e6ae")}
+  else{shape(pg([[15,26],[23,15],[39,15],[49,27],[32,48]]),"purple");line(24,19,40,19,2,"#e7c8ee");line(25,23,32,43,2,"#b692d0")}
+ }
+ // Larger inset emblem; identity through role symbols and text, not likeness.
+ const icon=paintItem(roleItems[id]||"Livro","");
+ rect(43,43,20,20,"#624536");rect(44,44,18,18,"#e4c58c");rect(45,45,16,16,"#fff0d4");
+ for(let y=0;y<15;y++)for(let x=0;x<15;x++){const c=icon.pixels[Math.floor(y*32/15)*32+Math.floor(x*32/15)];if(c)put(45+x,45+y,c)}
+ return {pixels:pix,size:64};
 }
 const cache=new Map();
 function canvasFrom(key,make){

@@ -1,10 +1,10 @@
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=8";
-import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=8";
-import {pixelItem,genericPortrait} from "./pixel-icons.js?v=8";
-import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=8";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=9";
+import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
+import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
 
 const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
@@ -74,7 +74,7 @@ function giftTile(name){
 }
 function openGifts(v){
  activeVillager=v;activeGift="love";$("gift-title").textContent="Presentes de "+v.name;
- $("gift-portrait").replaceChildren(genericPortrait(v.id));$("gift-wiki").href=villagerWiki(v.id);
+ $("gift-portrait").replaceChildren(genericPortrait(v.id));$("gift-portrait").href=villagerWiki(v.id);$("gift-portrait").setAttribute("aria-label","Consultar retrato oficial de "+v.name+" na Wiki");$("gift-wiki").href=villagerWiki(v.id);
  $("gift-search").value="";renderGifts();$("gift-dialog").showModal();$("gift-search").focus();
 }
 function renderGifts(){
@@ -107,7 +107,7 @@ $("gift-dialog").addEventListener("close",()=>{activeVillager=null});
 
 function renderVillagers(){
  for(const v of villagers){
-  const box=create("article","villager");const head=create("div","villager-head");const initials=create("span","villager-emblem");initials.append(genericPortrait(v.id));initials.setAttribute("aria-hidden","true");const title=create("h3","",v.name);head.append(initials,title);
+  const box=create("article","villager");const head=create("div","villager-head");const initials=create("a","villager-emblem");initials.href=villagerWiki(v.id);initials.target="_blank";initials.rel="noopener noreferrer";initials.setAttribute("aria-label","Consultar retrato oficial de "+v.name+" na Wiki");initials.title="Ilustração original — abrir retrato oficial na Wiki";initials.append(genericPortrait(v.id));const title=create("h3","",v.name);head.append(initials,title);
   const hearts=create("div","hearts");hearts.setAttribute("aria-hidden","true");const goal=create("small","","Meta: "+v.target+" corações");
   const label=create("label");const select=track(create("select"));select.setAttribute("aria-label","Corações de "+v.name);
   for(let n=0;n<=v.max;n++){const opt=create("option","",String(n));opt.value=n;select.append(opt)}select.value=state.hearts[v.id];select.addEventListener("change",()=>{state.hearts[v.id]=clamp(select.value,v.max);changed()});

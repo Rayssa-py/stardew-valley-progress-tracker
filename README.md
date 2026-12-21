@@ -47,7 +47,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] 149 receitas de fabricação (sem o anel de casamento)
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
-- [ ] Nozes douradas
+- [ ] Nozes douradas (contador disponível; faltam localizações e listas detalhadas)
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
 - [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição e Relacionamentos
@@ -56,6 +56,22 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
 - [ ] Conjuntos remisturados, conjunto perdido, outros habitantes e detalhamento das nozes douradas
 - [ ] Testar persistência e isolamento de progresso no site publicado
+
+## 🗺️ Roadmap
+
+**Prioridade para concluir o rastreador de perfeição:**
+- [ ] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente.
+- [ ] Nozes douradas com locais e quantidades; cinco habilidades separadas; revisão das renúncias de perfeição.
+- [ ] Detalhes individuais de peixes, receitas, fabricação e requisitos de desbloqueio.
+- [ ] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
+- [ ] Aniversários, localizações e demais habitantes; preservar o cálculo das 34 amizades exigidas.
+- [ ] Testes de regresso, RLS entre contas, dispositivos móveis, acessibilidade e conflitos de gravação.
+
+**Expansões após o rastreador principal:**
+- [ ] Museu (artefatos e minerais), calendário sazonal, festivais, recados secretos e diário.
+- [ ] Importação opcional de progresso a partir de um arquivo de save, mantendo o controle manual.
+- [ ] Exportação/backup de progresso e configurações de conta.
+- [ ] Revisão da documentação, privacidade e instruções públicas.
 
 ## 💻 Tecnologias
 
@@ -116,7 +132,7 @@ A tabela `farm_progress` guarda o estado JSON por usuário e usa RLS com políti
 
 **Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. Apenas nível do fazendeiro e nozes douradas permanecem manuais. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e itens que não fazem parte das metas de perfeição ainda não estão incluídos.
 
-Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 48 × 48 têm molduras, fundos, roupas e pictogramas variados, sem buscar semelhança com os retratos oficiais. Para Krobus, o cartão utiliza um emblema lunar em vez de um rosto humano genérico. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. Esta atualização é visual e não modifica o esquema ou o progresso do Supabase.
+Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 64 × 64 têm configurações individuais de molduras, penteados, silhuetas, roupas e pictogramas, sem buscar semelhança com os retratos oficiais. Krobus e o Anão usam emblemas abstratos de lua e gema, em vez de rostos humanos. As ilustrações são links para as fichas originais na Wiki. O desenho dos objetos de 32 × 32 permanece inalterado. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. Esta atualização é visual e não modifica o esquema ou o progresso do Supabase.
 
 As fichas dos 34 personagens usam as preferências e exceções factuais das respectivas páginas em português da Wiki. Os seis presentes universalmente amados são exibidos entre os favoritos, respeitando Haley (fragmento prismático) e Penny (pé de coelho). Os demais presentes universais são apresentados separadamente como referência; os itens e regras individuais prevalecem. As categorias amplas não são expandidas em todos os objetos possíveis. Fonte geral: [Amizade](https://pt.stardewvalleywiki.com/Amizade). Os pontos exibidos não incluem multiplicadores. Esta alteração não requer migração no Supabase.
 
