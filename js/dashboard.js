@@ -1,10 +1,10 @@
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=7";
-import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=7";
-import {pixelItem,genericPortrait} from "./pixel-icons.js?v=7";
-import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=7";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=8";
+import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=8";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=8";
+import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=8";
 
 const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
