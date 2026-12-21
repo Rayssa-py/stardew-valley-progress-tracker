@@ -44,13 +44,15 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Cadastro de múltiplas fazendas por conta e seleção após login (migração necessária)
 - [x] Guia de pesca: 72 entradas de coleção e 5 variantes extras do Qi; locais, horários, estações, clima e método
 - [x] Livro de 81 receitas culinárias: ingredientes, fontes, desbloqueio e atributos do jogo
-- [x] 149 receitas de fabricação (sem o anel de casamento)
+- [x] Guia de fabricação: 149 receitas, materiais, localização e desbloqueio (sem o anel de casamento)
+- [x] Calendário de 4 estações, aniversários, festivais, cultivos, coleta e fichas de pesca
+- [x] Museu: 42 artefatos e 53 minerais com fontes e progresso de doação
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
 - [x] Ilha Gengibre: 130 nozes douradas em 67 fontes, oito regiões, legenda, filtros e checklist
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
-- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca e Receitas
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário e Museu
 - [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
@@ -64,13 +66,14 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Nozes douradas com locais e quantidades e mapa esquemático.
 - [ ] Cinco habilidades separadas; revisão das renúncias de perfeição.
 - [x] Fichas de pesca e culinária; links internos dos itens do Centro Comunitário e da Perfeição.
-- [ ] Detalhes individuais de fabricação e seus requisitos de desbloqueio.
+- [x] Detalhes individuais de fabricação e seus requisitos de desbloqueio.
 - [ ] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
 - [ ] Aniversários, localizações e demais habitantes; preservar o cálculo das 34 amizades exigidas.
 - [ ] Testes de regresso, RLS entre contas, dispositivos móveis, acessibilidade e conflitos de gravação.
 
 **Expansões após o rastreador principal:**
-- [ ] Museu (artefatos e minerais), calendário sazonal, festivais, recados secretos e diário.
+- [x] Museu (artefatos e minerais), calendário sazonal e festivais.
+- [ ] Recados secretos e diário.
 - [ ] Importação opcional de progresso a partir de um arquivo de save, mantendo o controle manual.
 - [ ] Exportação/backup de progresso e configurações de conta.
 - [ ] Revisão da documentação, privacidade e instruções públicas.
@@ -165,3 +168,14 @@ aos respectivos titulares de direitos autorais.
 - Os botões Ver ficha do Aquário e dos pratos relevantes do Centro Comunitário abrem um diálogo sem modificar entregas. As metas de pesca e culinária da Perfeição abrem os guias correspondentes. Marcar como capturado/preparado escreve na mesma coleção JSON da fazenda ativa; o saldo antigo é preservado e convertido conforme as marcações, sem duplicar.
 - Miniaturas originais em Canvas, reutilizadas do catálogo. Fonte dos fatos: [Peixes (PT)](https://pt.stardewvalleywiki.com/Peixes), [Fish (EN)](https://stardewvalleywiki.com/Fish), [Culinária (PT)](https://pt.stardewvalleywiki.com/Culin%C3%A1ria) e [Cooking (EN)](https://stardewvalleywiki.com/Cooking). Há links de referência adicionais por item. Não incorpora sprites oficiais.
 - Não exige outra migração do Supabase após a migração de múltiplas fazendas. Foram verificados os vínculos com os catálogos, as 81 receitas e fontes de seus ingredientes, as fichas do Aquário, os horários que cruzam a madrugada, a atualização das coleções e a sintaxe de JavaScript. Resta testar a experiência visual e persistência no site publicado.
+
+
+## 🔨 Fabricação, 📅 calendário e 🏛️ museu
+
+- **Fabricação:** fichas dos 149 itens que contam para a perfeição, quantidades por receita, materiais e fontes comuns, desbloqueios e filtros por categoria, tipo de aprendizado e status. A profissão Armadilheiro possui alternativa de receita do covo. Os botões abrem fichas de materiais pescáveis, minerais e itens fabricados. O registro usa o mesmo catálogo de fabricação da Perfeição, incluindo saldos manuais antigos. Os materiais e receitas são somente itens virtuais do jogo.
+- **Calendário:** 28 dias por estação, 34 aniversários, 12 festivais (incluindo os novos da 1.6), períodos de coleta e acontecimentos fixos selecionados, cultivos sazonais e peixes do vale com fichas. Aniversários abrem a ficha de presentes do personagem. Eventos variáveis (vendedor de livros, chuva verde, etc.) e horários completos de todos os NPCs não são simulados; datas e disponibilidade podem depender do ano e dos desbloqueios do save. O calendário é um guia, não altera o dia dentro do jogo.
+- **Museu:** 95 itens, sendo 42 artefatos e 53 minerais (quatro minerais de coleta, oito gemas e 41 minerais de geodos). Busca por nome/local e filtro por categoria e status de doação. As fontes destacam locais principais, não probabilidades nem todas as alternativas. Marcos de 60 e 95 doações; a fruta-estrela é marcada separadamente na Perfeição depois de resgatada. O museu não representa uma categoria adicional da perfeição.
+- **Persistência:** as doações ficam no campo JSON `museum` de `farm_save_progress.state`; registros anteriores inicializam a lista vazia. Não é necessário novo SQL após a migração de múltiplas fazendas. Feche abas antigas antes de usar a versão nova, já que versões anteriores não reconhecem o campo do museu. As miniaturas são ilustrações originais genéricas, não sprites oficiais.
+- **Fontes:** [Artesanato](https://pt.stardewvalleywiki.com/Artesanato), [Artefatos](https://pt.stardewvalleywiki.com/Artefatos), [Minerais](https://pt.stardewvalleywiki.com/Minerais), [Museu](https://pt.stardewvalleywiki.com/Museu), [Calendário](https://stardewvalleywiki.com/Calendar), [Festivais](https://stardewvalleywiki.com/Festivals) e [Cultivos](https://pt.stardewvalleywiki.com/Cultivo). Dados factuais do jogo, sem descrições ou gráficos copiados.
+
+**Testes pendentes no site publicado:** verificar navegação por teclado e celular, abrir fichas de materiais a partir da fabricação e presentes a partir do aniversário, marcar uma doação e uma receita, recarregar e alternar fazendas, confirmar isolamento de dados e total da perfeição.

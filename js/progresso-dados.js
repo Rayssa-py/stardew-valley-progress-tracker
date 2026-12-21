@@ -1,3 +1,4 @@
+import {normalizeMuseum} from "./colecoes-dados.js?v=12";
 import {normalizeWalnuts,walnutTotal} from "./ilha-dados.js?v=10";
 import {catalogs,normalizeCatalog,catalogTotal} from "./catalogos.js?v=6";
 // Stardew Valley 1.6 — informações factuais, sem sprites do jogo.
@@ -69,6 +70,7 @@ export function normalize(raw) {
  for(const [id,names] of Object.entries(catalogs)) state.catalogs[id]=normalizeCatalog(raw?.catalogs?.[id],state.counts[id],names);
  state.walnuts=normalizeWalnuts(raw?.walnuts,state.counts.walnuts);
  state.counts.walnuts=walnutTotal(state.walnuts);
+ state.museum=normalizeMuseum(raw?.museum);
  return state;
 }
 export const bundleCount=(b,s)=>Math.min(b.required,s.bundles[b.id].length);
