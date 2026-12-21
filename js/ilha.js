@@ -47,5 +47,5 @@ export function mountIsland({state,ready,onChange}){
  }
  $("ilha-search").addEventListener("input",refresh);$("ilha-filter").addEventListener("change",refresh);
  $("ilha-clear").addEventListener("click",()=>{if(ready&&s.unassigned&&confirm("Remover apenas a contagem antiga não identificada?")){s.unassigned=0;state.counts.walnuts=walnutTotal(s);onChange()}});
- render();return {refresh};
+ render();return {refresh,openWalnut(id){const w=walnuts.find(x=>x.id===id);if(!w)return false;active=w.region;$("ilha-search").value="";$("ilha-filter").value="all";render();const row=rows.find(x=>x.w.id===id)?.row;if(row){row.focus({preventScroll:true});row.scrollIntoView({block:"center",behavior:"smooth"})}return !!row}};
 }

@@ -83,3 +83,28 @@ a.villager-emblem:hover{border-color:var(--green-dark);box-shadow:0 2px 0 #7b925
 .schedule-timeline{list-style:none;padding:0;display:grid;gap:.3rem}
 .schedule-timeline li{display:grid;grid-template-columns:65px minmax(0,1fr);gap:1rem;padding:.65rem;border-bottom:1px solid #b47b42}
 .schedule-timeline strong{color:#6c401c}
+
+/* Coleções de pistas e isenções da perfeição */
+.island-secrets{margin-top:1.4rem}
+.note-tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.note-tabs button[aria-pressed="true"]{background:#b66c36;color:#fff5d4;border-color:#7d431c}
+.note-tabs strong{margin-left:.4rem}
+.secrets-overview{display:grid;gap:.45rem;margin:1rem 0}
+.secrets-overview progress{width:100%;height:20px}
+.secrets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.8rem}
+.secret-card{display:flex;flex-direction:column;gap:.65rem;background:#fff0cb;border:2px solid #b78049;border-radius:5px;padding:.85rem;min-width:0}
+.secret-card.complete{border-color:#668a42;background:#f0f3cc}
+.secret-card-heading{display:flex;align-items:flex-start;gap:.65rem}
+.secret-number{flex:none;display:grid;place-items:center;width:40px;height:46px;background:#ead0a0;color:#774018;border:2px solid #b37a42;border-radius:3px;font-size:1.3rem;font-weight:700}
+.secret-card h3{margin:0;color:#683b22;font-size:1.12rem}
+.secret-card small{font-size:.85rem}
+.secret-check{display:flex;align-items:center;gap:.5rem}
+.secret-spoiler{border-top:1px dashed #b78049;padding-top:.45rem;margin-top:auto}
+.secret-spoiler summary{cursor:pointer;color:#774018;font-weight:600}
+.secret-spoiler p{margin:.6rem 0}
+.secret-spoiler a{display:block;margin-top:.6rem}
+.waiver-panel{margin:1rem 0}
+.waiver-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.7rem;margin:1rem 0}
+.waiver-metrics>div{border:2px solid #c28a50;background:#fff0cb;padding:.65rem;display:grid;gap:.3rem}
+.waiver-metrics strong{font-size:1.35rem;color:#683b22;overflow-wrap:anywhere}
+#waiver-count{max-width:110px}

@@ -1,5 +1,5 @@
 import {supabase} from "./supabase.js";
-import {listarFazendas,mensagemPerfil,tiposFazenda,animais,dashboardURL,editFarmURL} from "./perfil.js?v=13";
+import {listarFazendas,mensagemPerfil,tiposFazenda,animais,dashboardURL,editFarmURL} from "./perfil.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
 const $=id=>document.getElementById(id);
 const login=new URL("../index.html",location.href).href;

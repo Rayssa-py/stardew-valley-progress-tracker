@@ -4,9 +4,9 @@ export const animais={gato:"Gato",cachorro:"Cachorro",nenhum:"Ainda não escolhi
 const fields="id,user_id,player_name,farm_name,favorite_thing,pet,farm_type,avatar,created_at";
 export const validFarmId=id=>typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 export function farmIdFromURL(){const id=new URLSearchParams(location.search).get("farm");return validFarmId(id)?id:null}
-export function dashboardURL(id){const u=new URL("dashboard.html",location.href);u.searchParams.set("v","13");u.searchParams.set("farm",id);return u.href}
-export function editFarmURL(id){const u=new URL("fazenda.html",location.href);u.searchParams.set("v","13");if(id)u.searchParams.set("farm",id);return u.href}
-export function minhasFazendasURL(){return new URL("fazendas.html?v=13",location.href).href}
+export function dashboardURL(id){const u=new URL("dashboard.html",location.href);u.searchParams.set("v","14");u.searchParams.set("farm",id);return u.href}
+export function editFarmURL(id){const u=new URL("fazenda.html",location.href);u.searchParams.set("v","14");if(id)u.searchParams.set("farm",id);return u.href}
+export function minhasFazendasURL(){return new URL("fazendas.html?v=14",location.href).href}
 export function listarFazendas(userId){return supabase.from("farms").select(fields).eq("user_id",userId).order("created_at",{ascending:true})}
 export function buscarPerfil(userId,farmId){return supabase.from("farms").select(fields).eq("user_id",userId).eq("id",farmId).maybeSingle()}
 export function salvarPerfil(userId,dados,farmId){

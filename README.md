@@ -50,6 +50,8 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
 - [x] Ilha Gengibre: 130 nozes douradas em 67 fontes, oito regiões, legenda, filtros e checklist
+- [x] Recados secretos (27), fragmentos do diário (11) e pistas opcionais
+- [x] Isenções de perfeição, contribuição separada e custo em moeda do jogo
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
 - [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário e Museu
@@ -68,7 +70,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente (pendente de validação no banco publicado).
 - [x] Nozes douradas com locais e quantidades e mapa esquemático.
 - [x] Cinco habilidades separadas no perfil.
-- [ ] Revisão das renúncias de perfeição.
+- [x] Renúncias (isenções) de perfeição e cálculo separado das metas reais.
 - [x] Fichas de pesca e culinária; links internos dos itens do Centro Comunitário e da Perfeição.
 - [x] Detalhes individuais de fabricação e seus requisitos de desbloqueio.
 - [x] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
@@ -78,7 +80,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 **Expansões após o rastreador principal:**
 - [x] Museu (artefatos e minerais), calendário sazonal e festivais.
-- [ ] Recados secretos e diário.
+- [x] 27 recados secretos do Vale e 11 fragmentos do diário da Ilha, com checklist e pistas.
 - [ ] Importação opcional de progresso a partir de um arquivo de save, mantendo o controle manual.
 - [ ] Exportação/backup de progresso e configurações de conta.
 - [ ] Revisão da documentação, privacidade e instruções públicas.
@@ -140,7 +142,7 @@ Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [ro
 
 A tabela legada `farm_progress` guardava o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
 
-**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. O nível do fazendeiro é derivado das cinco habilidades, com preservação do contador manual legado até a primeira edição; as nozes douradas possuem checklist detalhado. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). Os conjuntos remisturados, conjunto perdido e rota Joja são acompanhados separadamente. Personagens sem amizade contabilizada e outros itens fora das metas ainda não estão incluídos.
+**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa com opção de somar isenções de perfeição registradas separadamente; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. O nível do fazendeiro é derivado das cinco habilidades, com preservação do contador manual legado até a primeira edição; as nozes douradas possuem checklist detalhado. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). Os conjuntos remisturados, conjunto perdido e rota Joja são acompanhados separadamente. Personagens sem amizade contabilizada e outros itens fora das metas ainda não estão incluídos.
 
 Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 64 × 64 têm configurações individuais de molduras, penteados, silhuetas, roupas e pictogramas, sem buscar semelhança com os retratos oficiais. Krobus e o Anão usam emblemas abstratos de lua e gema, em vez de rostos humanos. As ilustrações são links para as fichas originais na Wiki. O desenho dos objetos de 32 × 32 permanece inalterado. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. A atualização das ilustrações foi visual; a atualização de múltiplas fazendas requer a nova migração.
 
@@ -193,3 +195,13 @@ aos respectivos titulares de direitos autorais.
 - **Dados:** campos JSON `skills` e `center` dentro de `farm_save_progress.state`; nenhuma migração SQL adicional. Feche abas de versões antigas para evitar a sobrescrita desses campos.
 - **Referências:** [Habilidades](https://stardewvalleywiki.com/Skills), [Conjuntos](https://stardewvalleywiki.com/Bundles), [Conjuntos remisturados](https://stardewvalleywiki.com/Remixed_Bundles), [Joja](https://stardewvalleywiki.com/JojaMart), [Cinema](https://stardewvalleywiki.com/Movie_Theater) e [Moradores](https://stardewvalleywiki.com/Villagers).
 - **Validação no site:** salvar cinco níveis e conferir o total na Perfeição; alternar as três rotas e retornar ao padrão sem perder entregas; ajustar um conjunto sorteado; marcar cinco itens do conjunto perdido; abrir fichas de moradores em outras estações; recarregar e alternar fazendas para conferir persistência independente.
+
+## 📜 Recados, diário e isenções de perfeição (1.6)
+
+- Na aba **Ilha Gengibre**, a seção de coleções reúne os 27 recados secretos encontrados no Vale e os 11 fragmentos do diário encontrados na Ilha. Cada coleção tem busca, filtros, contador de leitura e pistas reveláveis. Recados com objetivo próprio têm marcação de resolução independente. Os fragmentos com tesouros ou enigma das nozes têm atalhos para a fonte correspondente no mapa; ler a pista não marca automaticamente nenhuma noz. As descrições são resumos originais, e os textos, imagens e percursos oficiais ficam na Wiki.
+- Na aba **Perfeição**, informe as isenções já adquiridas de Fizz (0 a 100). Cada uma soma um ponto percentual ao total, limitado a 100%; o valor do jogo é 500.000g por isenção. O painel mostra conquistas reais, isenções, estimativa total, custo registrado e quantas ainda seriam necessárias com o progresso atual. A opção não altera as metas nem compra itens no jogo. O cartão de Perfeição na página inicial também reflete o total com isenções. O cálculo segue a estimativa das categorias e pode diferir do arredondamento exibido no jogo.
+- **Persistência:** campos JSON `notes` e `waivers`, independentes por fazenda. Saves antigos iniciam sem marcações de recados e sem isenções; outros dados são mantidos. Nenhuma migração adicional do Supabase. Evite manter aberta a versão anterior enquanto usa esta.
+- **Fontes:** [Recados secretos](https://stardewvalleywiki.com/Secret_Notes), [Fragmentos do diário](https://stardewvalleywiki.com/Journal_Scraps), [Perfeição](https://stardewvalleywiki.com/Perfection) e [Fizz](https://pt.stardewvalleywiki.com/Fizz).
+- **Validação:** conferir as duas coleções, filtrar pendentes, abrir pistas, ir ao ponto de uma noz sem alterar seu progresso, salvar isenções e comparar os totais na página inicial e na perfeição. Recarregar e alternar fazendas para verificar persistência e isolamento.
+
+**Próximas melhorias:** rotinas completas de moradores e NPCs adicionais; progresso/importação opcional do arquivo de save; exportação e backup; responsividade, acessibilidade, privacidade e testes finais.

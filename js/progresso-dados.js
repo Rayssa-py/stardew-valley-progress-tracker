@@ -1,3 +1,4 @@
+import {normalizeNotes,waiverCount,waiverTotal} from "./segredos-dados.js?v=14";
 import {makeRemix,normalizeCenter,activeRemix,remixDone} from "./centro-dados.js?v=13";
 import {normalizeSkills,skillLevel} from "./habilidades.js?v=13";
 import {normalizeMuseum} from "./colecoes-dados.js?v=12";
@@ -77,6 +78,8 @@ export function normalize(raw) {
  state.center=normalizeCenter(raw?.center,remixRooms);
  state.skills=normalizeSkills(raw?.skills,state.counts.level);
  state.counts.level=skillLevel(state.skills);
+ state.notes=normalizeNotes(raw?.notes);
+ state.waivers=waiverCount(raw?.waivers);
  return state;
 }
 export const bundleCount=(b,s)=>Math.min(b.required,s.bundles[b.id].length);
@@ -84,4 +87,6 @@ export const centerMax=s=>s.center.mode==="joja"?5:30;
 export const centerCount=s=>s.center.mode==="joja"?s.center.joja.length:s.center.mode==="remixed"?activeRemix(remixRooms,s.center).filter(b=>remixDone(b,s.center)).length:bundles.filter(b=>bundleCount(b,s)===b.required).length;
 export const friendshipCount=s=>villagers.filter(v=>s.hearts[v.id]>=v.target).length;
 export const goalCount=(g,s)=>g.id==="friendship"?friendshipCount(s):g.id==="walnuts"?walnutTotal(s.walnuts):catalogs[g.id]?catalogTotal(s.catalogs[g.id]):s.counts[g.id];
-export const perfection=s=>goals.reduce((sum,g)=>{const n=goalCount(g,s);return sum+g.weight*(g.all?(n===g.max?1:0):n/g.max)},0);
+export const basePerfection=s=>goals.reduce((sum,g)=>{const n=goalCount(g,s);return sum+g.weight*(g.all?(n===g.max?1:0):n/g.max)},0);
+
+export const perfection=s=>waiverTotal(basePerfection(s),s.waivers);
