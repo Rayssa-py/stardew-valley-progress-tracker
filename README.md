@@ -42,15 +42,15 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Progresso geral de perfeição (11 categorias, listas individuais e cálculo estimado)
 - [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
 - [x] Cadastro de múltiplas fazendas por conta e seleção após login (migração necessária)
-- [x] Coleção de 72 peixes
-- [x] 81 receitas culinárias
+- [x] Guia de pesca: 72 entradas de coleção e 5 variantes extras do Qi; locais, horários, estações, clima e método
+- [x] Livro de 81 receitas culinárias: ingredientes, fontes, desbloqueio e atributos do jogo
 - [x] 149 receitas de fabricação (sem o anel de casamento)
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
 - [x] Ilha Gengibre: 130 nozes douradas em 67 fontes, oito regiões, legenda, filtros e checklist
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
-- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos e Ilha Gengibre
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca e Receitas
 - [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
@@ -63,7 +63,8 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente (pendente de validação no banco publicado).
 - [x] Nozes douradas com locais e quantidades e mapa esquemático.
 - [ ] Cinco habilidades separadas; revisão das renúncias de perfeição.
-- [ ] Detalhes individuais de peixes, receitas, fabricação e requisitos de desbloqueio.
+- [x] Fichas de pesca e culinária; links internos dos itens do Centro Comunitário e da Perfeição.
+- [ ] Detalhes individuais de fabricação e seus requisitos de desbloqueio.
 - [ ] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
 - [ ] Aniversários, localizações e demais habitantes; preservar o cálculo das 34 amizades exigidas.
 - [ ] Testes de regresso, RLS entre contas, dispositivos móveis, acessibilidade e conflitos de gravação.
@@ -155,3 +156,12 @@ aos respectivos titulares de direitos autorais.
 4. Na aba Ilha Gengibre, selecione uma região, clique em um marcador e marque a quantidade obtida. O total alimenta diretamente a perfeição, sem duplicar o saldo antigo. As 67 fontes somam 130 nozes; fontes repetíveis permitem marcar cada unidade. O esquema é original, não reproduz o mapa oficial e não está em escala; fotos dos locais podem ser consultadas na [Wiki de Nozes Douradas](https://stardewvalleywiki.com/Golden_Walnut).
 
 **Validação pendente no ambiente publicado:** executar migração, conferir a fazenda anterior e seus dados, criar uma segunda fazenda, marcar uma noz, alternar e confirmar que a primeira não mudou; atualizar a página e verificar persistência. Testar duas contas diferentes para confirmar as políticas RLS. Nenhuma migração é executada automaticamente pelo GitHub Pages.
+
+
+## 🎣 Guia de pesca e 🍲 livro de receitas
+
+- Pesca: catálogo das 72 entradas da coleção da perfeição, mais cinco variantes lendárias da Família Estendida do Qi (somente consulta). Filtros de estação, hora, clima, método, pesquisa por nome/local e progresso. Horários que cruzam a madrugada são considerados. Condições especiais (Ilha Gengibre, Mercado Noturno, totens de chuva, covos) aparecem na ficha; as estações padrão são as do vale, e a disponibilidade anual na ilha é sinalizada quando aplicável. A busca por estação pode incluir alternativas da ilha.
+- Receitas: 81 pratos, quantidades dos ingredientes, locais e métodos de obtenção, modo de aprendizagem (TV, amizade, habilidade ou compra), valor base de venda, energia/saúde e bônus **dentro do jogo**. Ingredientes pescáveis e pratos usados como componentes abrem fichas no mesmo diálogo. As localizações de ingredientes destacam fontes comuns e não todas as alternativas possíveis.
+- Os botões Ver ficha do Aquário e dos pratos relevantes do Centro Comunitário abrem um diálogo sem modificar entregas. As metas de pesca e culinária da Perfeição abrem os guias correspondentes. Marcar como capturado/preparado escreve na mesma coleção JSON da fazenda ativa; o saldo antigo é preservado e convertido conforme as marcações, sem duplicar.
+- Miniaturas originais em Canvas, reutilizadas do catálogo. Fonte dos fatos: [Peixes (PT)](https://pt.stardewvalleywiki.com/Peixes), [Fish (EN)](https://stardewvalleywiki.com/Fish), [Culinária (PT)](https://pt.stardewvalleywiki.com/Culin%C3%A1ria) e [Cooking (EN)](https://stardewvalleywiki.com/Cooking). Há links de referência adicionais por item. Não incorpora sprites oficiais.
+- Não exige outra migração do Supabase após a migração de múltiplas fazendas. Foram verificados os vínculos com os catálogos, as 81 receitas e fontes de seus ingredientes, as fichas do Aquário, os horários que cruzam a madrugada, a atualização das coleções e a sintaxe de JavaScript. Resta testar a experiência visual e persistência no site publicado.

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/dashboard.css?v=10">
+<link rel="stylesheet" href="../css/dashboard.css?v=11">
 </head>
 <body>
 <div id="carregando" class="loading" role="status">🌱 Carregando sua fazenda...</div>
@@ -22,6 +22,8 @@
    <button data-tab="centro">🌿 <span>Centro Comunitário</span></button>
    <button data-tab="perfeicao">⭐ <span>Perfeição</span></button>
    <button data-tab="relacionamentos">💗 <span>Relacionamentos</span></button>
+   <button data-tab="pesca">🎣 <span>Pesca</span></button>
+   <button data-tab="receitas">🍲 <span>Receitas</span></button>
    <button data-tab="ilha">🌴 <span>Ilha Gengibre</span></button>
   </nav>
   <div class="sidebar-bottom"><button id="trocar-fazenda">↔ Trocar fazenda</button><a href="https://pt.stardewvalleywiki.com/" target="_blank" rel="noopener noreferrer">📖 Wiki do jogo ↗</a><button id="btn-sair">Sair da conta</button></div>
@@ -37,6 +39,8 @@
     <button class="stat" data-go="perfeicao"><span>⭐ Perfeição</span><strong data-metric="perfeicao">0%</strong><progress data-bar="perfeicao" max="100" value="0"></progress><small>Progresso estimado</small></button>
     <button class="stat" data-go="relacionamentos"><span>💗 Relacionamentos</span><strong data-metric="amizades">0/34</strong><progress data-bar="amizades" max="34" value="0"></progress><small>Amizades no máximo</small></button>
     <button class="stat" data-go="ilha"><span>🌴 Ilha Gengibre</span><strong data-metric="ilha">0/130</strong><progress data-bar="ilha" max="130" value="0"></progress><small>Nozes douradas</small></button>
+    <button class="stat" data-go="pesca"><span>🎣 Pesca</span><strong data-metric="pesca">0/72</strong><progress data-bar="pesca" max="72" value="0"></progress><small>Capturas</small></button>
+    <button class="stat" data-go="receitas"><span>🍲 Receitas</span><strong data-metric="receitas">0/81</strong><progress data-bar="receitas" max="81" value="0"></progress><small>Pratos preparados</small></button>
    </div>
    <div class="card"><h2>Minha fazenda</h2><p>Seu personagem, animal de estimação e preferências estão no seu perfil.</p><button class="secondary" data-go="perfil">Abrir perfil →</button></div>
   </section>
@@ -62,6 +66,8 @@
    <div class="filter"><label for="villager-search">Buscar personagem</label><input id="villager-search" type="search" placeholder="Ex.: Robin"><label for="villager-filter">Exibir</label><select id="villager-filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="complete">Completos</option></select><a href="https://stardewvalleywiki.com/Villagers" target="_blank" rel="noopener noreferrer">Todos os habitantes ↗</a></div>
    <div id="villagers" class="villager-grid"></div><p id="no-villagers" hidden>Nenhum personagem encontrado.</p>
   </section>
+<section id="pesca" class="page" hidden><h1>Guia de pesca</h1><p class="intro">Consulte os locais, horários e estações. As cinco variantes do desafio do Qi são extras e não contam para a perfeição.</p><div class="card overview"><strong id="pesca-total">0/72</strong><progress id="pesca-bar" max="72" value="0" aria-label="Progresso de Guia de pesca"></progress><span>Conta para a perfeição</span></div><div id="pesca-legacy" class="notice" hidden><p id="pesca-legacy-text"></p><button class="secondary" id="pesca-clear">Remover somente saldo antigo</button></div><div class="guide-filters card"><label for="pesca-search">Buscar</label><input id="pesca-search" type="search" data-guide-filter="fishing" placeholder="Peixe ou local"><label for="pesca-season">Estação</label><select id="pesca-season" data-guide-filter="fishing"><option value="">Todas</option></select><label for="pesca-hour">Horário</label><select id="pesca-hour" data-guide-filter="fishing"><option value="">Todos</option></select><label for="pesca-weather">Clima</label><select id="pesca-weather" data-guide-filter="fishing"><option value="">Todos</option><option value="Sol">Sol</option><option value="Chuva">Chuva</option><option value="Vento">Vento</option></select><label for="pesca-method">Método</label><select id="pesca-method" data-guide-filter="fishing"><option value="">Todos</option><option value="Vara">Vara</option><option value="Covo">Covo</option><option value="Lendário">Lendário</option><option value="Mercado Noturno">Mercado Noturno</option><option value="Desafio do Qi">Desafio do Qi</option></select><label for="pesca-status">Progresso</label><select id="pesca-status" data-guide-filter="fishing"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="done">Concluídos</option></select></div><div class="guide-results"><span id="pesca-result" role="status"></span></div><div id="pesca-items" class="guide-grid"></div><p id="pesca-empty" hidden>Nenhum resultado para esses filtros.</p></section>
+<section id="receitas" class="page" hidden><h1>Livro de receitas</h1><p class="intro">Aprenda a desbloquear os pratos e descubra onde conseguir cada ingrediente. Você precisa de uma cozinha ou kit de preparo.</p><div class="card overview"><strong id="receitas-total">0/81</strong><progress id="receitas-bar" max="81" value="0" aria-label="Progresso de Livro de receitas"></progress><span>Conta para a perfeição</span></div><div id="receitas-legacy" class="notice" hidden><p id="receitas-legacy-text"></p><button class="secondary" id="receitas-clear">Remover somente saldo antigo</button></div><div class="guide-filters card"><label for="receitas-search">Buscar</label><input id="receitas-search" type="search" data-guide-filter="cooking" placeholder="Prato ou ingrediente"><label for="receitas-unlock">Como aprender</label><select id="receitas-unlock" data-guide-filter="cooking"><option value="">Todos</option><option value="tv">Rainha do Molho</option><option value="friends">Amizade</option><option value="skill">Habilidade</option><option value="other">Outras fontes</option></select><label for="receitas-status">Progresso</label><select id="receitas-status" data-guide-filter="cooking"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="done">Concluídos</option></select></div><div class="guide-results"><span id="receitas-result" role="status"></span></div><div id="receitas-items" class="guide-grid"></div><p id="receitas-empty" hidden>Nenhum resultado para esses filtros.</p></section>
   <section id="ilha" class="page" hidden>
    <h1>Ilha Gengibre</h1><p class="intro">Descubra e registre as 130 nozes douradas da sua fazenda.</p>
    <div class="card overview"><strong id="ilha-total">0/130</strong><progress id="ilha-progress" max="130" value="0" aria-label="Nozes douradas coletadas"></progress><span id="ilha-identified"></span></div>
@@ -93,5 +99,6 @@
  <p class="note">Pontos normais, sem multiplicadores de aniversário ou qualidade. Os objetos são ilustrados em pixel art original; os ícones de perfil não representam a aparência oficial dos personagens.</p>
  <a id="gift-wiki" href="https://pt.stardewvalleywiki.com/Amizade" target="_blank" rel="noopener noreferrer">Ficha original, retratos e presentes na Wiki ↗</a>
 </dialog>
-<script type="module" src="../js/dashboard.js?v=10"></script>
+<dialog id="guide-dialog" aria-labelledby="guide-detail-title"><div class="catalog-header"><div class="guide-detail-heading"><div id="guide-detail-icon"></div><h2 id="guide-detail-title" tabindex="-1"></h2></div><button id="guide-detail-close" class="secondary">Fechar ×</button></div><div id="guide-detail-content"></div><button id="guide-open-tab" class="primary">Abrir guia →</button></dialog>
+<script type="module" src="../js/dashboard.js?v=11"></script>
 </body></html>
