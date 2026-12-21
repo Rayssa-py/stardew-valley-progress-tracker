@@ -1,7 +1,8 @@
 import {supabase} from "./supabase.js";
-import {buscarPerfil,mensagemPerfil,tiposFazenda,animais} from "./perfil.js";
+import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=10";
+import {mountIsland} from "./ilha.js?v=10";
 import {desenharAvatar} from "./avatar.js?v=4";
-import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=9";
+import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,friendshipCount,goalCount,perfection} from "./progresso-dados.js?v=10";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
@@ -10,7 +11,8 @@ const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
 const wiki=(page,label="Consultar na Wiki ↗")=>{const a=create("a","",label);a.href="https://stardewvalleywiki.com/"+page;a.target="_blank";a.rel="noopener noreferrer";return a};
 const login=new URL("../index.html",location.href).href;
-const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos"};
+const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos",ilha:"Ilha Gengibre"};
+const farmId=farmIdFromURL();let islandUI=null;
 let userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
@@ -30,7 +32,7 @@ async function flush(){
   while(saved!==rev){
    const target=rev,snapshot=JSON.parse(JSON.stringify(state));status("Salvando…");
    try{
-    const {error}=await supabase.from("farm_progress").upsert({user_id:userId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    const {error}=await supabase.from("farm_save_progress").upsert({farm_id:farmId,user_id:userId,state:snapshot,updated_at:new Date().toISOString()},{onConflict:"farm_id"});
     if(error)throw error;
     saved=target;
    }catch(e){status("Não foi possível salvar.",true);return false}
@@ -62,6 +64,7 @@ function renderGoals(){
   const box=create("article","goal");box.append(create("h3","",g.icon+" "+g.name));
   const label=create("label");const count=create("strong");const bar=create("progress");bar.max=g.max;bar.setAttribute("aria-label",g.name);
   if(g.id==="friendship"){const btn=create("button","secondary","Editar amizades");btn.addEventListener("click",()=>location.hash="relacionamentos");box.append(btn)}
+  else if(g.id==="walnuts"){const btn=create("button","secondary","Ver mapa e checklist →");btn.addEventListener("click",()=>location.hash="ilha");box.append(btn)}
   else if(catalogs[g.id]){const btn=create("button","secondary","Abrir lista de itens →");btn.addEventListener("click",()=>openCatalog(g));box.append(btn)}
   else{const input=track(create("input"));input.type="number";input.min=0;input.max=g.max;input.step=1;input.value=state.counts[g.id];label.append("Concluído: ",input," / "+g.max);input.addEventListener("change",()=>{state.counts[g.id]=clamp(input.value,g.max);input.value=state.counts[g.id];changed()});box.append(label)}
   box.append(count,bar,create("small","",g.weight+"% da perfeição"+(g.all?" · exige todas as metas":"")),wiki(g.wiki));$("goals").append(box);goalViews.push({g,count,bar});
@@ -174,30 +177,33 @@ $("catalog-dialog").addEventListener("close",()=>{currentCatalog=null;catalogRow
 function refresh(){
  const c=centerCount(state),f=friendshipCount(state),p=perfection(state);
  const formatted=p.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
- const metrics={centro:[c,c+"/30"],perfeicao:[p,formatted],amizades:[f,f+"/34"]};
+ const metrics={centro:[c,c+"/30"],perfeicao:[p,formatted],amizades:[f,f+"/34"],ilha:[state.counts.walnuts,state.counts.walnuts+"/130"]};
  for(const [id,[value,label]] of Object.entries(metrics)){document.querySelectorAll('[data-metric="'+id+'"]').forEach(el=>el.textContent=label);document.querySelectorAll('[data-bar="'+id+'"]').forEach(el=>{el.value=value;el.setAttribute("aria-label",label)})}
  for(const {b,box,badge} of bundleViews){const n=bundleCount(b,state);badge.textContent=n+"/"+b.required;box.classList.toggle("complete",n===b.required)}
  for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
  for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
  for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);goal.textContent=done?"✓ Objetivo atingido":"Meta: "+v.target+" corações"}
- filterVillagers();
+ filterVillagers();islandUI?.refresh();
 }
 async function init(){
  const {data,error}=await supabase.auth.getUser();if(error||!data.user){location.replace(login);return}
+ if(!farmId){location.replace(minhasFazendasURL());return}
  userId=data.user.id;const meta=data.user.user_metadata||{};$("nome-jogador").textContent=meta.nome||meta.full_name||meta.name||"Fazendeiro";
  try{
-  const {data:perfil,error:err}=await buscarPerfil(userId);if(err)throw err;
-  if(!perfil){location.replace(new URL("fazenda.html?v=4",location.href));return}
+  const {data:perfil,error:err}=await buscarPerfil(userId,farmId);if(err)throw err;
+  if(!perfil){location.replace(minhasFazendasURL());return}
   $("nome-jogador").textContent=perfil.player_name;$("farm-mini").textContent=perfil.farm_name;$("nome-fazenda-dashboard").textContent=perfil.farm_name;
   $("perfil-nome").textContent=perfil.player_name;$("perfil-tipo").textContent=tiposFazenda[perfil.farm_type]||"Fazenda";$("perfil-pet").textContent=animais[perfil.pet]||"Não escolhido";$("perfil-favorita").textContent=perfil.favorite_thing||"—";
+  $("editar-fazenda").href=editFarmURL(farmId);
   desenharAvatar($("avatar-dashboard"),perfil.avatar,perfil.pet);
   try{
-   const {data:row,error:errProgress}=await supabase.from("farm_progress").select("state").eq("user_id",userId).maybeSingle();if(errProgress)throw errProgress;
+   const {data:row,error:errProgress}=await supabase.from("farm_save_progress").select("state").eq("user_id",userId).eq("farm_id",farmId).maybeSingle();if(errProgress)throw errProgress;
    state=normalize(row?.state);ready=true;status("✓ Progresso sincronizado");
   }catch(e){status("Progresso indisponível");notice(["PGRST205","42P01"].includes(e?.code)?"O banco de progresso ainda precisa da nova migração do Supabase. Por enquanto, as listas estão disponíveis apenas para consulta.":"Não foi possível carregar seu progresso. Atualize a página para tentar novamente. Os controles estão bloqueados para evitar perda de dados.")}
  }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
- renderRooms();renderGoals();renderVillagers();refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
+ renderRooms();renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
 }
+$("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm("Progresso pendente não salvo. Trocar de fazenda mesmo assim?"))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
 $("btn-sair").addEventListener("click",async()=>{
  const btn=$("btn-sair");btn.disabled=true;
  try{const ok=await flush();if(!ok&&!confirm("Seu último progresso não foi salvo. Deseja sair mesmo assim?"))return;

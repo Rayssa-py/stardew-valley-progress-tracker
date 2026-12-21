@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/dashboard.css?v=9">
+<link rel="stylesheet" href="../css/dashboard.css?v=10">
 </head>
 <body>
 <div id="carregando" class="loading" role="status">🌱 Carregando sua fazenda...</div>
@@ -22,8 +22,9 @@
    <button data-tab="centro">🌿 <span>Centro Comunitário</span></button>
    <button data-tab="perfeicao">⭐ <span>Perfeição</span></button>
    <button data-tab="relacionamentos">💗 <span>Relacionamentos</span></button>
+   <button data-tab="ilha">🌴 <span>Ilha Gengibre</span></button>
   </nav>
-  <div class="sidebar-bottom"><a href="https://pt.stardewvalleywiki.com/" target="_blank" rel="noopener noreferrer">📖 Wiki do jogo ↗</a><button id="btn-sair">Sair da conta</button></div>
+  <div class="sidebar-bottom"><button id="trocar-fazenda">↔ Trocar fazenda</button><a href="https://pt.stardewvalleywiki.com/" target="_blank" rel="noopener noreferrer">📖 Wiki do jogo ↗</a><button id="btn-sair">Sair da conta</button></div>
  </aside>
  <main>
   <header class="top"><span id="section-label">Início</span><div><span id="save-status" role="status">Carregando progresso…</span> <button id="retry" hidden>Tentar salvar</button></div></header>
@@ -35,12 +36,13 @@
     <button class="stat" data-go="centro"><span>🌿 Centro Comunitário</span><strong data-metric="centro">0/30</strong><progress data-bar="centro" max="30" value="0"></progress><small>Conjuntos concluídos</small></button>
     <button class="stat" data-go="perfeicao"><span>⭐ Perfeição</span><strong data-metric="perfeicao">0%</strong><progress data-bar="perfeicao" max="100" value="0"></progress><small>Progresso estimado</small></button>
     <button class="stat" data-go="relacionamentos"><span>💗 Relacionamentos</span><strong data-metric="amizades">0/34</strong><progress data-bar="amizades" max="34" value="0"></progress><small>Amizades no máximo</small></button>
+    <button class="stat" data-go="ilha"><span>🌴 Ilha Gengibre</span><strong data-metric="ilha">0/130</strong><progress data-bar="ilha" max="130" value="0"></progress><small>Nozes douradas</small></button>
    </div>
    <div class="card"><h2>Minha fazenda</h2><p>Seu personagem, animal de estimação e preferências estão no seu perfil.</p><button class="secondary" data-go="perfil">Abrir perfil →</button></div>
   </section>
   <section id="perfil" class="page" hidden>
    <h1>Meu perfil</h1><p class="intro">Sua vida na fazenda.</p>
-   <div class="card profile"><div class="portrait"><canvas id="avatar-dashboard" width="32" height="40" role="img" aria-label="Seu avatar e animal de estimação"></canvas></div><div><h2 id="nome-fazenda-dashboard">Minha fazenda</h2><dl><dt>Fazendeiro</dt><dd id="perfil-nome">—</dd><dt>Tipo de fazenda</dt><dd id="perfil-tipo">—</dd><dt>Animal de estimação</dt><dd id="perfil-pet">—</dd><dt>Coisa favorita</dt><dd id="perfil-favorita">—</dd></dl><a class="primary" href="fazenda.html?v=4">Editar fazenda e avatar</a></div></div>
+   <div class="card profile"><div class="portrait"><canvas id="avatar-dashboard" width="32" height="40" role="img" aria-label="Seu avatar e animal de estimação"></canvas></div><div><h2 id="nome-fazenda-dashboard">Minha fazenda</h2><dl><dt>Fazendeiro</dt><dd id="perfil-nome">—</dd><dt>Tipo de fazenda</dt><dd id="perfil-tipo">—</dd><dt>Animal de estimação</dt><dd id="perfil-pet">—</dd><dt>Coisa favorita</dt><dd id="perfil-favorita">—</dd></dl><a class="primary" id="editar-fazenda" href="fazendas.html?v=10">Editar fazenda e avatar</a></div></div>
   </section>
   <section id="centro" class="page" hidden>
    <h1>Centro Comunitário</h1><p class="intro">Marque cada entrega dos conjuntos padrão (não remisturados).</p>
@@ -52,13 +54,21 @@
    <h1>Rumo à perfeição</h1><p class="intro">Acompanhe as 11 metas do jogo. Abra os catálogos e marque os itens que você já completou.</p>
    <div class="card overview"><strong data-metric="perfeicao">0%</strong><progress data-bar="perfeicao" max="100" value="0"></progress><span>Estimativa sem renúncias de perfeição</span></div>
    <div id="goals" class="goal-grid"></div>
-   <p class="note">As metas de monstros e frutas-estrela só pontuam quando completas. Amizades são calculadas a partir da aba Relacionamentos. Nível do fazendeiro e nozes douradas permanecem como contadores. <a href="https://stardewvalleywiki.com/Perfection" target="_blank" rel="noopener noreferrer">Referência da perfeição ↗</a></p>
+   <p class="note">As metas de monstros e frutas-estrela só pontuam quando completas. Amizades são calculadas a partir da aba Relacionamentos. As nozes douradas são sincronizadas com a aba Ilha Gengibre. O nível do fazendeiro permanece como contador. <a href="https://stardewvalleywiki.com/Perfection" target="_blank" rel="noopener noreferrer">Referência da perfeição ↗</a></p>
   </section>
   <section id="relacionamentos" class="page" hidden>
    <h1>Relacionamentos</h1><p class="intro">Acompanhe os 34 personagens que contam para a perfeição. Abra a ficha de presentes para consultar os gostos de cada habitante. Clique na ilustração para ver o retrato oficial na Wiki.</p>
    <div class="card overview"><strong data-metric="amizades">0/34</strong><progress data-bar="amizades" max="34" value="0"></progress><span>Amizades no objetivo</span></div>
    <div class="filter"><label for="villager-search">Buscar personagem</label><input id="villager-search" type="search" placeholder="Ex.: Robin"><label for="villager-filter">Exibir</label><select id="villager-filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="complete">Completos</option></select><a href="https://stardewvalleywiki.com/Villagers" target="_blank" rel="noopener noreferrer">Todos os habitantes ↗</a></div>
    <div id="villagers" class="villager-grid"></div><p id="no-villagers" hidden>Nenhum personagem encontrado.</p>
+  </section>
+  <section id="ilha" class="page" hidden>
+   <h1>Ilha Gengibre</h1><p class="intro">Descubra e registre as 130 nozes douradas da sua fazenda.</p>
+   <div class="card overview"><strong id="ilha-total">0/130</strong><progress id="ilha-progress" max="130" value="0" aria-label="Nozes douradas coletadas"></progress><span id="ilha-identified"></span></div>
+   <div class="notice" id="ilha-old" hidden><p id="ilha-old-text"></p><button id="ilha-clear" class="secondary">Remover somente saldo antigo</button></div>
+   <div class="card island-card"><h2>Mapa de regiões</h2><p class="note">Esquema original, não em escala. Selecione uma região para ver os pontos e abra o <a href="https://pt.stardewvalleywiki.com/Noz_Dourada" target="_blank" rel="noopener noreferrer">guia com os mapas e imagens reais na Wiki ↗</a>.</p><div id="ilha-map" class="island-map" role="group" aria-label="Regiões da ilha"></div><div id="ilha-legend" class="island-legend" aria-label="Legenda dos marcadores"></div></div>
+   <div class="card island-card"><div class="island-heading"><h2 id="ilha-region-title"></h2><strong id="ilha-region-progress"></strong></div><p class="note">Selecione um ponto numerado para localizar a descrição na lista. ✓ indica fonte completa.</p><div id="ilha-zones" class="island-zones"></div></div>
+   <div class="filter"><label for="ilha-search">Buscar nesta região</label><input id="ilha-search" type="search" placeholder="Ex.: arbusto"><label for="ilha-filter">Exibir</label><select id="ilha-filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="done">Concluídos</option></select></div><div id="ilha-items" class="walnut-list"></div><p id="ilha-empty" hidden>Nenhuma fonte encontrada nesta região.</p>
   </section>
   <footer>Projeto de fãs não oficial · Stardew Valley pertence a ConcernedApe.</footer>
  </main>
@@ -83,5 +93,5 @@
  <p class="note">Pontos normais, sem multiplicadores de aniversário ou qualidade. Os objetos são ilustrados em pixel art original; os ícones de perfil não representam a aparência oficial dos personagens.</p>
  <a id="gift-wiki" href="https://pt.stardewvalleywiki.com/Amizade" target="_blank" rel="noopener noreferrer">Ficha original, retratos e presentes na Wiki ↗</a>
 </dialog>
-<script type="module" src="../js/dashboard.js?v=9"></script>
+<script type="module" src="../js/dashboard.js?v=10"></script>
 </body></html>

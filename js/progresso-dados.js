@@ -1,3 +1,4 @@
+import {normalizeWalnuts,walnutTotal} from "./ilha-dados.js?v=10";
 import {catalogs,normalizeCatalog,catalogTotal} from "./catalogos.js?v=6";
 // Stardew Valley 1.6 — informações factuais, sem sprites do jogo.
 const b = (id, name, items, required = items.length) => ({id,name,items,required});
@@ -66,10 +67,12 @@ export function normalize(raw) {
  for(const v of villagers) state.hearts[v.id]=clamp(raw?.hearts?.[v.id],v.max);
  for(const g of goals) if(g.id!=="friendship")state.counts[g.id]=clamp(raw?.counts?.[g.id],g.max);
  for(const [id,names] of Object.entries(catalogs)) state.catalogs[id]=normalizeCatalog(raw?.catalogs?.[id],state.counts[id],names);
+ state.walnuts=normalizeWalnuts(raw?.walnuts,state.counts.walnuts);
+ state.counts.walnuts=walnutTotal(state.walnuts);
  return state;
 }
 export const bundleCount=(b,s)=>Math.min(b.required,s.bundles[b.id].length);
 export const centerCount=s=>bundles.filter(b=>bundleCount(b,s)===b.required).length;
 export const friendshipCount=s=>villagers.filter(v=>s.hearts[v.id]>=v.target).length;
-export const goalCount=(g,s)=>g.id==="friendship"?friendshipCount(s):catalogs[g.id]?catalogTotal(s.catalogs[g.id]):s.counts[g.id];
+export const goalCount=(g,s)=>g.id==="friendship"?friendshipCount(s):g.id==="walnuts"?walnutTotal(s.walnuts):catalogs[g.id]?catalogTotal(s.catalogs[g.id]):s.counts[g.id];
 export const perfection=s=>goals.reduce((sum,g)=>{const n=goalCount(g,s);return sum+g.weight*(g.all?(n===g.max?1:0):n/g.max)},0);

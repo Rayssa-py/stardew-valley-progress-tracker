@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
 import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar, pelagens } from "./avatar.js?v=4";
-import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
+import { buscarPerfil, salvarPerfil, mensagemPerfil, farmIdFromURL, dashboardURL, minhasFazendasURL } from "./perfil.js?v=10";
 
 const $=id=>document.getElementById(id);
 const form=$("form-fazenda"),status=$("estado-criacao"),salvar=$("salvar-fazenda"),sair=$("sair-criacao");
 const urlLogin=new URL("../index.html",location.href).href;
-const urlPainel=new URL("./dashboard.html?v=9",location.href).href;
+const urlLista=minhasFazendasURL(),farmId=farmIdFromURL();
 let avatar=normalizarAvatar(),usuario=null,editando=false,ocupado=false;
 const nomes={pele:"Tom de pele",cabelo:"Penteado",camisa:"Modelo da roupa",calca:"Calça ou saia",acessorio:"Acessório",corCamisa:"Cor da roupa"};
 const nomesCores=["Terracota","Dourado","Verde","Azul","Lilás","Rosa","Creme","Cinza"];
@@ -99,10 +99,12 @@ async function iniciar(){
         const {data,error}=await supabase.auth.getUser();
         if(error||!data.user){location.replace(urlLogin);return}
         usuario=data.user;
-        const resposta=await buscarPerfil(usuario.id);
+        if(new URLSearchParams(location.search).has("farm")&&!farmId){location.replace(urlLista);return}
+        const resposta=farmId?await buscarPerfil(usuario.id,farmId):{data:null};
         if(resposta.error)throw resposta.error;
         const p=resposta.data;
-        editando=!!p;
+        if(farmId&&!p){location.replace(urlLista);return}
+        editando=!!farmId;
         if(p){
             $("nome-fazendeiro").value=p.player_name;
             $("nome-fazenda").value=p.farm_name;
@@ -114,8 +116,8 @@ async function iniciar(){
             // Use o apelido informado no cadastro, não o nome real da conta Google.
             $("nome-fazendeiro").value=String(usuario.user_metadata?.nome||"").slice(0,50);
         }
-        $("titulo-criacao").textContent=editando?"Edite sua fazenda":"Prepare sua primeira fazenda";
-        $("cancelar-edicao").hidden=!editando;
+        $("titulo-criacao").textContent=editando?"Edite sua fazenda":"Crie uma nova fazenda";
+        $("cancelar-edicao").href=urlLista; $("cancelar-edicao").hidden=false;
         salvar.textContent=editando?"Salvar alterações":"Começar minha jornada";
         atualizarPreview();status.hidden=true;form.hidden=false;
     }catch(error){
@@ -137,9 +139,9 @@ form.addEventListener("submit",async event=>{
     if(!dados.player_name||!dados.farm_name){mensagem("Preencha o nome do fazendeiro e da fazenda.","erro");return}
     ocupado=true;salvar.disabled=true;salvar.textContent="Salvando...";status.hidden=true;
     try{
-        const {error}=await salvarPerfil(usuario.id,dados);
+        const {data,error}=await salvarPerfil(usuario.id,dados,farmId);
         if(error)throw error;
-        location.replace(urlPainel);
+        location.replace(dashboardURL(data.id));
     }catch(error){
         mensagem(mensagemPerfil(error),"erro");status.scrollIntoView({block:"nearest"});
     }finally{

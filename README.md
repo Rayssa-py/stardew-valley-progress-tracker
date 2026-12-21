@@ -41,27 +41,28 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 - [x] Progresso geral de perfeição (11 categorias, listas individuais e cálculo estimado)
 - [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
-- [ ] Cadastro de múltiplas fazendas
+- [x] Cadastro de múltiplas fazendas por conta e seleção após login (migração necessária)
 - [x] Coleção de 72 peixes
 - [x] 81 receitas culinárias
 - [x] 149 receitas de fabricação (sem o anel de casamento)
 - [x] Amizades (34 personagens, corações e integração com a perfeição)
 - [x] Fichas de presentes (ama, gosta, neutro, não gosta, odeia), regras de grupo, exceções e busca
-- [ ] Nozes douradas (contador disponível; faltam localizações e listas detalhadas)
+- [x] Ilha Gengibre: 130 nozes douradas em 67 fontes, oito regiões, legenda, filtros e checklist
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
-- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição e Relacionamentos
-- [x] Salvamento individual no Supabase (migração necessária)
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos e Ilha Gengibre
+- [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
-- [ ] Conjuntos remisturados, conjunto perdido, outros habitantes e detalhamento das nozes douradas
+- [ ] Conjuntos remisturados, conjunto perdido, outros habitantes
 - [ ] Testar persistência e isolamento de progresso no site publicado
 
 ## 🗺️ Roadmap
 
 **Prioridade para concluir o rastreador de perfeição:**
-- [ ] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente.
-- [ ] Nozes douradas com locais e quantidades; cinco habilidades separadas; revisão das renúncias de perfeição.
+- [x] Múltiplas fazendas por conta, seleção da fazenda ativa e migração segura do progresso existente (pendente de validação no banco publicado).
+- [x] Nozes douradas com locais e quantidades e mapa esquemático.
+- [ ] Cinco habilidades separadas; revisão das renúncias de perfeição.
 - [ ] Detalhes individuais de peixes, receitas, fabricação e requisitos de desbloqueio.
 - [ ] Conjunto perdido, conjuntos remisturados e opções de rota do Centro Comunitário.
 - [ ] Aniversários, localizações e demais habitantes; preservar o cálculo das 34 amizades exigidas.
@@ -85,7 +86,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 [Stardew Tracker — GitHub Pages](https://rayssa-py.github.io/stardew-valley-progress-tracker/)
 
-O painel apresenta a primeira fazenda, avatar e animal de estimação, além do acompanhamento de progresso.
+A tela inicial após login lista todas as fazendas da conta. Cada save possui avatar, animal e progresso próprios.
 
 ## 🚀 Como executar
 
@@ -109,13 +110,13 @@ As URLs de retorno precisam estar autorizadas no Supabase. Mantenha os endereço
 
 Os modelos de e-mail são mantidos no repositório como referência; a aplicação no Supabase é feita separadamente. O contador de 60 segundos é um intervalo mínimo da interface, persistido na mesma aba por sessionStorage. Não substitui os limites do servidor.
 
-### Configurar a primeira fazenda
+### Configurar a primeira fazenda (instalação inicial)
 
 1. Abra o SQL Editor do Supabase e execute a [migração da primeira fazenda](supabase/migrations/20261221_primeira_fazenda.sql).
-2. Entre no site. Contas sem perfil serão redirecionadas para a personalização.
+2. Execute também a migração de progresso e a migração de múltiplas fazendas descritas abaixo. Entre no site e escolha criar uma fazenda.
 3. Salve o avatar e os dados; o painel oferece uma opção para editá-los posteriormente.
 
-A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Nesta versão há uma fazenda por conta; múltiplas fazendas serão implementadas depois.
+A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Esta tabela é legada: a atualização de múltiplas fazendas migra os dados para `farms` sem apagá-los.
 
 O editor utiliza o desenho original da primeira versão em Canvas, restaurado por preferência visual. A galeria permite visualizar e selecionar cada penteado, roupa, parte de baixo e acessório. As opções persistidas continuam compatíveis. O gato ou cachorro escolhido aparece ao lado do personagem na criação e no dashboard e pode ter uma de quatro cores de pelagem; quem não quiser animal pode continuar sem ele. O catálogo inclui: 24 tons de pele, 14 penteados, 14 modelos de roupa com 8 cores (112 combinações), quatro modelos de parte de baixo, 13 acessórios além da opção sem acessório e cores personalizáveis de cabelo, olhos, calça e acessórios. A aparência não reproduz os sprites do jogo e não há correspondência individual com seu catálogo. Referência conceitual: [The Player — Stardew Valley Wiki](https://stardewvalleywiki.com/The_Player).
 
@@ -124,19 +125,19 @@ Confira a [prévia de personagens com animais](docs/animais-preview.png) e o [ro
 ### Configurar o acompanhamento de progresso
 
 1. Após configurar a primeira fazenda, abra o SQL Editor do Supabase e execute a [migração de progresso](supabase/migrations/20261221_progresso_fazenda.sql).
-2. Entre no painel e marque um item do Centro Comunitário, altere os corações ou marque um item do catálogo de perfeição.
+2. Execute a migração de múltiplas fazendas descrita abaixo. Entre no painel e marque um item do Centro Comunitário, altere os corações ou marque um item do catálogo de perfeição.
 3. Aguarde a confirmação de salvamento e recarregue a página para conferir a persistência.
 4. Teste uma segunda conta para confirmar que ela não vê os dados da primeira.
 
-A tabela `farm_progress` guarda o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
+A tabela legada `farm_progress` guardava o estado JSON por usuário e usa RLS com políticas de leitura, inclusão e edição restritas ao proprietário. Sem a migração, os controles de progresso ficam bloqueados. O salvamento é automático, com indicação de estado e opção de repetir após falha. Nesta versão, edições concorrentes da mesma conta em múltiplas abas podem sobrescrever dados; use uma aba por vez.
 
-**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. Apenas nível do fazendeiro e nozes douradas permanecem manuais. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e itens que não fazem parte das metas de perfeição ainda não estão incluídos.
+**Escopo dos dados (Stardew Valley 1.6):** 30 conjuntos padrão do Centro Comunitário, com quantidades e escolhas opcionais; 34 amizades que contam para a perfeição; 11 critérios de perfeição, ponderados conforme o jogo. O cálculo é uma estimativa sem renúncias de perfeição; os catálogos de remessa, pesca, culinária e fabricação possuem itens individuais, assim como obeliscos, relógio, monstros e frutas-estrela. O nível do fazendeiro permanece como contador manual; as nozes douradas possuem checklist detalhado. As amizades são calculadas pelos corações (8 para candidatos a casamento, 10 para os demais). O conjunto perdido, conjuntos remisturados, personagens sem amizade contabilizada e itens que não fazem parte das metas de perfeição ainda não estão incluídos.
 
-Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 64 × 64 têm configurações individuais de molduras, penteados, silhuetas, roupas e pictogramas, sem buscar semelhança com os retratos oficiais. Krobus e o Anão usam emblemas abstratos de lua e gema, em vez de rostos humanos. As ilustrações são links para as fichas originais na Wiki. O desenho dos objetos de 32 × 32 permanece inalterado. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. Esta atualização é visual e não modifica o esquema ou o progresso do Supabase.
+Referências: [Conjuntos](https://stardewvalleywiki.com/Bundles), [Perfeição](https://stardewvalleywiki.com/Perfection), [Habitantes](https://stardewvalleywiki.com/Villagers). Fonte dos nomes de itens: [Coleções (PT-BR)](https://pt.stardewvalleywiki.com/Cole%C3%A7%C3%B5es), [Artesanato (PT-BR)](https://pt.stardewvalleywiki.com/Artesanato), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild) e [Frutas-estrela](https://stardewvalleywiki.com/Stardrop). Os nomes são informações factuais; a ordem é alfabética. Miniaturas redesenhadas localmente em Canvas com resolução de 32 × 32, contornos raster, sombras, luz e paletas distintas. O classificador utiliza o nome e a categoria de cada objeto para selecionar formas e detalhes; objetos da mesma espécie/categoria ainda podem compartilhar um modelo. Ícones de perfil originais de 64 × 64 têm configurações individuais de molduras, penteados, silhuetas, roupas e pictogramas, sem buscar semelhança com os retratos oficiais. Krobus e o Anão usam emblemas abstratos de lua e gema, em vez de rostos humanos. As ilustrações são links para as fichas originais na Wiki. O desenho dos objetos de 32 × 32 permanece inalterado. Os retratos oficiais permanecem acessíveis nos links da Wiki. Nenhum sprite externo é incorporado. O módulo armazena uma memória de resultados raster durante a sessão, sem chamadas de rede para imagens. A atualização das ilustrações foi visual; a atualização de múltiplas fazendas requer a nova migração.
 
-As fichas dos 34 personagens usam as preferências e exceções factuais das respectivas páginas em português da Wiki. Os seis presentes universalmente amados são exibidos entre os favoritos, respeitando Haley (fragmento prismático) e Penny (pé de coelho). Os demais presentes universais são apresentados separadamente como referência; os itens e regras individuais prevalecem. As categorias amplas não são expandidas em todos os objetos possíveis. Fonte geral: [Amizade](https://pt.stardewvalleywiki.com/Amizade). Os pontos exibidos não incluem multiplicadores. Esta alteração não requer migração no Supabase.
+As fichas dos 34 personagens usam as preferências e exceções factuais das respectivas páginas em português da Wiki. Os seis presentes universalmente amados são exibidos entre os favoritos, respeitando Haley (fragmento prismático) e Penny (pé de coelho). Os demais presentes universais são apresentados separadamente como referência; os itens e regras individuais prevalecem. As categorias amplas não são expandidas em todos os objetos possíveis. Fonte geral: [Amizade](https://pt.stardewvalleywiki.com/Amizade). Os pontos exibidos não incluem multiplicadores. As fichas de presentes não requerem migração própria.
 
-Os novos itens são gravados no mesmo JSON da tabela `farm_progress`, sem nova migração. Totais manuais antigos são preservados como saldo não identificado. Cada item marcado baixa esse saldo antes de aumentar o total; o jogador também pode remover o saldo que restar, sem excluir itens já marcados. A versão antiga do painel não deve ser usada simultaneamente com a nova.
+Os itens são gravados no JSON de progresso de cada save em `farm_save_progress`, após a migração descrita abaixo. Totais manuais antigos são preservados como saldo não identificado. Cada item marcado baixa esse saldo antes de aumentar o total; o jogador também pode remover o saldo que restar, sem excluir itens já marcados. A versão antiga do painel não deve ser usada simultaneamente com a nova.
 
 ## ⚠️ Aviso
 
@@ -145,3 +146,12 @@ com ConcernedApe.
 
 Stardew Valley e seus elementos originais pertencem
 aos respectivos titulares de direitos autorais.
+
+## 🌴 Atualização: múltiplas fazendas e Ilha Gengibre
+
+1. Em um projeto existente, execute no SQL Editor do Supabase a [migração de múltiplas fazendas](supabase/migrations/20261221_multiplas_fazendas.sql), depois das migrações de perfil e progresso anteriores. Ela cria `farms` e `farm_save_progress`, com RLS e chave estrangeira composta para impedir acesso ao save de outro dono.
+2. A primeira fazenda e seu progresso são copiados automaticamente das tabelas antigas, sem apagar os dados originais. Reexecutar a migração não sobrescreve registros já migrados. Feche abas antigas do site para evitar que salvem nas tabelas legadas.
+3. Entre no site: a seleção lista as fazendas existentes e permite criar outra. Uma nova fazenda abre o painel com progresso zerado. Use **Trocar fazenda** para voltar à seleção.
+4. Na aba Ilha Gengibre, selecione uma região, clique em um marcador e marque a quantidade obtida. O total alimenta diretamente a perfeição, sem duplicar o saldo antigo. As 67 fontes somam 130 nozes; fontes repetíveis permitem marcar cada unidade. O esquema é original, não reproduz o mapa oficial e não está em escala; fotos dos locais podem ser consultadas na [Wiki de Nozes Douradas](https://stardewvalleywiki.com/Golden_Walnut).
+
+**Validação pendente no ambiente publicado:** executar migração, conferir a fazenda anterior e seus dados, criar uma segunda fazenda, marcar uma noz, alternar e confirmar que a primeira não mudou; atualizar a página e verificar persistência. Testar duas contas diferentes para confirmar as políticas RLS. Nenhuma migração é executada automaticamente pelo GitHub Pages.
