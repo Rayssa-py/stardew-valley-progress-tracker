@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Stardew Tracker | Sua fazenda</title>
+    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../css/fazenda.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="pagina-fazenda">
+    <main class="criacao-fazenda">
+        <header class="cabecalho-fazenda">
+            <a href="dashboard.html" class="marca-fazenda">Stardew Tracker</a>
+            <button type="button" id="sair-criacao" class="botao-sair">Sair da conta</button>
+        </header>
+        <section class="painel-login criacao-painel">
+            <header class="criacao-titulo">
+                <h1 id="titulo-criacao">Prepare sua primeira fazenda</h1>
+                <p>Escolha seu avatar e personalize os detalhes da sua jornada.</p>
+            </header>
+            <p id="estado-criacao" class="mensagem info" role="status">Carregando sua conta...</p>
+            <form id="form-fazenda" hidden>
+                <div class="criacao-grade">
+                    <section class="avatar-painel" aria-label="Prévia do avatar">
+                        <div class="avatar-moldura">
+                            <canvas id="avatar-preview" width="32" height="40" role="img" aria-label="Prévia do avatar pixelado"></canvas>
+                        </div>
+                        <h2 id="nome-preview">Seu fazendeiro</h2>
+                        <p id="fazenda-preview">Sua fazenda</p>
+                        <button class="botao-madeira" id="sortear-avatar" type="button">Sortear aparência</button>
+                        <button class="botao-link" id="reset-avatar" type="button">Restaurar aparência</button>
+                    </section>
+                    <div class="criacao-opcoes">
+                        <section class="secao-criacao" aria-labelledby="dados-titulo">
+                            <h2 id="dados-titulo">Seu diário de fazenda</h2>
+                            <div class="campos-grade">
+                                <div class="campo"><label for="nome-fazendeiro">Nome do fazendeiro</label><input id="nome-fazendeiro" maxlength="50" placeholder="Seu apelido no jogo" required></div>
+                                <div class="campo"><label for="nome-fazenda">Nome da fazenda</label><input id="nome-fazenda" maxlength="60" placeholder="Ex.: Fazenda Girassol" required></div>
+                                <div class="campo"><label for="coisa-favorita">Coisa favorita (opcional)</label><input id="coisa-favorita" maxlength="60" placeholder="Ex.: Morangos"></div>
+                                <div class="campo"><label for="animal-favorito">Animal favorito</label><select id="animal-favorito"><option value="gato">Gato</option><option value="cachorro">Cachorro</option><option value="nenhum">Ainda não escolhi</option></select></div>
+                                <div class="campo"><label for="tipo-fazenda">Tipo de fazenda</label><select id="tipo-fazenda"><option value="padrao">Padrão</option><option value="rio">Entre rios</option><option value="floresta">Floresta</option><option value="colina">Colinas</option><option value="selvagem">Remota</option><option value="quatro-cantos">Quatro cantos</option><option value="praia">Praia</option><option value="prado">Prado</option></select></div>
+                            </div>
+                        </section>
+                        <section class="secao-criacao" aria-labelledby="aparencia-titulo">
+                            <h2 id="aparencia-titulo">Aparência do avatar</h2>
+                            <div class="campos-grade" id="opcoes-avatar"></div>
+                            <div class="cores-grade">
+                                <label for="corCabelo">Cor do cabelo<input type="color" id="corCabelo" data-avatar-cor></label>
+                                <label for="corOlhos">Cor dos olhos<input type="color" id="corOlhos" data-avatar-cor></label>
+                                <label for="corCalca">Cor da calça<input type="color" id="corCalca" data-avatar-cor></label>
+                                <label for="corAcessorio">Cor do acessório<input type="color" id="corAcessorio" data-avatar-cor></label>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+                <div class="criacao-acoes">
+                    <a id="cancelar-edicao" href="dashboard.html" class="botao-link" hidden>Cancelar edição</a>
+                    <button id="salvar-fazenda" type="submit" class="botao-entrar">Começar minha jornada</button>
+                </div>
+            </form>
+            <button id="tentar-criacao" class="botao-madeira" type="button" hidden>Tentar novamente</button>
+        </section>
+    </main>
+    <footer class="rodape">Projeto de fãs não oficial de Stardew Valley.</footer>
+    <script type="module" src="../js/fazenda.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+import { supabase } from "./supabase.js";
+import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar } from "./avatar.js";
+import { buscarPerfil, salvarPerfil, mensagemPerfil } from "./perfil.js";
+
+const $=id=>document.getElementById(id);
+const form=$("form-fazenda"),status=$("estado-criacao"),salvar=$("salvar-fazenda"),sair=$("sair-criacao");
+const urlLogin=new URL("../index.html",location.href).href;
+const urlPainel=new URL("./dashboard.html",location.href).href;
+let avatar=normalizarAvatar(),usuario=null,editando=false,ocupado=false;
+const nomes={pele:"Tom de pele",cabelo:"Penteado",camisa:"Modelo da roupa",calca:"Calça ou saia",acessorio:"Acessório",corCamisa:"Cor da roupa"};
+const nomesCores=["Terracota","Dourado","Verde","Azul","Lilás","Rosa","Creme","Cinza"];
+
+function mensagem(texto,tipo="info"){
+    status.textContent=texto;status.className="mensagem "+tipo;status.hidden=false;
+}
+function atualizarPreview(){
+    for(const k of Object.keys(opcoes))$(k).value=String(avatar[k]);
+    for(const campo of document.querySelectorAll("[data-avatar-cor]"))campo.value=avatar[campo.id];
+    $("nome-preview").textContent=$("nome-fazendeiro").value.trim()||"Seu fazendeiro";
+    $("fazenda-preview").textContent=$("nome-fazenda").value.trim()||"Sua fazenda";
+    desenharAvatar($("avatar-preview"),avatar);
+}
+
+for(const [k,lista] of Object.entries(opcoes)){
+    const box=document.createElement("div");box.className="campo";
+    const label=document.createElement("label");label.htmlFor=k;label.textContent=nomes[k];
+    const select=document.createElement("select");select.id=k;
+    lista.forEach((v,i)=>{
+        const option=document.createElement("option");option.value=String(i);
+        option.textContent=k==="pele"?"Tom "+(i+1):k==="corCamisa"?nomesCores[i]:v;
+        select.append(option);
+    });
+    select.addEventListener("change",()=>{avatar[k]=Number(select.value);atualizarPreview()});
+    box.append(label,select);$("opcoes-avatar").append(box);
+}
+for(const campo of document.querySelectorAll("[data-avatar-cor]")){
+    campo.addEventListener("input",()=>{avatar[campo.id]=campo.value;atualizarPreview()});
+}
+for(const campo of ["nome-fazendeiro","nome-fazenda"])$(campo).addEventListener("input",atualizarPreview);
+$("sortear-avatar").addEventListener("click",()=>{avatar=sortearAvatar();atualizarPreview()});
+$("reset-avatar").addEventListener("click",()=>{avatar=normalizarAvatar();atualizarPreview()});
+$("tentar-criacao").addEventListener("click",iniciar);
+
+async function iniciar(){
+    form.hidden=true;$("tentar-criacao").hidden=true;
+    mensagem("Carregando sua conta...");
+    try{
+        const {data,error}=await supabase.auth.getUser();
+        if(error||!data.user){location.replace(urlLogin);return}
+        usuario=data.user;
+        const resposta=await buscarPerfil(usuario.id);
+        if(resposta.error)throw resposta.error;
+        const p=resposta.data;
+        editando=!!p;
+        if(p){
+            $("nome-fazendeiro").value=p.player_name;
+            $("nome-fazenda").value=p.farm_name;
+            $("coisa-favorita").value=p.favorite_thing||"";
+            $("animal-favorito").value=p.pet;
+            $("tipo-fazenda").value=p.farm_type;
+            avatar=normalizarAvatar(p.avatar);
+        }else{
+            // Use o apelido informado no cadastro, não o nome real da conta Google.
+            $("nome-fazendeiro").value=String(usuario.user_metadata?.nome||"").slice(0,50);
+        }
+        $("titulo-criacao").textContent=editando?"Edite sua fazenda":"Prepare sua primeira fazenda";
+        $("cancelar-edicao").hidden=!editando;
+        salvar.textContent=editando?"Salvar alterações":"Começar minha jornada";
+        atualizarPreview();status.hidden=true;form.hidden=false;
+    }catch(error){
+        mensagem(mensagemPerfil(error),"erro");$("tentar-criacao").hidden=false;
+    }
+}
+
+form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(ocupado||!usuario)return;
+    const dados={
+        player_name:$("nome-fazendeiro").value.trim(),
+        farm_name:$("nome-fazenda").value.trim(),
+        favorite_thing:$("coisa-favorita").value.trim(),
+        pet:$("animal-favorito").value,
+        farm_type:$("tipo-fazenda").value,
+        avatar:normalizarAvatar(avatar)
+    };
+    if(!dados.player_name||!dados.farm_name){mensagem("Preencha o nome do fazendeiro e da fazenda.","erro");return}
+    ocupado=true;salvar.disabled=true;salvar.textContent="Salvando...";status.hidden=true;
+    try{
+        const {error}=await salvarPerfil(usuario.id,dados);
+        if(error)throw error;
+        location.replace(urlPainel);
+    }catch(error){
+        mensagem(mensagemPerfil(error),"erro");status.scrollIntoView({block:"nearest"});
+    }finally{
+        ocupado=false;salvar.disabled=false;salvar.textContent=editando?"Salvar alterações":"Começar minha jornada";
+    }
+});
+sair.addEventListener("click",async()=>{
+    sair.disabled=true;
+    try{
+        const {error}=await supabase.auth.signOut();
+        if(error)throw error;
+        location.replace(urlLogin);
+    }catch{mensagem("Não foi possível sair. Tente novamente.","erro");sair.disabled=false}
+});
+supabase.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")location.replace(urlLogin)});
+iniciar();

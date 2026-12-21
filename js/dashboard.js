@@ -1,4 +1,6 @@
 import { supabase } from "./supabase.js";
+import { buscarPerfil, mensagemPerfil, tiposFazenda, animais } from "./perfil.js";
+import { desenharAvatar } from "./avatar.js";
 
 
 // ========================================
@@ -44,6 +46,26 @@ async function verificarUsuario() {
         "Fazendeiro";
 
     nomeJogador.textContent = nome;
+
+    // Uma conta sem perfil passa pela criação da primeira fazenda.
+    // Se a migração ainda não foi aplicada, mantenha o painel acessível.
+    try {
+        const { data: perfil, error: erroPerfil } = await buscarPerfil(usuario.id);
+        if (erroPerfil) throw erroPerfil;
+        if (!perfil) {
+            window.location.replace(new URL("./fazenda.html", window.location.href).href);
+            return;
+        }
+        nomeJogador.textContent = perfil.player_name;
+        document.getElementById("nome-fazenda-dashboard").textContent = perfil.farm_name;
+        document.getElementById("detalhes-fazenda").textContent =
+            (tiposFazenda[perfil.farm_type] || "Fazenda") + " · " + (animais[perfil.pet] || "Animal não escolhido");
+        desenharAvatar(document.getElementById("avatar-dashboard"), perfil.avatar);
+        document.getElementById("perfil-fazenda").hidden = false;
+    } catch (erroPerfil) {
+        mensagem.textContent = mensagemPerfil(erroPerfil);
+        mensagem.hidden = false;
+    }
 
     painel.hidden = false;
 

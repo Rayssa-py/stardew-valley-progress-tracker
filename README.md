@@ -35,12 +35,13 @@ interativa para alcançar os 100% de perfeição.
 - [x] Modelos personalizados ([templates](templates/emails/))
 - [ ] Testes finais de regressão e validação em outros dispositivos
 
-Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio foram testados pela desenvolvedora. O contador e os ajustes de segurança desta versão passaram por verificações simuladas; ainda precisam de teste real no navegador. Consulte o [roteiro de testes](docs/testes-autenticacao.md).
+Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio foram testados pela desenvolvedora. O reenvio e a recuperação de senha foram confirmados novamente no site publicado pela desenvolvedora. O contador e os demais testes de regressão ainda devem ser verificados. Consulte o [roteiro de testes](docs/testes-autenticacao.md).
 
 ### Acompanhamento de progresso
 
 - [ ] Progresso geral de perfeição
-- [ ] Registro de fazendas
+- [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
+- [ ] Cadastro de múltiplas fazendas
 - [ ] Coleção de peixes
 - [ ] Receitas culinárias
 - [ ] Fabricação de itens
@@ -61,7 +62,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 [Stardew Tracker — GitHub Pages](https://rayssa-py.github.io/stardew-valley-progress-tracker/)
 
-O painel atual é provisório; o progresso ainda não é armazenado no banco.
+O painel apresenta os dados da primeira fazenda e o avatar após a aplicação da migração. O acompanhamento de perfeição ainda é provisório.
 
 ## 🚀 Como executar
 
@@ -85,7 +86,17 @@ As URLs de retorno precisam estar autorizadas no Supabase. Mantenha os endereço
 
 Os modelos de e-mail são mantidos no repositório como referência; a aplicação no Supabase é feita separadamente. O contador de 60 segundos é um intervalo mínimo da interface, persistido na mesma aba por sessionStorage. Não substitui os limites do servidor.
 
-Antes de armazenar as fazendas, será necessário configurar tabelas e políticas de Row Level Security (RLS) para proteger os dados de cada usuário. A proteção da página pelo JavaScript não é suficiente para autorizar acesso a dados privados.
+### Configurar a primeira fazenda
+
+1. Abra o SQL Editor do Supabase e execute a [migração da primeira fazenda](supabase/migrations/20261221_primeira_fazenda.sql).
+2. Entre no site. Contas sem perfil serão redirecionadas para a personalização.
+3. Salve o avatar e os dados; o painel oferece uma opção para editá-los posteriormente.
+
+A tabela `farm_profiles` usa o ID de autenticação como chave primária e tem políticas RLS de leitura, inclusão e edição limitadas ao dono. O frontend não é a barreira de autorização do banco. Nesta versão há uma fazenda por conta; múltiplas fazendas e o progresso detalhado serão implementados depois.
+
+O editor usa desenho original em Canvas: 24 tons de pele, 14 penteados, 14 modelos de roupa com 8 cores (112 combinações), quatro modelos de parte de baixo, 13 acessórios além da opção sem acessório e cores personalizáveis de cabelo, olhos, calça e acessórios. A aparência não reproduz os sprites do jogo e não há correspondência individual com seu catálogo. Referência conceitual: [The Player — Stardew Valley Wiki](https://stardewvalleywiki.com/The_Player).
+
+Veja o [roteiro de testes da criação de fazenda](docs/testes-fazenda.md).
 
 ## ⚠️ Aviso
 

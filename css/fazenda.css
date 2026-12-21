@@ -1,0 +1,39 @@
+/* Criação da fazenda — painel responsivo, layout original. */
+.pagina-fazenda { min-height:100vh; }
+.criacao-fazenda {width:min(1100px,100%); margin:auto; padding:26px 25px 40px; flex:1;}
+.cabecalho-fazenda {display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px;}
+.marca-fazenda {color:#ffce65; font-size:clamp(26px,4vw,42px); text-decoration:none; font-weight:700; text-shadow:2px 2px #683315,-2px -2px #683315;}
+.cabecalho-fazenda .botao-sair {margin:0; font-size:16px; padding:8px 14px;}
+.criacao-painel {max-width:none; padding:30px;}
+.criacao-titulo {margin-bottom:26px; border-bottom:2px dashed #bc8346; padding-bottom:18px;}
+.criacao-titulo h1 {font-size:clamp(28px,4vw,40px); line-height:1.05; margin-bottom:8px;}
+.criacao-titulo p {font-size:18px; color:#80532d;}
+.criacao-grade {display:grid; grid-template-columns:minmax(180px,255px) minmax(0,1fr); gap:30px; align-items:start;}
+.avatar-painel {background:#f4ce91; border:3px solid #b4793e; padding:18px; text-align:center; box-shadow:inset 0 0 0 3px #fce2a7;}
+.avatar-moldura {background:#a7d7dc; border:5px solid #704025; box-shadow:0 0 0 3px #d39855; margin:6px auto 18px; max-width:192px;}
+.avatar-moldura canvas {display:block;width:100%;height:auto;aspect-ratio:32/40;image-rendering:pixelated;}
+.avatar-painel h2 {font-size:25px;overflow-wrap:anywhere;}
+.avatar-painel p {color:#80532d;font-size:18px;overflow-wrap:anywhere;margin:5px 0 18px;}
+.botao-madeira {font:inherit;font-size:18px;color:#62351e;background:#ffd58c;border:3px solid #a5652e;padding:9px 14px;box-shadow:0 3px #a5652e,inset 0 2px #fff0bd;}
+.botao-madeira:hover:not(:disabled) {background:#ffe4ad;}
+.botao-link {font:inherit;font-size:17px;color:#75401e;text-decoration:underline;background:none;border:none;cursor:pointer;}
+.botao-link:focus-visible,.marca-fazenda:focus-visible {outline:3px solid #345c20;outline-offset:3px;}
+.avatar-painel .botao-link {display:block;margin:15px auto 0;}
+.secao-criacao + .secao-criacao {margin-top:22px;padding-top:20px;border-top:2px dashed #bc8346;}
+.secao-criacao h2 {font-size:25px;margin:0 0 15px;}
+.campos-grade {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;}
+.campos-grade .campo label {font-size:17px;}
+.campos-grade .campo input,.campos-grade .campo select {font-family:inherit;font-size:17px;min-width:0;width:100%;padding:10px;color:#62351e;background:#fff0cd;border:3px solid #a5652e;border-radius:0;box-shadow:inset 2px 2px #dfba83;}
+.campos-grade select:focus-visible,.cores-grade input:focus-visible {outline:3px solid #345c20;outline-offset:2px;}
+.cores-grade {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.cores-grade label {display:flex;flex-direction:column;gap:6px;font-size:16px;}
+.cores-grade input {width:100%;height:35px;padding:2px;background:#fff0cd;border:2px solid #a5652e;cursor:pointer;}
+.criacao-acoes {display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:28px;padding-top:20px;border-top:2px dashed #bc8346;}
+.criacao-acoes .botao-entrar {width:auto;padding-inline:26px;}
+.perfil-dashboard {display:flex;align-items:center;gap:18px;text-align:left;margin-bottom:20px;padding:15px;background:#f4ce91;border:3px solid #b4793e;}
+.perfil-dashboard canvas {display:block;flex-shrink:0;width:80px;height:100px;border:3px solid #704025;image-rendering:pixelated;}
+.perfil-dashboard h3 {font-size:24px;overflow-wrap:anywhere;}
+.perfil-dashboard p {font-size:17px;margin:4px 0 8px;overflow-wrap:anywhere;}
+.perfil-dashboard a {display:inline-block;}
+@media(max-width:730px){.criacao-grade{grid-template-columns:1fr;gap:22px}.avatar-painel{display:grid;grid-template-columns:minmax(100px,145px) minmax(0,1fr);align-items:center;gap:6px 16px;text-align:left}.avatar-moldura{grid-row:1/5;margin:0;width:100%}.avatar-painel h2,.avatar-painel p{margin:0}.avatar-painel .botao-link{margin:0;justify-self:start}.avatar-painel .botao-madeira{font-size:16px}.criacao-painel{padding:20px}.cores-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.criacao-fazenda{padding:18px 20px 30px}.campos-grade{grid-template-columns:1fr}.criacao-acoes{flex-direction:column;align-items:stretch}.criacao-acoes .botao-entrar{width:100%}.avatar-painel{padding:12px;gap:6px 12px}.avatar-painel h2{font-size:20px}.avatar-painel p{font-size:16px}.cabecalho-fazenda{gap:8px}.cabecalho-fazenda .botao-sair{font-size:14px;padding:6px 8px}}
