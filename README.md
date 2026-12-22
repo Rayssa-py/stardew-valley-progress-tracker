@@ -249,7 +249,8 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 - [x] Testar a importação XML de um save real e persistência após aplicar (confirmado pela desenvolvedora).
 - [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões e multiplayer.
 - [x] Testar exportação e restauração de backup JSON na fazenda de teste (confirmado pela desenvolvedora).
-- [ ] Testar interface em largura 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
+- [x] Revisão visual da interface móvel aprovada pela desenvolvedora.
+- [ ] Confirmar resultados automatizados em 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
 - [x] Testar o acesso pela interface à fazenda de outra conta: acesso bloqueado e redirecionamento ao login, conforme relato da desenvolvedora.
 - [x] Testar duas marcações de pesca em abas distintas: ambas permaneceram salvas após recarregar, conforme relato da desenvolvedora.
 - [ ] Confirmar especificamente a rejeição de uma gravação com versão desatualizada, validar RLS diretamente no Supabase e melhorar o redirecionamento após acesso negado.
