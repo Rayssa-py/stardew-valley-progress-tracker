@@ -14,7 +14,8 @@
 | Login, confirmação, Google, reenvio, recuperação, exclusão de conta | Confirmado anteriormente pela desenvolvedora |
 | Supabase publicado: RLS, concorrência real, remoção em cascata | Pendente de validação em contas descartáveis |
 | Instalação PWA em Android e iOS e navegação sem conexão | Pendente em dispositivos reais |
-| Importação de save real 1.6 e multiplayer | Pendente |
+| Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Cinco códigos de remessa não reconhecidos ainda precisam ser investigados. |
+| Outros saves, multiplayer e cobertura individual dos códigos | Pendente |
 | Revisão final de privacidade/contato e publicação v1.0.0 | Pendente |
 
 ## Testes automatizados
