@@ -12,7 +12,9 @@
 | Fichas: festival, consulta médica, Kent no ano 1 e habitantes adicionais | Aprovado por teste unitário |
 | Browser com XML via DOMParser, interface 320/360/768/1280, diálogo e gravação simulada | Roteiro automatizado criado; execução local bloqueada por Chromium indisponível. Ver resultado da aba Actions |
 | Login, confirmação, Google, reenvio, recuperação, exclusão de conta | Confirmado anteriormente pela desenvolvedora |
-| Supabase publicado: RLS, concorrência real, remoção em cascata | Pendente de validação em contas descartáveis |
+| Acesso à fazenda de outra conta pela interface | Bloqueado conforme teste da desenvolvedora; redirecionou ao login. Melhorar redirecionamento sem encerrar sessão. |
+| Gravações em duas abas da mesma fazenda | Ambas as marcações de pesca persistiram após recarregar, segundo a desenvolvedora; nenhuma perda observada nesse cenário. A mensagem de conflito e o bloqueio específico de versão desatualizada não foram confirmados. |
+| Supabase publicado: RLS, rejeição de gravação desatualizada e remoção em cascata | Pendente de validação direta em contas descartáveis |
 | Instalação PWA em Android e iOS e navegação sem conexão | Pendente em dispositivos reais |
 | Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Cinco códigos de remessa não reconhecidos ainda precisam ser investigados. |
 | Outros saves, multiplayer e cobertura individual dos códigos | Pendente |
