@@ -66,7 +66,7 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] 49 conquistas oficiais, incluindo conquistas específicas de plataforma
 - [x] Horários e locais típicos de 34 moradores, estações e variações comuns
 - [ ] Outros habitantes e rotinas especiais detalhadas
-- [ ] Testar persistência e isolamento de progresso no site publicado
+- [x] Testar persistência e isolamento de progresso entre duas fazendas da mesma conta no site publicado (confirmado pela desenvolvedora).
 
 ## 🗺️ Roadmap
 
@@ -171,7 +171,7 @@ aos respectivos titulares de direitos autorais.
 3. Entre no site: a seleção lista as fazendas existentes e permite criar outra. Uma nova fazenda abre o painel com progresso zerado. Use **Trocar fazenda** para voltar à seleção.
 4. Na aba Ilha Gengibre, selecione uma região, clique em um marcador e marque a quantidade obtida. O total alimenta diretamente a perfeição, sem duplicar o saldo antigo. As 67 fontes somam 130 nozes; fontes repetíveis permitem marcar cada unidade. O esquema é original, não reproduz o mapa oficial e não está em escala; fotos dos locais podem ser consultadas na [Wiki de Nozes Douradas](https://stardewvalleywiki.com/Golden_Walnut).
 
-**Validação pendente no ambiente publicado:** executar migração, conferir a fazenda anterior e seus dados, criar uma segunda fazenda, marcar uma noz, alternar e confirmar que a primeira não mudou; atualizar a página e verificar persistência. Testar duas contas diferentes para confirmar as políticas RLS. Nenhuma migração é executada automaticamente pelo GitHub Pages.
+**Validação no ambiente publicado:** a desenvolvedora confirmou o isolamento e persistência de marcações de pesca entre duas fazendas da mesma conta. Falta testar outras coleções e duas contas diferentes para confirmar as políticas RLS. Nenhuma migração é executada automaticamente pelo GitHub Pages.
 
 
 ## 🎣 Guia de pesca e 🍲 livro de receitas
@@ -247,7 +247,7 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 
 - [x] Validação estática de sintaxe e IDs HTML; testes unitários de backup/merge e limites: `node tests/lancamento.mjs` (XML sintético, não arquivo real).
 - [x] Testar a importação XML de um save real e persistência após aplicar (confirmado pela desenvolvedora).
-- [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões, multiplayer, backup/restore e isolamento entre fazendas.
+- [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões, multiplayer e backup/restore.
 - [ ] Testar interface em largura 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
 - [ ] Testar conflito de gravação em duas abas da mesma fazenda e isolamento entre duas contas (incluindo acesso direto por ID de outra conta).
 - [x] Publicar a função de exclusão de conta e confirmar o funcionamento da exclusão (relato da desenvolvedora).
