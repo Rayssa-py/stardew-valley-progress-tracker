@@ -247,7 +247,8 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 
 - [x] Validação estática de sintaxe e IDs HTML; testes unitários de backup/merge e limites: `node tests/lancamento.mjs` (XML sintético, não arquivo real).
 - [x] Testar a importação XML de um save real e persistência após aplicar (confirmado pela desenvolvedora).
-- [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões, multiplayer e backup/restore.
+- [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões e multiplayer.
+- [x] Testar exportação e restauração de backup JSON na fazenda de teste (confirmado pela desenvolvedora).
 - [ ] Testar interface em largura 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
 - [ ] Testar conflito de gravação em duas abas da mesma fazenda e isolamento entre duas contas (incluindo acesso direto por ID de outra conta).
 - [x] Publicar a função de exclusão de conta e confirmar o funcionamento da exclusão (relato da desenvolvedora).

@@ -16,6 +16,7 @@
 | Instalação PWA em Android e iOS e navegação sem conexão | Pendente em dispositivos reais |
 | Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Cinco códigos de remessa não reconhecidos ainda precisam ser investigados. |
 | Outros saves, multiplayer e cobertura individual dos códigos | Pendente |
+| Exportação e restauração de backup JSON no site publicado | Aprovado conforme relato da desenvolvedora: marcações de pesca foram recuperadas e permaneceram salvas. |
 | Isolamento e persistência entre fazendas da mesma conta | Aprovado conforme relato da desenvolvedora: alterações de pesca em uma fazenda não afetaram a outra e permaneceram salvas ao retornar. |
 | Revisão final de privacidade/contato e publicação v1.0.0 | Pendente |
 
