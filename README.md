@@ -257,7 +257,8 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 - [x] Publicar a função de exclusão de conta e confirmar o funcionamento da exclusão (relato da desenvolvedora).
 - [ ] Verificar a remoção em cascata dos dados e confirmar que a exclusão não afeta outra conta.
 - [x] Instalação e abertura da PWA no celular confirmadas pela desenvolvedora (plataforma não informada).
-- [ ] Verificar instalação nas duas plataformas Android/iOS, atualização e comportamento offline.
+- [x] Testar perda e retorno da conexão no celular: acesso restabelecido após reconectar (confirmado pela desenvolvedora).
+- [ ] Verificar instalação nas duas plataformas Android/iOS, atualização e conteúdo da página de contingência sem conexão.
 - [ ] Fazer regressão completa de autenticação, migrações e todas as coleções.
 - [ ] Revisar ilustrações originais, traduções dos catálogos, detalhes de horários especiais e privacidade; definir domínio próprio se desejado.
 - [ ] Criar Release v1.0.0 somente após a validação final.
