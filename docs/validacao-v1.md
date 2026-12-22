@@ -16,7 +16,8 @@
 | Gravações em duas abas da mesma fazenda | Ambas as marcações de pesca persistiram após recarregar, segundo a desenvolvedora; nenhuma perda observada nesse cenário. A mensagem de conflito e o bloqueio específico de versão desatualizada não foram confirmados. |
 | Supabase publicado: RLS, rejeição de gravação desatualizada e remoção em cascata | Pendente de validação direta em contas descartáveis |
 | Revisão visual da interface móvel | Aprovada conforme relato da desenvolvedora; resolução e dispositivo exatos não informados. |
-| Instalação PWA em Android e iOS e navegação sem conexão | Pendente em dispositivos reais |
+| Instalação PWA no celular e abertura | Aprovada conforme relato da desenvolvedora; plataforma não informada. |
+| Instalação PWA nas duas plataformas Android/iOS, atualização e navegação sem conexão | Pendente de validação específica |
 | Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Cinco códigos de remessa não reconhecidos ainda precisam ser investigados. |
 | Outros saves, multiplayer e cobertura individual dos códigos | Pendente |
 | Exportação e restauração de backup JSON no site publicado | Aprovado conforme relato da desenvolvedora: marcações de pesca foram recuperadas e permaneceram salvas. |
