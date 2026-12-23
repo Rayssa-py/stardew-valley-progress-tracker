@@ -33,3 +33,8 @@ Não inclua nome real, e-mail ou outros dados pessoais na divulgação.
 ## Atualização de 23/12/2026
 
 A release permanece em rascunho: o Chromium instalou no Ubuntu 24.04, porém a execução 9 falhou no painel simulado. O mock foi corrigido, sem desativar testes. Confirmar a próxima execução, segurança real do banco e demais pendências. Guia de boas-vindas bilíngue e histórico disponíveis em `ajuda.html`.
+
+
+### Verificações posteriores
+
+CI: execuções 10 e 11 aprovadas. Auditoria SQL no projeto publicado: RLS e políticas de proprietário presentes nas quatro tabelas, cascatas configuradas; concessão DELETE legada em farm_progress deve ser revisada. Testes reais de isolamento, cascata e conflito de gravação, canal privado de suporte e revisão final ainda pendentes. Não criar tag estável antes dessas verificações.

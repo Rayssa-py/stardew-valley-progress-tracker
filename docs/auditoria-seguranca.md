@@ -9,4 +9,15 @@ A inspeção das três migrações encontrou RLS e políticas de proprietário n
 
 Referência: https://supabase.com/docs/guides/database/postgres/row-level-security
 
-Resultado: inspeção do código realizada; execução no projeto publicado e teste de isolamento/cascata pendentes.
+## Resultado da consulta no projeto publicado
+
+Em 23/12/2026, a desenvolvedora executou a consulta no Supabase publicado e forneceu os resultados: as quatro tabelas existem, RLS está ativo, anon não possui as permissões CRUD consultadas, authenticated possui SELECT/INSERT/UPDATE e cada tabela apresenta as três políticas de proprietário (auth.uid() = user_id). As quatro chaves estrangeiras esperadas usam ON DELETE CASCADE. A tabela legada farm_progress possui concessão efetiva de DELETE para authenticated, embora não exista política DELETE que autorize linhas. Recomenda-se revogar essa concessão desnecessária e repetir a auditoria. A concessão ainda não foi revogada; os testes funcionais de isolamento, cascata e conflito de gravação continuam pendentes.
+
+Ajuste recomendado no SQL Editor, ainda não aplicado:
+
+```sql
+REVOKE DELETE ON TABLE public.farm_progress FROM authenticated;
+SELECT has_table_privilege('authenticated', 'public.farm_progress', 'DELETE') AS authenticated_delete;
+```
+
+O resultado esperado é false. Revogar a permissão não exclui registros e não altera as chaves estrangeiras de cascata. Se continuar true, investigar concessões herdadas antes de novas mudanças. Depois, repetir a consulta de auditoria e validar o comportamento com contas descartáveis.
