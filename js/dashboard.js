@@ -1,5 +1,5 @@
-import {englishItem,bilingualLabel} from "./catalogos-en.js?v=24";
-import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=24";
+import {englishItem,bilingualLabel} from "./catalogos-en.js?v=26";
+import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=26";
 import {mountLaunch} from "./lancamento.js?v=23";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
@@ -9,8 +9,8 @@ import {mountSchedules} from "./rotinas-dados.js?v=18";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
-import {mountCollections} from "./colecoes.js?v=24";
-import {mountGuides} from "./guias.js?v=24";
+import {mountCollections} from "./colecoes.js?v=26";
+import {mountGuides} from "./guias.js?v=26";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
@@ -34,7 +34,7 @@ function showSaveConflict(){conflictVisible=true;$("save-conflict").hidden=false
 $("conflict-export").addEventListener("click",()=>$("download-progress").click());
 function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
-const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang=language();const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){refreshLocalized(navLang);document.querySelectorAll("[data-en-aria][data-pt-aria]").forEach(el=>el.setAttribute("aria-label",navLang==="en"?el.dataset.enAria:el.dataset.ptAria));document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=chooseLanguage(langSelect.value);translateNav();showTab()});for(const id of ["save-status","conflict-title","conflict-export"])localText($(id),$(id).textContent.trim());const conflictCopy=$("save-conflict").querySelector("p");localText(conflictCopy,conflictCopy.textContent.trim());translateNav();
+const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang=language();const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){refreshLocalized(navLang);document.querySelectorAll("[data-en-placeholder][data-pt-placeholder]").forEach(el=>{el.placeholder=navLang==="en"?el.dataset.enPlaceholder:el.dataset.ptPlaceholder});document.querySelectorAll("[data-en-aria][data-pt-aria]").forEach(el=>el.setAttribute("aria-label",navLang==="en"?el.dataset.enAria:el.dataset.ptAria));document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=chooseLanguage(langSelect.value);translateNav();showTab()});for(const id of ["save-status","conflict-title","conflict-export"])localText($(id),$(id).textContent.trim());const conflictCopy=$("save-conflict").querySelector("p");localText(conflictCopy,conflictCopy.textContent.trim());translateNav();
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
  document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=(navLang==="en"?englishTabs:tabs)[name];$("section-label").lang=navLang;}
 document.querySelectorAll("[data-tab],[data-go]").forEach(btn=>btn.addEventListener("click",()=>{location.hash=btn.dataset.tab||btn.dataset.go;window.scrollTo(0,0)}));

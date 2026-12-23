@@ -1,5 +1,7 @@
 // Localização de textos de interface; nomes/saves dos jogadores não são traduzidos.
 const en={
+  "Remover a contagem antiga não identificada?":"Remove the unidentified legacy count?",
+  "Remover apenas o saldo antigo não identificado?":"Remove only the unidentified legacy balance?",
   "Sua jornada rumo à perfeição!": "Your journey to perfection!",
   "Autenticação": "Authentication",
   "Entrar": "Sign in",

@@ -256,6 +256,11 @@ const names={
     "Trilobita": "Trilobite"
 },
   "fishing": {
+    "Filho do Peixe-carmim": "Son of Crimsonfish",
+    "Srta. Tamboril": "Ms. Angler",
+    "Lenda II": "Legend II",
+    "Peixe-gelo Jr.": "Glacierfish Jr.",
+    "Carpa Radioativa": "Radioactive Carp",
     "Baiacu": "Pufferfish",
     "Anchova": "Anchovy",
     "Atum": "Tuna",

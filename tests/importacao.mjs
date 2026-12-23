@@ -58,3 +58,30 @@ console.log("OK: 551 entradas de coleções possuem aliases em inglês (IDs e no
 assert.equal(englishItem("fishing","Baiacu"),"Pufferfish");
 assert.equal(englishItem("cooking","Ovo Frito"),"Fried Egg");
 assert.equal(englishItem("crafting","Baú"),"Chest");
+
+// Toda a informação de referência exibida nas quatro fichas tem uma tradução explícita.
+import {craftGuide,craftOrigins} from "../js/colecoes-dados.js";
+import {fishGuide,recipeGuide,ingredientOrigins} from "../js/guias-dados.js";
+import {englishGuideText,hasGuideTranslation,englishIngredient,hasIngredientTranslation,ingredientList,fishSource} from "../js/guias-en.js";
+for(const c of Object.values(craftGuide)){
+ for(const value of [c.category,c.unlock,c.alternative?.unlock].filter(Boolean))assert.ok(hasGuideTranslation(value),value);
+ for(const [name] of [...c.materials,...(c.alternative?.materials||[])])assert.ok(hasIngredientTranslation(name),name);
+}
+for(const value of [...Object.values(craftOrigins),...Object.values(ingredientOrigins)])assert.ok(hasGuideTranslation(value),value);
+for(const [name,fish] of Object.entries(fishGuide)){
+ assert.ok(hasEnglishItem("fishing",name),name);
+ for(const value of [fish.place,fish.weather,fish.method,fish.note,...fish.seasons].filter(Boolean))assert.ok(hasGuideTranslation(value),value);
+ assert.ok(/^[0-9:– /]+$/.test(fish.time)||hasGuideTranslation(fish.time),fish.time);
+}
+for(const r of Object.values(recipeGuide)){
+ for(const value of [r.unlock,r.buff].filter(Boolean))assert.ok(hasGuideTranslation(value),value);
+ for(const [name] of r.ingredients)assert.ok(hasIngredientTranslation(name),name);
+ if(r.duration&&!/^\d+min(?:\d+s)?$/.test(r.duration))assert.ok(hasGuideTranslation(r.duration),r.duration);
+}
+for(const m of museumItems){assert.ok(hasGuideTranslation(m.where),m.where);assert.ok(hasGuideTranslation(m.category),m.category)}
+assert.equal(englishGuideText("Feiticeiro (Pedido Especial)"),"Wizard (Special Order)");
+assert.equal(englishGuideText("Consumíveis"),"Consumables");
+assert.equal(englishGuideText(craftOrigins["Asa de Morcego"]),"Bats in the Mines.");
+assert.equal(englishIngredient("Gosma"),"Slime");
+assert.deepEqual(ingredientList([["Asa de Morcego",30],["Gosma",30]]),{pt:"30× Asa de Morcego · 30× Gosma",en:"30× Bat Wing · 30× Slime"});
+assert.ok(fishSource(fishGuide["Baiacu"]).en.includes("Ginger Island"));console.log("OK: traduções dos dados de fabricação, pesca, receitas e museu, incluindo materiais, fontes, categorias e desbloqueios.");

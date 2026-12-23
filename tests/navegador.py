@@ -99,9 +99,54 @@ try:
   assert page.locator("#save-status").inner_text()=="✓ Progress synchronized"
   assert page.locator("#pesca-items [data-pt='Baiacu']").inner_text()=="Pufferfish"
   assert page.locator("#museu-items [data-pt='Pergaminho dos Anões I']").inner_text()=="Dwarf Scroll I"
+  # Reprodução da ficha mostrada pela desenvolvedora: não apenas o título, mas o conteúdo.
+  page.evaluate("location.hash='fabricacao'")
+  page.locator("#fabricacao").wait_for(state="visible")
+  page.locator("#fabricacao-search").fill("Monster Musk")
+  page.get_by_role("button",name="Monster Musk",exact=True).click()
+  dialog=page.locator("#collection-dialog")
+  assert dialog.is_visible()
+  for expected in ["Consumables","Wizard (Special Order)","Required in-game materials","30 × Bat Wing","Bats in the Mines.","30 × Slime","Drops from slimes in the Mines, Secret Woods and other locations."]:
+   assert expected in dialog.inner_text(),expected
+  assert "Materiais necessários no jogo" not in dialog.inner_text()
+  page.keyboard.press("Escape")
+  page.locator("#fabricacao-search").fill("Bat Wing")
+  assert page.locator("#fabricacao-items .guide-card:visible").count()>0
+  page.evaluate("location.hash='pesca'")
+  page.locator("#pesca").wait_for(state="visible")
+  page.locator("#pesca-search").fill("Pufferfish")
+  page.get_by_role("button",name="Pufferfish",exact=True).click()
+  assert "Ocean; Ginger Island waters" in page.locator("#guide-dialog").inner_text()
+  assert "Summer" in page.locator("#guide-dialog").inner_text()
+  page.keyboard.press("Escape")
+  page.locator("#pesca-search").fill("")
+  page.evaluate("location.hash='receitas'")
+  page.locator("#receitas").wait_for(state="visible")
+  page.locator("#receitas-search").fill("Fried Egg")
+  page.get_by_role("button",name="Fried Egg",exact=True).click()
+  assert "Egg" in page.locator("#guide-dialog").inner_text()
+  assert "Upgraded Farmhouse" in page.locator("#guide-dialog").inner_text()
+  page.keyboard.press("Escape")
+  page.evaluate("location.hash='museu'")
+  page.locator("#museu").wait_for(state="visible")
+  page.locator("#museu-search").fill("Dwarf Scroll I")
+  page.get_by_role("button",name="Dwarf Scroll I",exact=True).click()
+  assert "Artifact" in page.locator("#collection-dialog").inner_text()
+  assert "Mine floors 1–20" in page.locator("#collection-dialog").inner_text()
+  page.keyboard.press("Escape")
+  page.locator("#museu-search").fill("")
+  print("OK: conteúdo em inglês nas fichas de fabricação, pesca, receitas e museu")
   assert page.locator("#pesca-items input[aria-label='Caught: Pufferfish']").count()==1
   page.locator("#nav-language").select_option("pt")
   assert page.locator("#perfil h1").inner_text()=="Meu perfil"
+  page.evaluate("location.hash='fabricacao'")
+  page.locator("#fabricacao").wait_for(state="visible")
+  page.locator("#fabricacao-search").fill("Almíscar de Monstro")
+  page.locator("#fabricacao-items .guide-card:visible .guide-title").first.click()
+  assert "Materiais necessários no jogo" in page.locator("#collection-dialog").inner_text()
+  assert "Asa de Morcego" in page.locator("#collection-dialog").inner_text()
+  page.keyboard.press("Escape")
+  page.locator("#fabricacao-search").fill("")
   results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
   d=results["data"]; m=results["merged"]
   assert set(d["collections"]["shipping"])=={"Chirívia","Cenoura"},d
