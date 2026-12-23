@@ -123,6 +123,11 @@ try:
   page.wait_for_function("document.getElementById('save-status').textContent.includes('Progresso salvo')")
   other.get_by_role("checkbox",name="Capturado: Atum",exact=True).check()
   other.wait_for_function("document.getElementById('save-status').textContent.includes('Conflito')")
+  other.locator("#save-conflict").wait_for(state="visible")
+  assert other.locator("#conflict-export").is_enabled()
+  with other.expect_download() as backup:
+   other.locator("#conflict-export").click()
+  assert backup.value.suggested_filename.endswith(".json")
   saved=page.evaluate("JSON.parse(localStorage.getItem('test-server-progress')).state.catalogs.fishing.selected")
   assert "Anchova" in saved and "Atum" not in saved,saved
   other.on("dialog",lambda d:d.accept())

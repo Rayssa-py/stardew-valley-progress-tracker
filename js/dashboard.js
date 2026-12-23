@@ -26,7 +26,10 @@ const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,s
 let serverUpdatedAt=null,userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
 function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
+let conflictVisible=false;
 function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
+function showSaveConflict(){conflictVisible=true;$("save-conflict").hidden=false}
+$("conflict-export").addEventListener("click",()=>$("download-progress").click());
 function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
 const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang="pt";try{navLang=localStorage.getItem("stardew-nav-lang")==="en"?"en":"pt"}catch{}const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=langSelect.value;try{localStorage.setItem("stardew-nav-lang",navLang)}catch{}translateNav();showTab()});translateNav();
@@ -40,7 +43,7 @@ narrow.addEventListener("change",syncMenu);syncMenu();
 menu.addEventListener("click",e=>{if(narrow.matches&&e.target.closest("[data-tab]")){menu.hidden=true;mobileMenu.setAttribute("aria-expanded","false")}});
 document.querySelector(".skip-link").addEventListener("click",e=>{e.preventDefault();$("main-content").focus()});
 window.addEventListener("hashchange",showTab);showTab();
-function changed(){if(!ready)return;rev++;refresh();status("Alterações pendentes…");clearTimeout(timer);timer=setTimeout(flush,400)}
+function changed(){if(!ready)return;rev++;refresh();if(conflictVisible){status("Conflito: alterações locais não salvas.",false);return}status("Alterações pendentes…");clearTimeout(timer);timer=setTimeout(flush,400)}
 async function writeProgress(snapshot){
  const stamp=new Date(Math.max(Date.now(),serverUpdatedAt?Date.parse(serverUpdatedAt)+1:0)).toISOString();
  const row={state:snapshot,updated_at:stamp};
@@ -53,7 +56,7 @@ async function writeProgress(snapshot){
 async function replaceProgress(snapshot){
  $("painel-dashboard").inert=true;
  try{if(!await flush())throw Error("Salvamento pendente; exporte o progresso e recarregue antes de importar.");await writeProgress(snapshot);rev=saved;location.reload()}
- catch(e){$("painel-dashboard").inert=false;throw Error(e.message==="CONFLICT"?"Outra aba alterou a fazenda. Exporte seu progresso e recarregue antes de tentar novamente.":e.message||"Falha ao salvar a importação.")}
+ catch(e){$("painel-dashboard").inert=false;if(e.message==="CONFLICT"){showSaveConflict();status("Conflito: outra aba salvou. Exporte seu progresso e recarregue.",false)}throw Error(e.message==="CONFLICT"?"Outra aba alterou a fazenda. Exporte seu progresso e recarregue antes de tentar novamente.":e.message||"Falha ao salvar a importação.")}
 }
 async function deleteAccount(){
  if(!await flush())throw Error("Não foi possível salvar. Exporte seu progresso antes de excluir.");
@@ -64,6 +67,7 @@ async function deleteAccount(){
 async function flush(){
  clearTimeout(timer);
  if(!ready||saved===rev)return true;
+ if(conflictVisible)return false;
  if(activeSave)return activeSave;
  activeSave=(async()=>{
   while(saved!==rev){
@@ -71,7 +75,7 @@ async function flush(){
    try{
     await writeProgress(snapshot);
     saved=target;
-   }catch(e){status(e.message==="CONFLICT"?"Conflito: outra aba salvou. Exporte seu progresso e recarregue.":"Não foi possível salvar.",true);return false}
+   }catch(e){if(e.message==="CONFLICT"){showSaveConflict();status("Conflito: outra aba salvou. Exporte seu progresso e recarregue.",false)}else status("Não foi possível salvar.",true);return false}
   }
   status("✓ Progresso salvo");return true;
  })();

@@ -311,3 +311,7 @@ Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma con
 ### Ajuste da validação automatizada
 
 A [execução 14](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51330598170) aprovou dados, importação, responsividade e diálogos, mas falhou ao abrir uma segunda aba: Playwright exige browser.new_context() para múltiplas páginas. O teste passou a criar um contexto explícito, mantendo as verificações de conflito, acesso negado e contingência offline. Nova execução ainda precisa ser confirmada.
+
+### Conflito de salvamento — 23/12/2026
+
+A [execução 15](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51332487478) foi aprovada, incluindo rejeição de versão desatualizada entre abas, redirecionamento de acesso negado e contingência offline, todos com ambiente simulado. No teste manual a desenvolvedora não observou a mensagem de conflito; ainda não se sabe se houve sobrescrita, sincronização prévia ou apenas aviso fora da área visível. Foi acrescentado um aviso fixo com exportação local e bloqueio de novas tentativas de salvamento após conflito, sem restaurar automaticamente dados. Novo teste de visibilidade e download acrescentado. A nova CI e o teste real permanecem pendentes.
