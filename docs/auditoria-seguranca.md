@@ -11,7 +11,7 @@ Referência: https://supabase.com/docs/guides/database/postgres/row-level-securi
 
 ## Resultado da consulta no projeto publicado
 
-Em 23/12/2026, a desenvolvedora executou a consulta no Supabase publicado e forneceu os resultados: as quatro tabelas existem, RLS está ativo, anon não possui as permissões CRUD consultadas, authenticated possui SELECT/INSERT/UPDATE e cada tabela apresenta as três políticas de proprietário (auth.uid() = user_id). As quatro chaves estrangeiras esperadas usam ON DELETE CASCADE. A tabela legada farm_progress possui concessão efetiva de DELETE para authenticated, embora não exista política DELETE que autorize linhas. A desenvolvedora executou REVOKE DELETE e confirmou authenticated_delete = false em 23/12/2026; os testes funcionais de isolamento, cascata e conflito de gravação continuam pendentes.
+Em 23/12/2026, a desenvolvedora executou a consulta no Supabase publicado e forneceu os resultados: as quatro tabelas existem, RLS está ativo, anon não possui as permissões CRUD consultadas, authenticated possui SELECT/INSERT/UPDATE e cada tabela apresenta as três políticas de proprietário (auth.uid() = user_id). As quatro chaves estrangeiras esperadas usam ON DELETE CASCADE. A tabela legada farm_progress possui concessão efetiva de DELETE para authenticated, embora não exista política DELETE que autorize linhas. A desenvolvedora executou REVOKE DELETE e confirmou authenticated_delete = false em 23/12/2026; os testes funcionais de isolamento e conflito de gravação continuam pendentes; a cascata de registros atuais foi confirmada conforme resultado abaixo.
 
 Ajuste aplicado no SQL Editor (resultado false confirmado pela desenvolvedora):
 
@@ -21,3 +21,7 @@ SELECT has_table_privilege('authenticated', 'public.farm_progress', 'DELETE') AS
 ```
 
 O resultado esperado é false. Revogar a permissão não exclui registros e não altera as chaves estrangeiras de cascata. Se continuar true, investigar concessões herdadas antes de novas mudanças. Depois, repetir a consulta de auditoria e validar o comportamento com contas descartáveis.
+
+### Exclusão em cascata — resultado confirmado
+
+Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma conta descartável no Supabase publicado. Contagens antes/depois: auth.users 1→0, farms 1→0, farm_save_progress 1→0, farm_profiles 0→0, farm_progress 0→0. Exclusão de conta, fazenda e progresso atuais aprovada nesse cenário; tabelas legadas estavam vazias, portanto a remoção de linhas legadas não foi exercitada. Não foram registrados identificadores nem e-mails. Isolamento entre contas e conflito de gravação no banco real ainda precisam de validação específica.

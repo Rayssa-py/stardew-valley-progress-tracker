@@ -37,4 +37,8 @@ A release permanece em rascunho: o Chromium instalou no Ubuntu 24.04, porém a e
 
 ### Verificações posteriores
 
-CI: execuções 10 e 11 aprovadas. Auditoria SQL no projeto publicado: RLS e políticas de proprietário presentes nas quatro tabelas, cascatas configuradas; concessão DELETE legada em farm_progress revogada e resultado false confirmado. Testes reais de isolamento, cascata e conflito de gravação, canal privado de suporte e revisão final ainda pendentes. Não criar tag estável antes dessas verificações.
+CI: execuções 10 e 11 aprovadas. Auditoria SQL no projeto publicado: RLS e políticas de proprietário presentes nas quatro tabelas, cascatas configuradas; concessão DELETE legada em farm_progress revogada e resultado false confirmado. Testes reais de isolamento e conflito de gravação, canal privado de suporte e revisão final ainda pendentes. Não criar tag estável antes dessas verificações.
+
+### Exclusão em cascata — resultado confirmado
+
+Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma conta descartável no Supabase publicado. Contagens antes/depois: auth.users 1→0, farms 1→0, farm_save_progress 1→0, farm_profiles 0→0, farm_progress 0→0. Exclusão de conta, fazenda e progresso atuais aprovada nesse cenário; tabelas legadas estavam vazias, portanto a remoção de linhas legadas não foi exercitada. Não foram registrados identificadores nem e-mails. Isolamento entre contas e conflito de gravação no banco real ainda precisam de validação específica.

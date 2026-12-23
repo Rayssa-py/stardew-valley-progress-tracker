@@ -41,7 +41,8 @@ try:
  with sync_playwright() as p:
   executable = os.environ.get("CHROMIUM_BIN")
   browser = p.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
-  page = browser.new_page(viewport={"width": 1280, "height": 850}, service_workers="block")
+  context = browser.new_context(viewport={"width": 1280, "height": 850}, service_workers="block")
+  page = context.new_page()
   errors = []
   page.on("pageerror", lambda e: errors.append(str(e)))
   def route(r):
