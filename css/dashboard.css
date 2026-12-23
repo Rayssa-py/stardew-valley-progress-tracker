@@ -184,3 +184,9 @@ main,section,.card,.room,.bundle,.guide-card,.villager,.exp-card{min-width:0}
  .overview progress{min-width:60px}
  .schedule-timeline li{padding:.45rem;gap:.45rem}
 }
+
+/* Readable links and focus without changing the existing pixel-art palette. */
+.card a:not(.primary):not(.secondary),footer a{text-decoration:underline;text-underline-offset:3px}
+.card :is(button,a,input,select,summary):focus-visible{outline:3px solid #315f3c;outline-offset:3px}
+#import-preview details{margin-top:.35rem;overflow-wrap:anywhere}
+#import-preview details p{margin:.35rem 0;font-family:monospace;overflow-wrap:anywhere}

@@ -59,3 +59,9 @@ Referências factuais: [IDs 1.6](https://stardewvalleywiki.com/Modding:Migrate_t
 - [Execução 9](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51327512281): sintaxe/dados e instalação do Chromium aprovados; interface falhou aguardando o painel. O mock não implementava onAuthStateChange; a correção e os testes de mensagens de autenticação ainda aguardam validação em CI.
 - DNS da Brevo: registros A ausentes às 08h29 UTC−3 em dois resolvedores públicos, presentes às 08h52; envio voltou a funcionar segundo a desenvolvedora. Não houve troca de provedor. Não comprova disponibilidade contínua.
 - Revisar o novo guia, navegação e aviso de acesso negado no site publicado. Ainda validar RLS diretamente no Supabase, cascata, acessibilidade e desempenho, tradução completa e precisão dos dados.
+
+### Revisão adicional
+
+- Execução 10: etapa de sintaxe/dados aprovada, instalação e interface ainda em execução na consulta. Novos testes de diagnóstico XML e alternância de idioma adicionados.
+- Auditoria SQL de leitura disponível em [auditoria-rls.sql](../supabase/auditoria-rls.sql). Migrações inspecionadas; banco publicado não verificado.
+- Tradução ampliada para elementos estáticos do dashboard; catálogos e textos dinâmicos ainda em português. Cache de miniaturas otimizado por reutilização de raster; não há benchmark confirmado. Privacidade revisada, canal privado e retenção pendentes.

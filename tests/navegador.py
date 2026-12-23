@@ -40,6 +40,10 @@ try:
    print("Erros JS:", errors, "URL:", page.url)
    if ARTIFACT: page.screenshot(path=str(Path(ARTIFACT)/"falha-inicial.png"))
    raise
+  page.locator("#nav-language").select_option("en")
+  assert page.locator("#perfil h1").inner_text()=="My profile"
+  page.locator("#nav-language").select_option("pt")
+  assert page.locator("#perfil h1").inner_text()=="Meu perfil"
   results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
   d=results["data"]; m=results["merged"]
   assert set(d["collections"]["shipping"])=={"Chirívia","Cenoura"},d

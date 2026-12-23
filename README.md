@@ -285,3 +285,11 @@ Execute `node tests/lancamento.mjs` e `node tests/importacao.mjs` com Node 24 e 
 - [Guia de boas-vindas e histórico](ajuda.html), com guia em português e inglês. A tradução integral dos catálogos e controles permanece pendente.
 - Aviso de acesso negado no seletor de fazendas, sem encerrar uma sessão autenticada quando a consulta não retorna uma fazenda; testar novamente com duas contas descartáveis.
 - RLS, cascata, acessibilidade completa, desempenho, revisão factual dos catálogos e cinco IDs de remessa desconhecidos continuam pendentes. A versão 1.0.0 ainda não foi publicada.
+
+### Revisão adicional de pré-lançamento
+
+- [Auditoria de segurança](docs/auditoria-seguranca.md) e [SQL somente leitura](supabase/auditoria-rls.sql): migrações inspecionadas; verificar banco publicado antes de aprovar RLS/cascata.
+- Idioma inglês ampliado para 206 elementos estáticos do painel (títulos, botões, opções e rótulos). O português continua padrão; textos dinâmicos, outras telas e catálogos ainda não estão integralmente traduzidos. IDs e dados persistidos não mudam.
+- Prévia de XML mostra até 50 códigos não reconhecidos por categoria, localmente, para investigação sem enviar o save. Não altera os critérios de importação; os cinco códigos do save real ainda precisam ser coletados.
+- Cache de miniaturas em memória limitado a 1024 rasters; reutiliza desenhos sem redesenhar cada pixel por instância. Benefício de desempenho ainda precisa ser medido. Ajustes de foco e contraste de links, teste de troca de idioma adicionado.
+- Revisão do aviso de privacidade: sessão e preferências locais, retenção não confirmada e canal privado pendente. Release estável continua bloqueada até confirmação dos testes essenciais.

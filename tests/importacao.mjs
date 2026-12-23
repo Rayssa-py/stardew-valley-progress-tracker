@@ -42,3 +42,5 @@ assert.deepEqual(xmlResult.bundles,{"summer-forage":[1]});
 assert.equal(xmlResult.walnuts,20);
 assert.equal(xmlResult.unknown.shipping,1);
 console.log("OK: XML sintético serializado, IDs qualificados, entregas remisturadas ignoradas e saldo de nozes.");
+
+assert.deepEqual(xmlResult.unknownIds.shipping,["(BC)24"]); // Diagnóstico local, não altera a mesclagem.

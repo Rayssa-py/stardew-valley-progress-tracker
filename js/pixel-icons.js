@@ -304,10 +304,17 @@ function portraitPixels(id){
  return {pixels:pix,size:64};
 }
 const cache=new Map();
+// Render once per key; copy the tiny raster into each independent DOM canvas.
+// Bounded session cache; no network, no persistent storage.
 function canvasFrom(key,make){
- let data=cache.get(key);if(!data){data=make();if(cache.size>1800)cache.clear();cache.set(key,data)}
- const c=document.createElement("canvas");c.width=c.height=data.size;c.setAttribute("aria-hidden","true");
- const ctx=c.getContext("2d");if(ctx){for(let y=0;y<data.size;y++)for(let x=0;x<data.size;x++){const v=data.pixels[y*data.size+x];if(v){ctx.fillStyle=v;ctx.fillRect(x,y,1,1)}}}
+ let source=cache.get(key);
+ if(!source){
+  const data=make();source=document.createElement("canvas");source.width=source.height=data.size;
+  const ctx=source.getContext("2d");if(ctx){for(let y=0;y<data.size;y++)for(let x=0;x<data.size;x++){const v=data.pixels[y*data.size+x];if(v){ctx.fillStyle=v;ctx.fillRect(x,y,1,1)}}}
+  if(cache.size>=1024)cache.delete(cache.keys().next().value);cache.set(key,source);
+ }else{cache.delete(key);cache.set(key,source)}
+ const c=document.createElement("canvas");c.width=source.width;c.height=source.height;c.setAttribute("aria-hidden","true");
+ const ctx=c.getContext("2d");if(ctx)ctx.drawImage(source,0,0);
  return c;
 }
 export const pixelItem=(name,group="")=>canvasFrom("i|"+group+"|"+name,()=>paintItem(name,group));

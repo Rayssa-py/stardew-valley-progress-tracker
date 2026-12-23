@@ -1,4 +1,4 @@
-import {mountLaunch} from "./lancamento.js?v=18";
+import {mountLaunch} from "./lancamento.js?v=20";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
 import {mountSkills} from "./habilidades.js?v=13";
@@ -14,7 +14,7 @@ import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
 import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=18";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
-import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=20";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
 
 const $=id=>document.getElementById(id);
@@ -29,9 +29,9 @@ function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashb
 function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
 function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
-const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang="pt";try{navLang=localStorage.getItem("stardew-nav-lang")==="en"?"en":"pt"}catch{}const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=langSelect.value;try{localStorage.setItem("stardew-nav-lang",navLang)}catch{}translateNav();showTab()});translateNav();
+const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang="pt";try{navLang=localStorage.getItem("stardew-nav-lang")==="en"?"en":"pt"}catch{}const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=langSelect.value;try{localStorage.setItem("stardew-nav-lang",navLang)}catch{}translateNav();showTab()});translateNav();
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
- document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=(navLang==="en"?englishTabs:tabs)[name];}
+ document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=(navLang==="en"?englishTabs:tabs)[name];$("section-label").lang=navLang;}
 document.querySelectorAll("[data-tab],[data-go]").forEach(btn=>btn.addEventListener("click",()=>{location.hash=btn.dataset.tab||btn.dataset.go;window.scrollTo(0,0)}));
 const mobileMenu=$("mobile-menu"),menu=$("main-menu"),narrow=matchMedia("(max-width:760px)");
 function syncMenu(){menu.hidden=narrow.matches;mobileMenu.setAttribute("aria-expanded",String(!menu.hidden))}
