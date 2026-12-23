@@ -247,7 +247,8 @@ A Edge Function `delete-account` foi publicada no Supabase, com a verificação 
 
 - [x] Validação estática de sintaxe e IDs HTML; testes unitários de backup/merge e limites: `node tests/lancamento.mjs` (XML sintético, não arquivo real).
 - [x] Testar a importação XML de um save real e persistência após aplicar (confirmado pela desenvolvedora).
-- [ ] Investigar cinco códigos de remessa não reconhecidos no primeiro teste; validar outras versões e multiplayer.
+- [x] Investigar os cinco códigos de remessa do primeiro teste: identificados como itens de pesca fora da meta de remessas.
+- [ ] Confirmar a prévia corrigida no save real; validar outras versões e multiplayer.
 - [x] Testar exportação e restauração de backup JSON na fazenda de teste (confirmado pela desenvolvedora).
 - [x] Revisão visual da interface móvel aprovada pela desenvolvedora.
 - [ ] Confirmar resultados automatizados em 320, 360, 768 e desktop; teclado, leitor de tela, foco e contraste.
@@ -284,13 +285,13 @@ Execute `node tests/lancamento.mjs` e `node tests/importacao.mjs` com Node 24 e 
 - GitHub Actions: Ubuntu 24.04 resolveu a instalação do Chromium; a execução 9 falhou na inicialização da interface simulada. Corrigido o mock de autenticação e explicitada a data de consulta médica no teste. A nova execução precisa confirmar a correção.
 - [Guia de boas-vindas e histórico](ajuda.html), com guia em português e inglês. A tradução integral dos catálogos e controles permanece pendente.
 - Aviso de acesso negado no seletor de fazendas, sem encerrar uma sessão autenticada quando a consulta não retorna uma fazenda; testar novamente com duas contas descartáveis.
-- RLS, cascata, acessibilidade completa, desempenho, revisão factual dos catálogos e cinco IDs de remessa desconhecidos continuam pendentes. A versão 1.0.0 ainda não foi publicada.
+- RLS, cascata, acessibilidade completa, desempenho e revisão factual dos catálogos continuam pendentes. Os cinco IDs de remessa foram identificados (veja diagnóstico abaixo). A versão 1.0.0 ainda não foi publicada.
 
 ### Revisão adicional de pré-lançamento
 
 - [Auditoria de segurança](docs/auditoria-seguranca.md) e [SQL somente leitura](supabase/auditoria-rls.sql): migrações inspecionadas; verificar banco publicado antes de aprovar RLS/cascata.
 - Idioma inglês ampliado para 206 elementos estáticos do painel (títulos, botões, opções e rótulos). O português continua padrão; textos dinâmicos, outras telas e catálogos ainda não estão integralmente traduzidos. IDs e dados persistidos não mudam.
-- Prévia de XML mostra até 50 códigos não reconhecidos por categoria, localmente, para investigação sem enviar o save. Não altera os critérios de importação; os cinco códigos do save real ainda precisam ser coletados.
+- Prévia de XML mostra até 50 códigos não reconhecidos por categoria, localmente, para investigação sem enviar o save. Não altera os critérios de importação; os cinco códigos do save real foram coletados e identificados.
 - Cache de miniaturas em memória limitado a 1024 rasters; reutiliza desenhos sem redesenhar cada pixel por instância. Benefício de desempenho ainda precisa ser medido. Ajustes de foco e contraste de links, teste de troca de idioma adicionado.
 - Revisão do aviso de privacidade: sessão e preferências locais, retenção não confirmada e canal privado pendente. Release estável continua bloqueada até confirmação dos testes essenciais.
 
@@ -315,3 +316,7 @@ A [execução 14](https://github.com/Rayssa-py/stardew-valley-progress-tracker/a
 ### Conflito de salvamento — 23/12/2026
 
 A [execução 15](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51332487478) foi aprovada, incluindo rejeição de versão desatualizada entre abas, redirecionamento de acesso negado e contingência offline, todos com ambiente simulado. No teste manual a desenvolvedora não observou a mensagem de conflito; ainda não se sabe se houve sobrescrita, sincronização prévia ou apenas aviso fora da área visível. Foi acrescentado um aviso fixo com exportação local e bloqueio de novas tentativas de salvamento após conflito, sem restaurar automaticamente dados. Novo teste de visibilidade e download acrescentado. A nova CI e o teste real permanecem pendentes.
+
+### Diagnóstico da importação de remessas — 23/12/2026
+
+A prévia de um save real mostrou os IDs 147 (Arenque), 702 (Esquálio), 131 (Sardinha), 142 (Carpa) e 700 (Peixe-gato-cabeçudo). Todos estão no catálogo de pesca, mas não na coleção obrigatória de remessas. A prévia agora separa e identifica os registros de venda de itens da coleção de pesca fora da meta de remessas e mantém outros códigos não reconhecidos em diagnóstico separado. A importação continua lendo capturas de `fishCaught`, não presume captura por venda nem acrescenta peixes ao total de remessas. Testes sintéticos exercitam os cinco IDs, prefixos de objeto e um ID não reconhecido. Outros saves, mods e multiplayer ainda não foram validados. Aguardam-se a CI desta versão e a nova prévia com o save real. Referências: [Collections](https://stardewvalleywiki.com/Collections), [Achievements](https://stardewvalleywiki.com/Achievements), [Object Information](https://stardewmodding.wiki.gg/wiki/Object_Information).

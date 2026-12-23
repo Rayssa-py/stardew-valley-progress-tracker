@@ -19,7 +19,7 @@
 | Instalação PWA no celular e abertura | Aprovada conforme relato da desenvolvedora; plataforma não informada. |
 | Perda e retorno da conexão na PWA | Aprovado conforme relato da desenvolvedora: sem conexão, acesso indisponível; após reconectar, acesso normal. A mensagem exata de contingência não foi confirmada. |
 | Instalação PWA nas duas plataformas Android/iOS, atualização e página de contingência | Pendente de validação específica |
-| Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Cinco códigos de remessa não reconhecidos ainda precisam ser investigados. |
+| Importação de um save real e persistência | Aprovado conforme relato da desenvolvedora em 21/12/2026; prévia reconheceu 11 peixes, 2 fabricações, 5 habilidades, 18 amizades e 1 remessa. Os cinco códigos de remessa foram identificados como peixes fora da meta de remessas; veja o diagnóstico abaixo. |
 | Outros saves, multiplayer e cobertura individual dos códigos | Pendente |
 | Exportação e restauração de backup JSON no site publicado | Aprovado conforme relato da desenvolvedora: marcações de pesca foram recuperadas e permaneceram salvas. |
 | Isolamento e persistência entre fazendas da mesma conta | Aprovado conforme relato da desenvolvedora: alterações de pesca em uma fazenda não afetaram a outra e permaneceram salvas ao retornar. |
@@ -87,3 +87,7 @@ A [execução 14](https://github.com/Rayssa-py/stardew-valley-progress-tracker/a
 ### Conflito de salvamento — 23/12/2026
 
 A [execução 15](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51332487478) foi aprovada, incluindo rejeição de versão desatualizada entre abas, redirecionamento de acesso negado e contingência offline, todos com ambiente simulado. No teste manual a desenvolvedora não observou a mensagem de conflito; ainda não se sabe se houve sobrescrita, sincronização prévia ou apenas aviso fora da área visível. Foi acrescentado um aviso fixo com exportação local e bloqueio de novas tentativas de salvamento após conflito, sem restaurar automaticamente dados. Novo teste de visibilidade e download acrescentado. A nova CI e o teste real permanecem pendentes.
+
+### Diagnóstico da importação de remessas — 23/12/2026
+
+A prévia de um save real mostrou os IDs 147 (Arenque), 702 (Esquálio), 131 (Sardinha), 142 (Carpa) e 700 (Peixe-gato-cabeçudo). Todos estão no catálogo de pesca, mas não na coleção obrigatória de remessas. A prévia agora separa e identifica os registros de venda de itens da coleção de pesca fora da meta de remessas e mantém outros códigos não reconhecidos em diagnóstico separado. A importação continua lendo capturas de `fishCaught`, não presume captura por venda nem acrescenta peixes ao total de remessas. Testes sintéticos exercitam os cinco IDs, prefixos de objeto e um ID não reconhecido. Outros saves, mods e multiplayer ainda não foram validados. Aguardam-se a CI desta versão e a nova prévia com o save real. Referências: [Collections](https://stardewvalleywiki.com/Collections), [Achievements](https://stardewvalleywiki.com/Achievements), [Object Information](https://stardewmodding.wiki.gg/wiki/Object_Information).

@@ -44,6 +44,11 @@ assert.equal(xmlResult.unknown.shipping,1);
 console.log("OK: XML sintético serializado, IDs qualificados, entregas remisturadas ignoradas e saldo de nozes.");
 
 assert.deepEqual(xmlResult.unknownIds.shipping,["(BC)24"]); // Diagnóstico local, não altera a mesclagem.
+assert.deepEqual(xmlResult.outsideShipping,[{id:"147",name:"Arenque"},{id:"702",name:"Esquálio"},{id:"131",name:"Sardinha"},{id:"142",name:"Carpa"},{id:"700",name:"Peixe-gato-cabeçudo"}]);
+const mergedXml=mergeGameSave(normalize(),xmlResult,normalize);
+assert.deepEqual(mergedXml.catalogs.shipping.selected,["Chirívia","Cenoura"]);
+assert.deepEqual(mergedXml.catalogs.fishing.selected,["Baiacu","Gobi"]); // Venda não comprova captura.
+console.log("OK: cinco códigos de pesca fora da meta de remessas, sem inflar o progresso; IDs desconhecidos permanecem separados.");
 
 import {englishItem} from "../js/catalogos-en.js";
 for(const category of ["fishing","cooking","crafting"]) for(const name of Object.values(saveCatalogs[category])) assert.ok(englishItem(category,name));

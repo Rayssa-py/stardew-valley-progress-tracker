@@ -1,4 +1,4 @@
-import {mountLaunch} from "./lancamento.js?v=20";
+import {mountLaunch} from "./lancamento.js?v=23";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
 import {mountSkills} from "./habilidades.js?v=13";

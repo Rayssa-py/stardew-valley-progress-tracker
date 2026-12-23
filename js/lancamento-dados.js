@@ -16,7 +16,7 @@ const craftNames=new Map(Object.entries(saveCatalogs.crafting).map(([id,name])=>
 for(const [key,name] of Object.entries({"Wild Seeds (Sp)":"Sementes Silvestres (Prim)","Wild Seeds (Su)":"Sementes Silvestres (Ver)","Wild Seeds (Fa)":"Sementes Silvestres (Out)","Wild Seeds (Wi)":"Sementes Silvestres (Inv)","Ancient Seeds":"Sementes Antigas"}))craftNames.set(craftKey(key),name);
 const triples=text=>{const parts=(text||"").trim().split(/\s+/);if(parts.length%3||!parts.every(p=>/^[\w() -]+$/.test(p)))return [];return Array.from({length:parts.length/3},(_,i)=>[objectId(parts[i*3]),parts[i*3+1],parts[i*3+2]].join(" "))};
 function readCollections(root,player){
- const found={shipping:[],fishing:[],cooking:[],crafting:[]},unknown={},unknownIds={};
+ const found={shipping:[],fishing:[],cooking:[],crafting:[]},unknown={},unknownIds={},outsideShipping=new Map();
  const fields={shipping:"basicShipped",fishing:"fishCaught",cooking:"recipesCooked",crafting:"craftingRecipes"};
  for(const [cat,field] of Object.entries(fields)){
   const names=new Set(),unmapped=new Set();let ignored=0;
@@ -25,7 +25,10 @@ function readCollections(root,player){
    const count=cat==="fishing"&&node?.localName==="ArrayOfInt"?number(children(node)[0]?.textContent.trim(),0,Number.MAX_SAFE_INTEGER):number(scalar(val),0,Number.MAX_SAFE_INTEGER);
    if(!id||!count)continue;
    const object=objectId(id),name=cat==="crafting"?craftNames.get(craftKey(id)):object&&Object.hasOwn(saveCatalogs[cat],object)?saveCatalogs[cat][object]:null;
-   if(name)names.add(name);else{ignored++;if(unmapped.size<50&&/^[\w .()\-]{1,100}$/.test(id))unmapped.add(id)}
+   if(name)names.add(name);
+   // Uma venda não equivale a uma captura; só a coleção de remessas define sua meta.
+   else if(cat==="shipping"&&object&&Object.hasOwn(saveCatalogs.fishing,object))outsideShipping.set(object,saveCatalogs.fishing[object]);
+   else{ignored++;if(unmapped.size<50&&/^[\w .()\-]{1,100}$/.test(id))unmapped.add(id)}
   }
   found[cat]=[...names];unknown[cat]=ignored;unknownIds[cat]=[...unmapped];
  }
@@ -62,7 +65,7 @@ function readCollections(root,player){
   actual.forEach((t,i)=>{const j=remaining.findIndex(e=>e.t===t);const slot=remaining.splice(j,1)[0];if(flags[i].textContent.trim()==="true")marked.push(slot.i)});
   deliveries[name]=marked;
  }
- return {collections:found,unknown,unknownIds,museum:[...donated],walnuts,bundles:deliveries};
+ return {collections:found,unknown,unknownIds,outsideShipping:[...outsideShipping].map(([id,name])=>({id,name})),museum:[...donated],walnuts,bundles:deliveries};
 }
 export function readGameSave(text,ids,Parser=DOMParser){
  if(text.length>30_000_000||/<!DOCTYPE|<!ENTITY/i.test(text))throw Error("Arquivo XML muito grande ou não suportado.");

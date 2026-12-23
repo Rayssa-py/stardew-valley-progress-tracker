@@ -77,6 +77,11 @@ try:
   page.locator("#progress-file").set_input_files(str(ROOT/"tests/save-fixture.xml"))
   page.locator("#import-preview").wait_for(state="visible")
   assert "Remessas: 2" in page.locator("#import-preview").inner_text()
+  assert "5 itens da coleção de pesca fora da meta de remessas" in page.locator("#import-preview").inner_text()
+  page.get_by_text("Ver itens de pesca fora da meta de remessas",exact=True).click()
+  assert page.get_by_text("Arenque (147)",exact=False).is_visible()
+  page.get_by_text("Ver códigos não reconhecidos",exact=True).click()
+  assert page.get_by_text("(BC)24",exact=True).is_visible()
   page.once("dialog",lambda d:d.accept())
   with page.expect_navigation(wait_until="load"):
    page.locator("#apply-import").click()
