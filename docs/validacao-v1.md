@@ -53,3 +53,9 @@ Use duas contas de teste A e B e quaisquer fazendas descartáveis, nunca a conta
 - O merge aumenta ou preserva marcações, não é espelho exato do jogo. Para remover dados incorretos, use controles manuais ou restaure um backup. Não compartilhe o arquivo privado.
 
 Referências factuais: [IDs 1.6](https://stardewvalleywiki.com/Modding:Migrate_to_Stardew_Valley_1.6), [receitas](https://stardewvalleywiki.com/Modding:Recipe_data), [conjuntos](https://stardewvalleywiki.com/Modding:Bundles), [IDs PT/EN](https://psverso.com.br/guias/stardew-valley-id-dos-itens/), [IDs complementares](https://nyxoo.com/wiki/stardew/item-codes/), [Stardew Checkup](https://github.com/MouseyPounds/stardew-checkup) (referência de formato XML), [clínica](https://stardewvalleywiki.com/Clinic), [moradores](https://stardewvalleywiki.com/Villagers), [Harvey](https://stardewvalleywiki.com/Harvey), [Robin](https://stardewvalleywiki.com/Robin), [Gunther](https://stardewvalleywiki.com/Gunther), [Guilda](https://stardewvalleywiki.com/Adventurer%27s_Guild).
+
+## Atualização de 23/12/2026
+
+- [Execução 9](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51327512281): sintaxe/dados e instalação do Chromium aprovados; interface falhou aguardando o painel. O mock não implementava onAuthStateChange; a correção e os testes de mensagens de autenticação ainda aguardam validação em CI.
+- DNS da Brevo: registros A ausentes às 08h29 UTC−3 em dois resolvedores públicos, presentes às 08h52; envio voltou a funcionar segundo a desenvolvedora. Não houve troca de provedor. Não comprova disponibilidade contínua.
+- Revisar o novo guia, navegação e aviso de acesso negado no site publicado. Ainda validar RLS diretamente no Supabase, cascata, acessibilidade e desempenho, tradução completa e precisão dos dados.

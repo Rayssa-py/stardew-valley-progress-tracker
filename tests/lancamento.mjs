@@ -1,5 +1,13 @@
 // Execute: node tests/lancamento.mjs
 import assert from "node:assert/strict";
+import {traduzirErro} from "../js/auth-errors.js";
+assert.match(traduzirErro({status:500,message:"Error sending confirmation email"},"cadastro"), /envio de e-mails/);
+assert.match(traduzirErro({status:500,message:"no such host"},"recuperacao"), /temporariamente/);
+assert.match(traduzirErro({status:429},"reenvio"), /Muitas tentativas/);
+assert.match(traduzirErro({code:"invalid_credentials"}), /incorretos/);
+assert.match(traduzirErro({message:"Failed to fetch"}), /internet/);
+assert.ok(!traduzirErro({status:500,message:"smtp secret example"},"cadastro").includes("secret"));
+console.log("OK: mensagens públicas de autenticação.");
 import {normalizeDay,readBackup,backupFile,mergeGameSave,readGameSave} from "../js/lancamento-dados.js";
 const xmlNode=(localName,textContent="",children=[])=>({localName,textContent,children});
 const n=xmlNode;

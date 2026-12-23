@@ -276,3 +276,12 @@ A revisão de segurança acima é uma inspeção do código, não uma auditoria 
 - [Notas para lançamento e divulgação](docs/lancamento-v1.md). A tag estável v1.0.0 será criada somente após aprovação dos testes reais.
 
 Execute `node tests/lancamento.mjs` e `node tests/importacao.mjs` com Node 24 e Python 3. Para testes do navegador simulado, consulte o roteiro.
+
+## Atualização de 23/12/2026 — preparação da versão 1.0
+
+- Falha de DNS do SMTP da Brevo: às 08h29 (UTC−3), Google e Cloudflare retornaram NOERROR sem registros A; às 08h52, ambos voltaram a resolver o host. A desenvolvedora confirmou o funcionamento do envio após a recuperação, sem mudança de credenciais. Causa interna do provedor não confirmada.
+- Mensagens de autenticação distinguem limite de requisições, problemas de rede e indisponibilidade de envio. Testes unitários adicionados.
+- GitHub Actions: Ubuntu 24.04 resolveu a instalação do Chromium; a execução 9 falhou na inicialização da interface simulada. Corrigido o mock de autenticação e explicitada a data de consulta médica no teste. A nova execução precisa confirmar a correção.
+- [Guia de boas-vindas e histórico](ajuda.html), com guia em português e inglês. A tradução integral dos catálogos e controles permanece pendente.
+- Aviso de acesso negado no seletor de fazendas, sem encerrar uma sessão autenticada quando a consulta não retorna uma fazenda; testar novamente com duas contas descartáveis.
+- RLS, cascata, acessibilidade completa, desempenho, revisão factual dos catálogos e cinco IDs de remessa desconhecidos continuam pendentes. A versão 1.0.0 ainda não foi publicada.

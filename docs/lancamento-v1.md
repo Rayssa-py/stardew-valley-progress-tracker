@@ -28,3 +28,8 @@ Site: https://rayssa-py.github.io/stardew-valley-progress-tracker/
 Código: https://github.com/Rayssa-py/stardew-valley-progress-tracker
 
 Não inclua nome real, e-mail ou outros dados pessoais na divulgação.
+
+
+## Atualização de 23/12/2026
+
+A release permanece em rascunho: o Chromium instalou no Ubuntu 24.04, porém a execução 9 falhou no painel simulado. O mock foi corrigido, sem desativar testes. Confirmar a próxima execução, segurança real do banco e demais pendências. Guia de boas-vindas bilíngue e histórico disponíveis em `ajuda.html`.

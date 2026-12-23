@@ -17,7 +17,7 @@ const user={id:"test-user",user_metadata:{nome:"Teste"}};
 const farm={id:"12345678-1234-1234-1234-123456789012",user_id:user.id,player_name:"Teste",farm_name:"Quinta de teste",farm_type:"padrao",pet:"gato",avatar:{}};
 let state=JSON.parse(sessionStorage.getItem("test-state")||"{}");
 function query(table){let row;const q={select(){return q},eq(){return q},order(){return q},update(value){row=value;return q},insert(value){row=value;return q},async maybeSingle(){if(row){sessionStorage.setItem("test-state",JSON.stringify(row.state));state=row.state}return {data:table==="farms"?farm:{state,updated_at:"2026-12-21T00:00:00Z"},error:null}},async single(){return q.maybeSingle()}};return q}
-export const supabase={auth:{getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null})},from:query};
+export const supabase={auth:{getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
 '''
 tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu"]
 try:
@@ -34,7 +34,12 @@ try:
    else: r.abort()
   page.route("**/*",route)
   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#inicio")
-  page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
+  try:
+   page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
+  except Exception:
+   print("Erros JS:", errors, "URL:", page.url)
+   if ARTIFACT: page.screenshot(path=str(Path(ARTIFACT)/"falha-inicial.png"))
+   raise
   results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
   d=results["data"]; m=results["merged"]
   assert set(d["collections"]["shipping"])=={"Chirívia","Cenoura"},d
@@ -73,6 +78,9 @@ try:
   page.locator("#villagers button", has_text="Horários e locais").first.click()
   assert page.locator("#schedule-dialog").is_visible()
   assert "Abigail" in page.locator("#schedule-title").inner_text()
+  page.locator("#schedule-season").select_option("spring")
+  page.locator("#schedule-day").fill("4")
+  page.locator("#schedule-day").dispatch_event("change")
   assert "Consulta" in page.locator("#schedule-reference").inner_text()
   page.keyboard.press("Escape")
   assert not page.locator("#schedule-dialog").is_visible()

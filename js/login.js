@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { traduzirErro } from "./auth-errors.js?v=19";
 
 
 // ========================================
@@ -72,39 +73,6 @@ function limparMensagem() {
 // ========================================
 // TRADUÇÃO DE ERROS
 // ========================================
-
-function traduzirErro(erro) {
-
-    const texto = erro.message || "";
-
-    if (texto.includes("Invalid login credentials")) {
-        return "E-mail ou senha incorretos.";
-    }
-
-    if (texto.includes("Email not confirmed")) {
-        return "Confirme seu e-mail antes de entrar.";
-    }
-
-    if (texto.includes("User already registered")) {
-        return "Este e-mail já possui uma conta.";
-    }
-
-    if (texto.includes("Password should be")) {
-        return "Escolha uma senha mais forte.";
-    }
-
-    if (texto.includes("rate limit")) {
-        return "Muitas tentativas. Aguarde alguns minutos.";
-    }
-
-    if (texto.includes("same password")) {
-        return "Escolha uma senha diferente da anterior.";
-    }
-
-    return "Não foi possível concluir a operação. Tente novamente.";
-
-}
-
 
 // ========================================
 // CONTROLE DAS TELAS
@@ -387,7 +355,7 @@ formCadastro.addEventListener("submit", async evento => {
 
     } catch (erro) {
 
-        mostrarMensagem(traduzirErro(erro), "erro");
+        mostrarMensagem(traduzirErro(erro, "cadastro"), "erro");
 
     } finally {
 
@@ -438,7 +406,7 @@ formRecuperacao.addEventListener("submit", async evento => {
 
     } catch (erro) {
 
-        mostrarMensagem(traduzirErro(erro), "erro");
+        mostrarMensagem(traduzirErro(erro, "recuperacao"), "erro");
 
     } finally {
 
@@ -537,7 +505,7 @@ formReenvio.addEventListener("submit", async evento => {
                 mostrarMensagem("Limite de envios atingido. O contador indica quando tentar novamente; o limite do servidor pode durar mais.", "erro");
             }
         } else if (!formReenvio.hidden) {
-            mostrarMensagem("Não foi possível solicitar um novo link agora. Verifique o e-mail e tente novamente mais tarde.", "erro");
+            mostrarMensagem(traduzirErro(erro, "reenvio"), "erro");
         }
     } finally {
         enviandoConfirmacao = false;

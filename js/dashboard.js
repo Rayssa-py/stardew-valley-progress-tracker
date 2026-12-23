@@ -218,7 +218,7 @@ function refresh(){
  const c=centerCount(state),f=friendshipCount(state),p=perfection(state);
  const formatted=Math.min(p<100?99.9:100,p).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
  const metrics={centro:[c,c+"/"+centerMax(state)],perfeicao:[p,formatted],amizades:[f,f+"/34"],ilha:[state.counts.walnuts,state.counts.walnuts+"/130"],pesca:[catalogTotal(state.catalogs.fishing),catalogTotal(state.catalogs.fishing)+"/72"],receitas:[catalogTotal(state.catalogs.cooking),catalogTotal(state.catalogs.cooking)+"/81"],fabricacao:[catalogTotal(state.catalogs.crafting),catalogTotal(state.catalogs.crafting)+"/149"],museu:[state.museum.length,state.museum.length+"/95"]};
- for(const [id,[value,label]] of Object.entries(metrics)){document.querySelectorAll('[data-metric="'+id+'"]').forEach(el=>el.textContent=label);document.querySelectorAll('[data-bar="'+id+'"]').forEach(el=>{if(id==="centro")el.max=centerMax(state);el.value=value;el.setAttribute("aria-label",label)})}
+ for(const [id,[value,label]] of Object.entries(metrics)){document.querySelectorAll('[data-metric="'+id+'"]').forEach(el=>el.textContent=label);document.querySelectorAll('[data-bar="'+id+'"]').forEach(el=>{if(id==="centro")el.max=centerMax(state);el.value=value;el.setAttribute("aria-label",(tabs[id]||tabs.relacionamentos)+": "+label)})}
  for(const {b,box,badge} of bundleViews){const n=bundleCount(b,state);badge.textContent=n+"/"+b.required;box.classList.toggle("complete",n===b.required)}
  for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
  for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
@@ -231,7 +231,7 @@ async function init(){
  userId=data.user.id;const meta=data.user.user_metadata||{};$("nome-jogador").textContent=meta.nome||meta.full_name||meta.name||"Fazendeiro";
  try{
   const {data:perfil,error:err}=await buscarPerfil(userId,farmId);if(err)throw err;
-  if(!perfil){location.replace(minhasFazendasURL());return}
+  if(!perfil){const dest=new URL(minhasFazendasURL());dest.searchParams.set("aviso","acesso");location.replace(dest.href);return}
   $("nome-jogador").textContent=perfil.player_name;$("farm-mini").textContent=perfil.farm_name;$("nome-fazenda-dashboard").textContent=perfil.farm_name;
   $("perfil-nome").textContent=perfil.player_name;$("perfil-tipo").textContent=tiposFazenda[perfil.farm_type]||"Fazenda";$("perfil-pet").textContent=animais[perfil.pet]||"Não escolhido";$("perfil-favorita").textContent=perfil.favorite_thing||"—";
   $("editar-fazenda").href=editFarmURL(farmId);

@@ -15,7 +15,7 @@ async function iniciar(){
  const canvas=el("canvas","farm-avatar");canvas.width=32;canvas.height=40;canvas.setAttribute("aria-hidden","true");desenharAvatar(canvas,farm.avatar,farm.pet);
  const details=el("div","farm-details");details.append(el("h2","",farm.farm_name),el("p","",farm.player_name),el("small","",(tiposFazenda[farm.farm_type]||"Fazenda")+" · "+(animais[farm.pet]||"Sem animal")),el("span","farm-open","Continuar →"));a.append(canvas,details);list.append(a);
  }
- list.hidden=rows.length===0;$("status-fazendas").hidden=true;$("nova-fazenda").href=editFarmURL(null);$("nova-fazenda").hidden=false;
+ list.hidden=rows.length===0;const denied=new URLSearchParams(location.search).get("aviso")==="acesso";$("status-fazendas").hidden=!denied;if(denied){$("status-fazendas").textContent="Você não tem acesso a essa fazenda ou ela não existe. Escolha uma das suas fazendas.";const url=new URL(location.href);url.searchParams.delete("aviso");history.replaceState(null,"",url.href)};$("nova-fazenda").href=editFarmURL(null);$("nova-fazenda").hidden=false;
  }catch(error){$("status-fazendas").textContent=mensagemPerfil(error);$("retry-fazendas").hidden=false}
 }
 $("retry-fazendas").addEventListener("click",iniciar);
