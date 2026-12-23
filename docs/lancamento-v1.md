@@ -59,4 +59,6 @@ Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma con
 - Horários: duas possibilidades de chuva para Sebastian, avisos de funcionamento de lojas e eventos. Fontes: [Sebastian](https://pt.stardewvalleywiki.com/Sebastian), [Marnie](https://stardewvalleywiki.com/Marnie%27s_Ranch), [Robin](https://stardewvalleywiki.com/Robin), [Willy](https://stardewvalleywiki.com/Willy).
 - Canais de ajuda com seis criadores e créditos vinculados ao GitHub.
 
-**Ainda não publicar v1.0.0:** terminar testes reais do novo importador e da recuperação após falha de gravação, confirmar Safari/iOS e Android, definir um canal privado de suporte do projeto (não divulgar dados pessoais), verificar política de retenção dos prestadores, revisar tradução e horários remanescentes.
+**Ainda não publicar v1.0.0:** confirmar diferentes versões/co-op e recuperação real após falha de gravação, confirmar Safari/iOS e Android, definir um canal privado de suporte do projeto (não divulgar dados pessoais), verificar política de retenção dos prestadores, revisar tradução e horários remanescentes.
+
+A [validação automatizada corrigida](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51466086905) foi aprovada e a desenvolvedora confirmou o funcionamento da atualização de importação em seu teste manual. O lançamento estável permanece condicionado às verificações específicas acima.

@@ -120,3 +120,7 @@ A desenvolvedora identificou que a ficha **Monster Musk / Almíscar de Monstro**
 7. Verifique acesso entre contas de teste, exclusão de uma conta sem afetar outra, RLS e retenção. Defina contato privado dedicado ao projeto com configuração validada, sem compartilhar dados pessoais de usuários em issues.
 
 Testes de dados locais: cobertura de perfil, RGB e PackedValue, códigos de aparência, pelagem 4, nomes de pets legados/modernos, filtragem de tartarugas, host, regressão de importação e alternativas de chuva. A CI testa criação em navegador com Supabase simulado, incluindo uma tentativa após falha na gravação do progresso. Testes reais em dispositivos e no Supabase publicado ainda necessários; não equivale a auditoria completa.
+
+### Resultado da nova importação
+
+A [execução corrigida](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51466086905) foi aprovada, incluindo criação, prévia de perfil e pets, descarte, repetição simulada após falha, 13 abas responsivas, acesso negado e contingência. A desenvolvedora relatou que a atualização funcionou em seu teste manual no site. A versão do save, plataforma e os casos específicos de co-op ou falha real de gravação não foram informados; não se presume aprovação desses cenários. O teste principal não precisa ser repetido salvo regressão.
