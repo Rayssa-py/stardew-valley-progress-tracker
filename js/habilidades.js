@@ -1,4 +1,4 @@
-import {localText} from "./idioma.js?v=27";
+import {localText} from "./idioma.js?v=28";
 export const skills=[["cultivo","Cultivo","🌱"],["pesca","Pesca","🎣"],["coleta","Coleta","🌿"],["mineracao","Mineração","⛏️"],["combate","Combate","⚔️"]];
 const bound=n=>Math.max(0,Math.min(10,Math.trunc(Number(n)||0)));
 export const skillSum=s=>skills.reduce((n,[k])=>n+bound(s.levels[k]),0);

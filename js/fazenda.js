@@ -1,4 +1,4 @@
-import {initLocale,localText,localLabel,translate,language} from "./idioma.js?v=27";
+import {initLocale,localText,localLabel,translate,language} from "./idioma.js?v=28";
 import { supabase } from "./supabase.js";
 import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar, pelagens } from "./avatar.js?v=5";
 import { buscarPerfil, salvarPerfil, mensagemPerfil, farmIdFromURL, dashboardURL, minhasFazendasURL } from "./perfil.js?v=18";

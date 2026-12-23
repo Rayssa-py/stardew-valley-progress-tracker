@@ -124,3 +124,13 @@ Testes de dados locais: cobertura de perfil, RGB e PackedValue, códigos de apar
 ### Resultado da nova importação
 
 A [execução corrigida](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51466086905) foi aprovada, incluindo criação, prévia de perfil e pets, descarte, repetição simulada após falha, 13 abas responsivas, acesso negado e contingência. A desenvolvedora relatou que a atualização funcionou em seu teste manual no site. A versão do save, plataforma e os casos específicos de co-op ou falha real de gravação não foram informados; não se presume aprovação desses cenários. O teste principal não precisa ser repetido salvo regressão.
+
+### Regressão: guias bilíngues e horários condicionais
+
+- [ ] Alternar inglês/português na Ilha, encontrar uma noz pela busca em ambos os idiomas e conferir que a marcação não mudou.
+- [ ] Abrir Recados secretos e Fragmentos do diário; conferir título, pista e busca bilíngue.
+- [ ] Em Relacionamentos, consultar Clint em uma sexta-feira sem chuva e comparar Centro restaurado / não restaurado; conferir Pam com e sem ônibus e Pierre numa quarta-feira.
+- [ ] Confirmar que os filtros não alteram dados da fazenda; verificar que consultas e festivais continuam exibindo seus avisos.
+- [ ] Conferir a CI no GitHub; o teste de navegador usa dados simulados e não substitui a confirmação no site publicado.
+
+Os testes de dados locais incluem os 67 grupos de nozes (130 nozes), os 38 recados/fragmentos e as variantes de horários acima. Ainda não é uma agenda completa; expansões, presentes e alguns controles seguem com tradução parcial.

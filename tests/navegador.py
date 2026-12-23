@@ -201,6 +201,32 @@ try:
   page.keyboard.press("Escape")
   page.locator("#museu-search").fill("")
   print("OK: conteúdo em inglês nas fichas de fabricação, pesca, receitas e museu")
+  page.evaluate("location.hash='ilha'")
+  page.locator("#ilha").wait_for(state="visible")
+  page.locator("#ilha-map button[data-region='general']").click()
+  page.locator("#ilha-search").fill("golden coconut")
+  assert page.locator("#ilha-items .walnut-row:visible").count()==1
+  assert "First golden coconut" in page.locator("#ilha-items .walnut-row:visible").inner_text()
+  page.locator("#ilha-search").fill("")
+  page.evaluate("location.hash='recados'")
+  page.locator("#recados").wait_for(state="visible")
+  page.locator("#secrets-search").fill("old photograph")
+  assert page.locator("#secrets-list .secret-card:visible").count()==1
+  assert "Old photograph" in page.locator("#secrets-list .secret-card:visible").inner_text()
+  page.locator("#secrets-list .secret-card:visible summary").click()
+  assert "visual memory of villagers" in page.locator("#secrets-list .secret-card:visible").inner_text()
+  page.locator("#secrets-search").fill("")
+  page.evaluate("location.hash='relacionamentos'")
+  page.locator("#relacionamentos").wait_for(state="visible")
+  page.locator("#villagers button",has_text="Schedules and locations").first.click()
+  page.locator("#schedule-day").fill("0")
+  page.locator("#schedule-day").dispatch_event("change")
+  assert "Usual location" in page.locator("#schedule-home").inner_text()
+  assert "Pierre's General Store" in page.locator("#schedule-home").inner_text()
+  assert page.locator("#schedule-center").is_visible()
+  page.keyboard.press("Escape")
+  print("OK: inglês e busca nas nozes, recados e horários.")
+
   assert page.locator("#pesca-items input[aria-label='Caught: Pufferfish']").count()==1
   page.locator("#nav-language").select_option("pt")
   assert page.locator("#perfil h1").inner_text()=="Meu perfil"

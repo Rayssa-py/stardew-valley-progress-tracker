@@ -112,3 +112,25 @@ const rainySeb=resolveSchedule("Sebastian",{season:"spring",weekday:"wed",weathe
 assert.match(resolveSchedule("Willy",{weekday:"sat",weather:"rain"}).note,/peixaria/);
 assert.match(resolveSchedule("Marnie",{weekday:"mon"}).note,/Rancho/);
 console.log("OK: alternativas de chuva e exceções de lojas.");
+
+import {walnuts,islandRegions,walnutMethods} from "../js/ilha-dados.js";
+import {secretNotes,journalScraps} from "../js/segredos-dados.js";
+import {contentEN} from "../js/idioma-conteudo.js";
+for(const w of walnuts)for(const value of [w.title,w.where,w.zone])assert.ok(Object.hasOwn(contentEN,value),value);
+for(const r of islandRegions)assert.ok(Object.hasOwn(contentEN,r.name),r.name);
+for(const m of Object.values(walnutMethods))assert.ok(Object.hasOwn(contentEN,m.name),m.name);
+for(const n of [...secretNotes,...journalScraps])for(const value of [n.title,n.hint,n.area])assert.ok(Object.hasOwn(contentEN,value),value);
+assert.equal(walnuts.length,67);
+assert.equal(walnuts.reduce((total,w)=>total+w.max,0),130);
+assert.equal(secretNotes.length+journalScraps.length,38);
+assert.match(resolveSchedule("Clint",{weekday:"fri",center:"yes"}).route,/caldeira/);
+assert.doesNotMatch(resolveSchedule("Clint",{weekday:"fri",center:"no"}).route,/caldeira/);
+assert.match(resolveSchedule("Clint",{weekday:"fri"}).alternatives[0],/caldeira/);
+assert.match(resolveSchedule("Clint",{season:"winter",day:16,center:"yes"}).label,/Consulta/);
+assert.match(resolveSchedule("Pam",{bus:"yes"}).route,/10:00 Ponto de ônibus/);
+assert.doesNotMatch(resolveSchedule("Pam",{bus:"no"}).route,/10:00 Ponto de ônibus/);
+assert.match(resolveSchedule("Pierre",{weekday:"wed",center:"yes"}).note,/09:00 às 17:00/);
+assert.match(resolveSchedule("Leah",{weekday:"mon"}).route,/11:00 Armazém/);
+assert.match(resolveSchedule("Leah",{weather:"rain"}).route,/16:00 Sai para o Saloon/);
+assert.match(resolveSchedule("Shane",{weekday:"thu",joja:"closed"}).route,/09:00 Cozinha/);
+console.log("OK: traduções das 67 fontes, 38 recados/fragmentos e condições de horários.");

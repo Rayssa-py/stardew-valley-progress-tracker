@@ -1,4 +1,4 @@
-import {initLocale,localText} from "./idioma.js?v=27";
+import {initLocale,localText} from "./idioma.js?v=28";
 import {supabase} from "./supabase.js";
 import {listarFazendas,mensagemPerfil,tiposFazenda,animais,dashboardURL,editFarmURL} from "./perfil.js?v=18";
 import {desenharAvatar} from "./avatar.js?v=5";

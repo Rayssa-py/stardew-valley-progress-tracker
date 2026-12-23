@@ -1,3 +1,4 @@
+import {contentEN} from "./idioma-conteudo.js?v=1";
 // Localização de textos de interface; nomes/saves dos jogadores não são traduzidos.
 const en={
  "Duas rotinas possíveis em dia chuvoso; confirme no jogo":"Two possible rainy-day schedules; check in-game",
@@ -450,15 +451,22 @@ let current="pt";
 export function language(){try{const v=localStorage.getItem(key);if(v==="en"||v==="pt")return v}catch{}return current}
 export function chooseLanguage(value){current=value==="en"?"en":"pt";try{localStorage.setItem(key,current)}catch{}return current}
 export function translate(text,lang=language()){
- if(lang!=="en")return text;
+ if(lang!=="en"||typeof text!=="string")return text;
+ if(Object.hasOwn(contentEN,text))return contentEN[text];
  if(Object.hasOwn(en,text))return en[text];
+ const numbered=/^(\d+\. )(.*)$/.exec(text);if(numbered)return numbered[1]+translate(numbered[2],lang);
+ if(text.includes(" · "))return text.split(" · ").map(part=>translate(part,lang)).join(" · ");
+ const walnutCount=/^(.+): (\d+) de (\d+) nozes$/.exec(text);if(walnutCount)return translate(walnutCount[1],lang)+": "+walnutCount[2]+" of "+walnutCount[3]+" walnuts";
+ const walnutLabel=/^(Nozes obtidas|Ponto \d+): (.+)$/.exec(text);if(walnutLabel)return (walnutLabel[1]==="Nozes obtidas"?"Walnuts collected":walnutLabel[1].replace("Ponto","Marker"))+": "+translate(walnutLabel[2],lang);
+ const noteNumber=/^(Recado secreto|Fragmento do diário) (\d+)$/.exec(text);if(noteNumber)return translate(noteNumber[1],lang)+" "+noteNumber[2];
+ const quantities=[[/^(\d+) localizadas de 130$/,"$1 located out of 130"],[/^(\d+)\/(\d+) nozes$/,"$1/$2 walnuts"],[/^(\d+) de (\d+) encontrados$/,"$1 of $2 found"],[/^(\d+) de (\d+) pistas com objetivo concluídas$/,"$1 of $2 actionable clues solved"],[/^(\d+) nozes da contagem antiga ainda não identificadas\. Ao marcar as fontes corretas, o saldo diminui sem duplicar a contagem\.$/,"$1 legacy walnuts remain unidentified. Marking the correct sources reduces this balance without double counting."]];for(const [pattern,replacement] of quantities)if(pattern.test(text))return text.replace(pattern,replacement);
  const resend=/^Reenviar em (\d+)s$/.exec(text);if(resend)return "Resend in "+resend[1]+"s";
  const goal=/^Meta: (\d+) corações$/.exec(text);if(goal)return "Goal: "+goal[1]+" hearts";
  const level=/^Nível (\d+)$/.exec(text);if(level)return "Level "+level[1];
  const choose=/^Escolha (\d+) de (\d+) entregas$/.exec(text);if(choose)return "Choose "+choose[1]+" of "+choose[2]+" items";
  const countOf=/^(\d+) de (\d+)$/.exec(text);if(countOf)return countOf[1]+" of "+countOf[2];
  const weight=/^(\d+)% da perfeição( · exige todas as metas)?$/.exec(text);if(weight)return weight[1]+"% of perfection"+(weight[2]?" · all goals required":"");
- const icon=/^([^\p{L}\d ]+(?:\uFE0F)?) (.+)$/u.exec(text);if(icon&&Object.hasOwn(en,icon[2]))return icon[1]+" "+en[icon[2]];
+ const icon=/^([^\p{L}\d ]+(?:\uFE0F)?) (.+)$/u.exec(text);if(icon)return icon[1]+" "+translate(icon[2],lang);
  const tone=/^Tom (\d+)$/.exec(text);if(tone)return "Tone "+tone[1];
  const count=/^(\d+) resultado\(s\)$/.exec(text);if(count)return count[1]+" result(s)";
  return text;

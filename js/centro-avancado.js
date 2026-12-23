@@ -1,4 +1,4 @@
-import {localText} from "./idioma.js?v=27";
+import {localText} from "./idioma.js?v=28";
 import {chosenItems,remixDone,lost,joja,rewards} from "./centro-dados.js?v=13";
 import {remixRooms} from "./progresso-dados.js?v=17";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { traduzirErro } from "./auth-errors.js?v=19";
-import {initLocale,localText,localLabel,sourceText} from "./idioma.js?v=27";
+import {initLocale,localText,localLabel,sourceText} from "./idioma.js?v=28";
 initLocale();
 
 
