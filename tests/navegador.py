@@ -49,7 +49,7 @@ try:
     r.fulfill(content_type="application/javascript", body=mock)
    elif r.request.url.startswith(base): r.continue_()
    else: r.abort()
-  page.route("**/*",route)
+  page.context.route("**/*",route)
   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#inicio")
   try:
    page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
