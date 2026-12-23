@@ -15,8 +15,25 @@ base = f"http://127.0.0.1:{server.server_port}"
 mock = '''
 const user={id:"test-user",user_metadata:{nome:"Teste"}};
 const farm={id:"12345678-1234-1234-1234-123456789012",user_id:user.id,player_name:"Teste",farm_name:"Quinta de teste",farm_type:"padrao",pet:"gato",avatar:{}};
-let state=JSON.parse(sessionStorage.getItem("test-state")||"{}");
-function query(table){let row;const q={select(){return q},eq(){return q},order(){return q},update(value){row=value;return q},insert(value){row=value;return q},async maybeSingle(){if(row){sessionStorage.setItem("test-state",JSON.stringify(row.state));state=row.state}return {data:table==="farms"?farm:{state,updated_at:"2026-12-21T00:00:00Z"},error:null}},async single(){return q.maybeSingle()}};return q}
+const storageKey="test-server-progress";
+function query(table){
+ let row=null,operation="read";const filters={};
+ const result=()=>{
+  if(table==="farms"){
+   const found=Object.entries(filters).every(([k,v])=>farm[k]===v);
+   return {data:found?farm:null,error:null};
+  }
+  if(table!=="farm_save_progress")return {data:null,error:{code:"TEST_UNSUPPORTED"}};
+  let record=JSON.parse(localStorage.getItem(storageKey)||"null")||{state:{},updated_at:"2026-12-21T00:00:00Z",farm_id:farm.id,user_id:user.id};
+  if(operation==="insert")return {data:null,error:{code:"23505"}};
+  if(!Object.entries(filters).every(([k,v])=>record[k]===v))return {data:null,error:null};
+  if(operation==="update"){record={...record,...row};localStorage.setItem(storageKey,JSON.stringify(record))}
+  return {data:record,error:null};
+ };
+ const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},update(v){row=v;operation="update";return q},insert(v){row=v;operation="insert";return q},
+ async maybeSingle(){return result()},async single(){return result()},then(resolve,reject){const r=result();return Promise.resolve(table==="farms"?{data:r.data?[r.data]:[],error:r.error}:r).then(resolve,reject)}};
+ return q;
+}
 export const supabase={auth:{getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
 '''
 tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu"]
@@ -42,6 +59,7 @@ try:
    raise
   page.locator("#nav-language").select_option("en")
   assert page.locator("#perfil h1").inner_text()=="My profile"
+  assert page.locator("#pesca-items [data-pt='Baiacu']").inner_text()=="Pufferfish"
   page.locator("#nav-language").select_option("pt")
   assert page.locator("#perfil h1").inner_text()=="Meu perfil"
   results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
@@ -62,7 +80,7 @@ try:
   with page.expect_navigation(wait_until="load"):
    page.locator("#apply-import").click()
   page.locator("#painel-dashboard").wait_for(state="visible")
-  state=page.evaluate("JSON.parse(sessionStorage.getItem('test-state'))")
+  state=page.evaluate("JSON.parse(localStorage.getItem('test-server-progress')).state")
   assert state["catalogs"]["shipping"]["selected"]==["Chirívia","Cenoura"]
   print("OK: DOMParser real, prévia e confirmação com persistência simulada")
   if ARTIFACT: page.screenshot(path=str(Path(ARTIFACT)/"perfil.png"),full_page=False)
@@ -93,6 +111,43 @@ try:
   page.keyboard.press("Escape")
   assert not errors, errors
   print("OK: rotinas, diálogo por teclado e ausência de erros JS")
+  # Duas abas compartilham o estado simulado e a condição de versão do servidor.
+  page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#pesca")
+  page.locator("#painel-dashboard").wait_for(state="visible")
+  other=page.context.new_page()
+  other.on("pageerror",lambda e:errors.append(str(e)))
+  other.goto(page.url)
+  other.locator("#painel-dashboard").wait_for(state="visible")
+  page.get_by_role("checkbox",name="Capturado: Anchova",exact=True).check()
+  page.wait_for_function("document.getElementById('save-status').textContent.includes('Progresso salvo')")
+  other.get_by_role("checkbox",name="Capturado: Atum",exact=True).check()
+  other.wait_for_function("document.getElementById('save-status').textContent.includes('Conflito')")
+  saved=page.evaluate("JSON.parse(localStorage.getItem('test-server-progress')).state.catalogs.fishing.selected")
+  assert "Anchova" in saved and "Atum" not in saved,saved
+  other.on("dialog",lambda d:d.accept())
+  other.close()
+  print("OK: conflito entre abas, versão antiga não sobrescreve o progresso")
+  page.goto(base+"/pages/dashboard.html?farm=87654321-1234-1234-1234-123456789012#inicio")
+  page.wait_for_url("**/pages/fazendas.html*")
+  page.locator("#status-fazendas").wait_for(state="visible")
+  assert "não tem acesso" in page.locator("#status-fazendas").inner_text()
+  assert page.locator(".farm-option").count()==1
+  print("OK: acesso negado no mock, retorno ao seletor sem logout")
+  assert not errors,errors
+  # Testa o service worker local, sem autenticação e sem dados reais.
+  offline=browser.new_context(service_workers="allow")
+  op=offline.new_page()
+  op.goto(base+"/offline.html")
+  op.evaluate("async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready}")
+  op.wait_for_function("!!navigator.serviceWorker.controller")
+  offline.set_offline(True)
+  op.goto(base+"/pages/dashboard.html",wait_until="domcontentloaded")
+  assert op.locator("h1").inner_text()=="Sem conexão"
+  assert op.locator("#painel-dashboard").count()==0
+  offline.set_offline(False)
+  op.goto(base+"/offline.html")
+  offline.close()
+  print("OK: página pública de contingência offline, sem dashboard privado")
   browser.close()
 finally:
  server.shutdown()

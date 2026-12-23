@@ -44,3 +44,9 @@ assert.equal(xmlResult.unknown.shipping,1);
 console.log("OK: XML sintético serializado, IDs qualificados, entregas remisturadas ignoradas e saldo de nozes.");
 
 assert.deepEqual(xmlResult.unknownIds.shipping,["(BC)24"]); // Diagnóstico local, não altera a mesclagem.
+
+import {englishItem} from "../js/catalogos-en.js";
+for(const category of ["fishing","cooking","crafting"]) for(const name of Object.values(saveCatalogs[category])) assert.ok(englishItem(category,name));
+assert.equal(englishItem("fishing","Baiacu"),"Pufferfish");
+assert.equal(englishItem("cooking","Ovo Frito"),"Fried Egg");
+assert.equal(englishItem("crafting","Baú"),"Chest");

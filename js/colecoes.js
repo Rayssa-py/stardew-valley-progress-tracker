@@ -1,7 +1,8 @@
 import {craftGuide,craftOrigins,museumItems,seasons} from "./colecoes-dados.js?v=12";
 import {fishGuide,ingredientOrigins,guideMatch,fold} from "./guias-dados.js?v=11";
 import {catalogTotal,toggleCatalog} from "./catalogos.js?v=9";
-import {pixelItem,genericPortrait} from "./pixel-icons.js?v=9";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=20";
+import {englishItem,bilingualLabel} from "./catalogos-en.js?v=21";
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const art=(name,group)=>{const box=el("span","guide-thumb");box.setAttribute("aria-hidden","true");box.append(pixelItem(name,group));return box};
@@ -11,7 +12,7 @@ const museumByName=Object.fromEntries(museumItems.map(m=>[m.name,m]));
 export function mountCollections({state,ready,onChange,openGuide,openGifts}){
  let craftRows=[],museumRows=[],activeSeason="Primavera",activeDay=1,detailStack=[];
  const detail=$("collection-dialog");
- function dialogTitle(name,group){$("collection-title").textContent=name;$("collection-icon").replaceChildren(art(name,group));$("collection-body").replaceChildren();$("collection-back").hidden=detailStack.length===0;}
+ function dialogTitle(name,group){$("collection-title").removeAttribute("data-en");$("collection-title").removeAttribute("data-pt");$("collection-title").textContent=name;bilingualLabel($("collection-title"),group,name);$("collection-icon").replaceChildren(art(name,group));$("collection-body").replaceChildren();$("collection-back").hidden=detailStack.length===0;}
  function showDialog(){if(!detail.open)detail.showModal();else $("collection-title").focus()}
  function recipeType(unlock){if(/maestria/i.test(unlock))return "maestria";if(/nível/i.test(unlock))return "habilidade";if(/pedido especial|missão|carta|correio|evento|corações|doar|coleção/i.test(unlock))return "missao";if(/início/i.test(unlock))return "inicio";return "outro"}
  function materialSource(name){const match=guideMatch(name);const museum=museumByName[name];if(match?.kind==="fishing"){const f=fishGuide[match.name];return f.place+" · "+f.time+" · "+f.seasons.join(", ")+" · "+f.weather+(f.note?". "+f.note:"")}if(museum)return museum.where;if(craftGuide[name])return "Fabrique este item primeiro.";return craftOrigins[name]||ingredientOrigins[name]||"Consulte a ficha na Wiki."}
@@ -37,7 +38,7 @@ export function mountCollections({state,ready,onChange,openGuide,openGifts}){
  showDialog();
  }
  $("collection-close").addEventListener("click",()=>detail.close());$("collection-back").addEventListener("click",()=>{if(detailStack.length){current=detailStack.pop();renderDetail()}});detail.addEventListener("close",()=>{current=null;detailStack=[]});
- function card(name,group,meta,chips,checkText,callback,openDetail){const box=el("article","guide-card"),head=el("div","guide-head"),title=el("button","guide-title",name);title.type="button";title.addEventListener("click",openDetail);head.append(art(name,group),title);box.append(head,el("p","guide-meta",meta));
+ function card(name,group,meta,chips,checkText,callback,openDetail){const box=el("article","guide-card"),head=el("div","guide-head"),title=el("button","guide-title",name);title.type="button";bilingualLabel(title,group,name);title.addEventListener("click",openDetail);head.append(art(name,group),title);box.append(head,el("p","guide-meta",meta));
  const tags=el("div","guide-chips");chips.forEach(s=>tags.append(el("span","",s)));box.append(tags);
  const actions=el("div","guide-actions"),details=el("button","secondary","Ver detalhes");details.type="button";details.addEventListener("click",openDetail);const label=el("label","guide-check"),input=el("input");input.type="checkbox";input.disabled=!ready;input.setAttribute("aria-label",checkText+": "+name);input.addEventListener("change",()=>callback(input.checked));label.append(input,checkText);actions.append(details,label);box.append(actions);return {box,input};}
  for(const category of [...new Set(Object.values(craftGuide).map(c=>c.category))].sort((a,b)=>a.localeCompare(b,"pt-BR")))selectOption($("fabricacao-category"),category,category);
@@ -48,7 +49,7 @@ export function mountCollections({state,ready,onChange,openGuide,openGifts}){
  function refresh(){
  const selected=state.catalogs.crafting.selected,total=catalogTotal(craftEntry);$("fabricacao-total").textContent=total+"/149";$("fabricacao-bar").value=total;$("fabricacao-legacy").hidden=craftEntry.unassigned===0;$("fabricacao-legacy-text").textContent=craftEntry.unassigned+" itens da contagem antiga ainda sem identificação. Marcar uma receita correta reduz esse saldo.";
  let shown=0;const query=fold($("fabricacao-search").value.trim()),category=$("fabricacao-category").value,unlock=$("fabricacao-unlock").value,status=$("fabricacao-status").value;
- for(const {name,c,box,input} of craftRows){const done=selected.includes(name);input.checked=done;box.classList.toggle("complete",done);box.hidden=!(fold(name+" "+c.materials.map(m=>m[0]).join(" ")+" "+c.unlock).includes(query)&&(!category||c.category===category)&&(!unlock||recipeType(c.unlock)===unlock)&&(status==="all"||(status==="done"?done:!done)));if(!box.hidden)shown++}
+ for(const {name,c,box,input} of craftRows){const done=selected.includes(name);input.checked=done;box.classList.toggle("complete",done);box.hidden=!(fold(name+" "+englishItem("crafting",name)+" "+c.materials.map(m=>m[0]).join(" ")+" "+c.unlock).includes(query)&&(!category||c.category===category)&&(!unlock||recipeType(c.unlock)===unlock)&&(status==="all"||(status==="done"?done:!done)));if(!box.hidden)shown++}
  $("fabricacao-result").textContent=shown+" resultado(s)";$("fabricacao-empty").hidden=shown>0;
  const donated=new Set(state.museum),artifacts=museumItems.filter(m=>m.category==="Artefato"&&donated.has(m.name)).length,mineral=donated.size-artifacts;
  $("museum-artifacts").textContent=artifacts+"/42";$("museum-minerals").textContent=mineral+"/53";$("museu-total").textContent=donated.size+"/95";$("museu-bar").value=donated.size;

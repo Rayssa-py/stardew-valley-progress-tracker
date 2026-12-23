@@ -7,8 +7,8 @@ import {mountSchedules} from "./rotinas-dados.js?v=18";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
-import {mountCollections} from "./colecoes.js?v=17";
-import {mountGuides} from "./guias.js?v=11";
+import {mountCollections} from "./colecoes.js?v=21";
+import {mountGuides} from "./guias.js?v=21";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
@@ -241,7 +241,7 @@ async function init(){
    state=normalize(row?.state);serverUpdatedAt=row?.updated_at??null;ready=true;status("✓ Progresso sincronizado");
   }catch(e){status("Progresso indisponível");notice(["PGRST205","42P01"].includes(e?.code)?"O banco de progresso ainda precisa da nova migração do Supabase. Por enquanto, as listas estão disponíveis apenas para consulta.":"Não foi possível carregar seu progresso. Atualize a página para tentar novamente. Os controles estão bloqueados para evitar perda de dados.")}
  }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
- guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});launchUI=mountLaunch({state,ready,onChange:changed,normalize,villagers,activeBundles:()=>state.center.mode==="standard"?bundles.filter(b=>bundleCount(b,state)<b.required).flatMap(b=>b.items.filter((_,i)=>!state.bundles[b.id].includes(i))):[],guide:guideUI,replaceProgress,deleteAccount,perfection,calendar:collectionsUI});refresh();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
+ guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});launchUI=mountLaunch({state,ready,onChange:changed,normalize,villagers,activeBundles:()=>state.center.mode==="standard"?bundles.filter(b=>bundleCount(b,state)<b.required).flatMap(b=>b.items.filter((_,i)=>!state.bundles[b.id].includes(i))):[],guide:guideUI,replaceProgress,deleteAccount,perfection,calendar:collectionsUI});refresh();translateNav();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
 }
 $("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm("Progresso pendente não salvo. Trocar de fazenda mesmo assim?"))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
 $("btn-sair").addEventListener("click",async()=>{
