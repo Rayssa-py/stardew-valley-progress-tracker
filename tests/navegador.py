@@ -34,7 +34,7 @@ function query(table){
  async maybeSingle(){return result()},async single(){return result()},then(resolve,reject){const r=result();return Promise.resolve(table==="farms"?{data:r.data?[r.data]:[],error:r.error}:r).then(resolve,reject)}};
  return q;
 }
-export const supabase={auth:{getUser:async()=>({data:{user},error:null}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
+export const supabase={auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:null},error:null}),signInWithPassword:async()=>({error:{code:'invalid_credentials'}}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
 '''
 tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu"]
 try:
@@ -51,6 +51,42 @@ try:
    elif r.request.url.startswith(base): r.continue_()
    else: r.abort()
   page.context.route("**/*",route)
+  # Localização das telas reais com autenticação simulada; não envia credenciais.
+  page.goto(base+"/index.html")
+  page.locator("#site-language").select_option("en")
+  assert page.locator("#aba-entrar").inner_text()=="Sign in"
+  assert page.locator("#form-login h2").inner_text()=="Welcome, farmer!"
+  assert page.locator("#senha").get_attribute("placeholder")=="Your password"
+  page.locator("#email").fill("fictitious@example.invalid")
+  page.locator("#senha").fill("not-a-real-password")
+  page.locator("[data-alvo=senha]").click()
+  assert page.locator("[data-alvo=senha]").get_attribute("aria-pressed")=="true"
+  assert page.locator("[data-alvo=senha]").get_attribute("aria-label")=="Hide password"
+  page.locator("#form-login button[type=submit]").click()
+  page.get_by_text("Incorrect email or password.",exact=True).wait_for()
+  page.locator("#site-language").select_option("pt")
+  assert page.locator("#mensagem").inner_text()=="E-mail ou senha incorretos."
+  assert page.locator("#email").input_value()=="fictitious@example.invalid"
+  page.locator("#site-language").select_option("en")
+  page.locator("#aba-cadastrar").click()
+  assert page.locator("#aba-cadastrar").get_attribute("aria-pressed")=="true"
+  assert page.locator("#texto-google").inner_text()=="Sign up with Google"
+  page.goto(base+"/pages/fazendas.html")
+  page.locator(".farm-option").first.wait_for()
+  assert page.locator("h1").inner_text()=="My farms"
+  assert page.locator(".farm-option h2").inner_text()=="Quinta de teste"
+  assert "Standard · Cat" in page.locator(".farm-option small").inner_text()
+  page.goto(base+"/pages/fazenda.html")
+  page.locator("#form-fazenda").wait_for(state="visible")
+  assert page.locator("#titulo-criacao").inner_text()=="Create a new farm"
+  assert page.locator("#animal-favorito option[value=gato]").inner_text()=="Cat"
+  page.locator("#nome-fazendeiro").fill("Gato")
+  assert page.locator("#nome-preview").inner_text()=="Gato"
+  page.locator("#site-language").select_option("pt")
+  assert page.locator("#nome-fazendeiro").input_value()=="Gato"
+  assert page.locator("#nome-preview").inner_text()=="Gato"
+  assert page.locator("#titulo-criacao").inner_text()=="Crie uma nova fazenda"
+  print("OK: login, seleção de idioma persistente, editor, nomes do jogador preservados e rótulos acessíveis")
   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#inicio")
   try:
    page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
@@ -60,7 +96,10 @@ try:
    raise
   page.locator("#nav-language").select_option("en")
   assert page.locator("#perfil h1").inner_text()=="My profile"
+  assert page.locator("#save-status").inner_text()=="✓ Progress synchronized"
   assert page.locator("#pesca-items [data-pt='Baiacu']").inner_text()=="Pufferfish"
+  assert page.locator("#museu-items [data-pt='Pergaminho dos Anões I']").inner_text()=="Dwarf Scroll I"
+  assert page.locator("#pesca-items input[aria-label='Caught: Pufferfish']").count()==1
   page.locator("#nav-language").select_option("pt")
   assert page.locator("#perfil h1").inner_text()=="Meu perfil"
   results=page.evaluate("""async()=>{const {readGameSave,mergeGameSave}=await import('/js/lancamento-dados.js');const {normalize}=await import('/js/progresso-dados.js');const text=await(await fetch('/tests/save-fixture.xml')).text();const data=readGameSave(text,['Abigail']);const merged=mergeGameSave(normalize(),data,normalize);let invalid=false;try{readGameSave('<SaveGame><player>',[])}catch{invalid=true}return {data,merged,invalid}}""")
@@ -116,7 +155,18 @@ try:
   assert "Passarinha" in page.locator("#schedule-title").inner_text()
   page.keyboard.press("Escape")
   assert not errors, errors
-  print("OK: rotinas, diálogo por teclado e ausência de erros JS")
+  page.set_viewport_size({"width":360,"height":850})
+  page.locator("#mobile-menu").click()
+  page.locator("[data-tab=inicio]").focus()
+  page.keyboard.press("Escape")
+  assert page.locator("#mobile-menu").get_attribute("aria-expanded")=="false"
+  assert page.locator("#mobile-menu").evaluate("(el)=>document.activeElement===el")
+  page.locator("#mobile-menu").click()
+  page.locator("[data-tab=pesca]").click()
+  page.locator("#pesca").wait_for(state="visible")
+  page.wait_for_function("document.activeElement.id==='main-content'")
+  page.set_viewport_size({"width":1280,"height":850})
+  print("OK: rotinas, navegação mobile por teclado, foco e ausência de erros JS")
   # Duas abas compartilham o estado simulado e a condição de versão do servidor.
   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#pesca")
   page.locator("#painel-dashboard").wait_for(state="visible")

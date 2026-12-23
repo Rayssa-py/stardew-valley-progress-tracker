@@ -26,3 +26,20 @@ assert.deepEqual(merged.notes.secret,[1,13]);assert.deepEqual(merged.notes.solve
 assert.deepEqual(readBackup(JSON.stringify(backupFile(state)),clone),state);assert.throws(()=>readBackup('{"state":{}}',clone));assert.equal(normalizeDay({day:99,year:0,season:"?"}).day,28);
 console.log("OK: XML sintético, proteção de dados legados, backup e calendário.");
 
+
+import {translate} from "../js/idioma.js";
+assert.equal(translate("Entrar","en"),"Sign in");
+assert.equal(translate(traduzirErro({code:"invalid_credentials"}),"en"),"Incorrect email or password.");
+assert.equal(translate("Reenviar em 42s","en"),"Resend in 42s");
+assert.equal(translate("Tom 3","en"),"Tone 3");
+assert.equal(translate("Entrar","pt"),"Entrar");
+assert.equal(translate("nome de usuário arbitrário","en"),"nome de usuário arbitrário");
+console.log("OK: localização de autenticação, opções e contadores.");
+import {rasterRuns,renderItemPixels,renderPortraitPixels} from "../js/pixel-icons.js";
+for(const data of [renderItemPixels("Chirívia","shipping"),renderItemPixels("Atum","fishing"),renderPortraitPixels("Abigail")]){
+ const runs=[...rasterRuns(data.pixels,data.size)],output=Array(data.size*data.size).fill(null);
+ for(const {x,y,width,color} of runs)for(let i=x;i<x+width;i++)output[y*data.size+i]=color;
+ assert.deepEqual(output,data.pixels.map(x=>x||null));
+ assert.ok(runs.length<data.pixels.filter(Boolean).length);
+ console.log("OK: raster idêntico; "+data.pixels.filter(Boolean).length+" pixels opacos em "+runs.length+" chamadas de desenho.");
+}

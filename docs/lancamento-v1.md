@@ -42,3 +42,10 @@ CI: execuções 10 e 11 aprovadas. Auditoria SQL no projeto publicado: RLS e pol
 ### Exclusão em cascata — resultado confirmado
 
 Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma conta descartável no Supabase publicado. Contagens antes/depois: auth.users 1→0, farms 1→0, farm_save_progress 1→0, farm_profiles 0→0, farm_progress 0→0. Exclusão de conta, fazenda e progresso atuais aprovada nesse cenário; tabelas legadas estavam vazias, portanto a remoção de linhas legadas não foi exercitada. Não foram registrados identificadores nem e-mails. Isolamento entre contas e conflito de gravação no banco real ainda precisam de validação específica.
+
+### Preparação atualizada
+
+- CI da correção de remessas aprovada (execução 51449813021); os cinco códigos apresentados pela desenvolvedora são nomes de peixes fora da meta de remessas. Falta confirmar a nova prévia publicada.
+- Após a correção do aviso de conflito, houve confirmação manual de funcionamento. A exclusão foi validada no cenário de conta descartável e o acesso de outra conta foi bloqueado na interface. A auditoria de RLS não equivale a certificação de segurança.
+- Login e telas de fazenda disponíveis em português e inglês; o painel continua parcialmente traduzido. Melhoria de foco por teclado e renderização de miniaturas, modelos de issues e [página de suporte](../suporte.html).
+- Antes da versão estável: revisar resultado da nova CI, testar idioma e importação no site publicado, definir canal privado sem expor contato pessoal, revisar retenção e limites, acessibilidade e desempenho em dispositivo real. Não criar tag ou anunciar versão estável antes dessas verificações.

@@ -1,7 +1,9 @@
+import {initLocale,localText,localLabel} from "./idioma.js?v=24";
 import { supabase } from "./supabase.js";
 import { opcoes, normalizarAvatar, sortearAvatar, desenharAvatar, pelagens } from "./avatar.js?v=4";
 import { buscarPerfil, salvarPerfil, mensagemPerfil, farmIdFromURL, dashboardURL, minhasFazendasURL } from "./perfil.js?v=17";
 
+initLocale();
 const $=id=>document.getElementById(id);
 const form=$("form-fazenda"),status=$("estado-criacao"),salvar=$("salvar-fazenda"),sair=$("sair-criacao");
 const urlLogin=new URL("../index.html",location.href).href;
@@ -11,17 +13,19 @@ const nomes={pele:"Tom de pele",cabelo:"Penteado",camisa:"Modelo da roupa",calca
 const nomesCores=["Terracota","Dourado","Verde","Azul","Lilás","Rosa","Creme","Cinza"];
 
 function mensagem(texto,tipo="info"){
-    status.textContent=texto;status.className="mensagem "+tipo;status.hidden=false;
+    localText(status,texto);status.className="mensagem "+tipo;status.hidden=false;
+}
+function atualizarNomes(){
+    for(const [target,input,fallback] of [["nome-preview","nome-fazendeiro","Seu fazendeiro"],["fazenda-preview","nome-fazenda","Sua fazenda"]]){const el=$(target),name=$(input).value.trim();if(name){delete el.dataset.localeText;el.removeAttribute("lang");el.textContent=name}else localText(el,fallback)}
 }
 function atualizarPreview(){
     for(const k of Object.keys(opcoes))$(k).value=String(avatar[k]);
     for(const campo of document.querySelectorAll("[data-avatar-cor]"))campo.value=avatar[campo.id];
-    $("nome-preview").textContent=$("nome-fazendeiro").value.trim()||"Seu fazendeiro";
-    $("fazenda-preview").textContent=$("nome-fazenda").value.trim()||"Sua fazenda";
+    atualizarNomes();
     const pet=$("animal-favorito").value;
     atualizarPelagens(pet);
     const preview=$("avatar-preview");
-    preview.setAttribute("aria-label",pet==="gato"?"Prévia do avatar com gato":pet==="cachorro"?"Prévia do avatar com cachorro":"Prévia do avatar");
+    localLabel(preview,pet==="gato"?"Prévia do avatar com gato":pet==="cachorro"?"Prévia do avatar com cachorro":"Prévia do avatar");
     desenharAvatar(preview,avatar,pet);
     atualizarGaleria();
 }
@@ -35,7 +39,7 @@ function atualizarPelagens(pet){
         select.dataset.pet=pet;
         pelagens[pet].forEach((nome,i)=>{
             const option=document.createElement("option");
-            option.value=String(i);option.textContent=nome;select.append(option);
+            option.value=String(i);localText(option,nome);select.append(option);
         });
     }
     select.value=String(avatar.petVariant);
@@ -58,7 +62,7 @@ function atualizarGaleria(){
             botao.type="button";botao.className="galeria-item";botao.dataset.indice=String(i);
             const canvas=document.createElement("canvas");canvas.width=32;canvas.height=40;
             canvas.setAttribute("aria-hidden","true");
-            const label=document.createElement("span");label.textContent=nome;
+            const label=document.createElement("span");localText(label,nome);
             botao.append(canvas,label);
             botao.addEventListener("click",()=>{avatar[categoria]=i;atualizarPreview()});
             galeria.append(botao);
@@ -74,11 +78,11 @@ $("categoria-galeria").addEventListener("change",atualizarGaleria);
 
 for(const [k,lista] of Object.entries(opcoes)){
     const box=document.createElement("div");box.className="campo";
-    const label=document.createElement("label");label.htmlFor=k;label.textContent=nomes[k];
+    const label=document.createElement("label");label.htmlFor=k;localText(label,nomes[k]);
     const select=document.createElement("select");select.id=k;
     lista.forEach((v,i)=>{
         const option=document.createElement("option");option.value=String(i);
-        option.textContent=k==="pele"?"Tom "+(i+1):k==="corCamisa"?nomesCores[i]:v;
+        localText(option,k==="pele"?"Tom "+(i+1):k==="corCamisa"?nomesCores[i]:v);
         select.append(option);
     });
     select.addEventListener("change",()=>{avatar[k]=Number(select.value);atualizarPreview()});
@@ -87,7 +91,7 @@ for(const [k,lista] of Object.entries(opcoes)){
 for(const campo of document.querySelectorAll("[data-avatar-cor]")){
     campo.addEventListener("input",()=>{avatar[campo.id]=campo.value;atualizarPreview()});
 }
-for(const campo of ["nome-fazendeiro","nome-fazenda"])$(campo).addEventListener("input",atualizarPreview);
+for(const campo of ["nome-fazendeiro","nome-fazenda"])$(campo).addEventListener("input",atualizarNomes);
 $("sortear-avatar").addEventListener("click",()=>{avatar={...sortearAvatar(),petVariant:avatar.petVariant};atualizarPreview()});
 $("reset-avatar").addEventListener("click",()=>{avatar=normalizarAvatar({petVariant:avatar.petVariant});atualizarPreview()});
 $("tentar-criacao").addEventListener("click",iniciar);
@@ -116,9 +120,9 @@ async function iniciar(){
             // Use o apelido informado no cadastro, não o nome real da conta Google.
             $("nome-fazendeiro").value=String(usuario.user_metadata?.nome||"").slice(0,50);
         }
-        $("titulo-criacao").textContent=editando?"Edite sua fazenda":"Crie uma nova fazenda";
+        localText($("titulo-criacao"),editando?"Edite sua fazenda":"Crie uma nova fazenda");
         $("cancelar-edicao").href=urlLista; $("cancelar-edicao").hidden=false;
-        salvar.textContent=editando?"Salvar alterações":"Começar minha jornada";
+        localText(salvar,editando?"Salvar alterações":"Começar minha jornada");
         atualizarPreview();status.hidden=true;form.hidden=false;
     }catch(error){
         mensagem(mensagemPerfil(error),"erro");$("tentar-criacao").hidden=false;
@@ -137,7 +141,7 @@ form.addEventListener("submit",async event=>{
         avatar:normalizarAvatar(avatar)
     };
     if(!dados.player_name||!dados.farm_name){mensagem("Preencha o nome do fazendeiro e da fazenda.","erro");return}
-    ocupado=true;salvar.disabled=true;salvar.textContent="Salvando...";status.hidden=true;
+    ocupado=true;salvar.disabled=true;localText(salvar,"Salvando...");status.hidden=true;
     try{
         const {data,error}=await salvarPerfil(usuario.id,dados,farmId);
         if(error)throw error;
@@ -145,7 +149,7 @@ form.addEventListener("submit",async event=>{
     }catch(error){
         mensagem(mensagemPerfil(error),"erro");status.scrollIntoView({block:"nearest"});
     }finally{
-        ocupado=false;salvar.disabled=false;salvar.textContent=editando?"Salvar alterações":"Começar minha jornada";
+        ocupado=false;salvar.disabled=false;localText(salvar,editando?"Salvar alterações":"Começar minha jornada");
     }
 });
 sair.addEventListener("click",async()=>{

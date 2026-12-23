@@ -10,7 +10,7 @@
 
     <title>Stardew Tracker | Login</title>
 
-    <link rel="stylesheet" href="css/login.css?v=17">
+    <link rel="stylesheet" href="css/login.css?v=24">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -41,13 +41,14 @@
 
             <!-- Abas -->
 
-            <nav class="abas-login" id="abas-login">
+            <label class="site-language" for="site-language"><span>Idioma / Language</span><select id="site-language"><option value="pt" lang="pt-BR">Português</option><option value="en" lang="en">English</option></select></label>
+            <nav class="abas-login" id="abas-login" aria-label="Autenticação">
 
-                <button type="button" class="aba ativa" id="aba-entrar">
+                <button type="button" class="aba ativa" id="aba-entrar" aria-pressed="true" aria-controls="form-login">
                     Entrar
                 </button>
 
-                <button type="button" class="aba" id="aba-cadastrar">
+                <button type="button" class="aba" id="aba-cadastrar" aria-pressed="false" aria-controls="form-cadastro">
                     Cadastrar
                 </button>
 
@@ -99,7 +100,7 @@
                             type="button"
                             class="mostrar-senha"
                             data-alvo="senha"
-                            aria-label="Mostrar senha"
+                            aria-label="Mostrar senha" aria-pressed="false"
                         >👁</button>
 
                     </div>
@@ -141,6 +142,7 @@
                     <input
                         type="text"
                         id="nome"
+                        autocomplete="nickname"
                         placeholder="Seu nome de fazendeiro"
                         maxlength="50"
                         required
@@ -181,7 +183,7 @@
                             type="button"
                             class="mostrar-senha"
                             data-alvo="senha-cadastro"
-                            aria-label="Mostrar senha"
+                            aria-label="Mostrar senha" aria-pressed="false"
                         >👁</button>
 
                     </div>
@@ -206,7 +208,7 @@
                             type="button"
                             class="mostrar-senha"
                             data-alvo="confirmar-senha"
-                            aria-label="Mostrar senha"
+                            aria-label="Mostrar senha" aria-pressed="false"
                         >👁</button>
 
                     </div>
@@ -363,11 +365,11 @@
 
         <p>Projeto de fãs não oficial de Stardew Valley.</p>
 
-        <p>Stardew Valley pertence a ConcernedApe.</p><p><a href="privacidade.html">Privacidade e créditos</a> · <a href="ajuda.html">Como começar / Quick start</a> · <a href="ajuda.html#novidades">Novidades</a></p>
+        <p>Stardew Valley pertence a ConcernedApe.</p><p><a href="privacidade.html">Privacidade e créditos</a> · <a href="ajuda.html">Como começar / Quick start</a> · <a href="ajuda.html#novidades">Novidades</a> · <a href="suporte.html">Suporte e sugestões</a></p>
 
     </footer>
 
-    <script type="module" src="js/login.js?v=19"></script>
+    <script type="module" src="js/login.js?v=24"></script>
 
 <script src="js/pwa.js?v=17" defer></script></body>
 

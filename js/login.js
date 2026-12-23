@@ -1,5 +1,7 @@
 import { supabase } from "./supabase.js";
 import { traduzirErro } from "./auth-errors.js?v=19";
+import {initLocale,localText,localLabel,sourceText} from "./idioma.js?v=24";
+initLocale();
 
 
 // ========================================
@@ -53,7 +55,7 @@ let recuperandoSenha = false;
 
 function mostrarMensagem(texto, tipo = "info") {
 
-    mensagem.textContent = texto;
+    localText(mensagem,texto);
 
     mensagem.className = `mensagem ${tipo}`;
 
@@ -65,7 +67,7 @@ function limparMensagem() {
 
     mensagem.hidden = true;
 
-    mensagem.textContent = "";
+    localText(mensagem,"");
 
 }
 
@@ -105,10 +107,9 @@ function mostrarTela(tela) {
         tela === "cadastro"
     );
 
-    textoGoogle.textContent =
-        tela === "cadastro"
-            ? "Cadastrar com Google"
-            : "Entrar com Google";
+    abaEntrar.setAttribute("aria-pressed",String(tela==="login"));
+    abaCadastrar.setAttribute("aria-pressed",String(tela==="cadastro"));
+    localText(textoGoogle,tela === "cadastro" ? "Cadastrar com Google" : "Entrar com Google");
 
 }
 
@@ -177,12 +178,8 @@ document.querySelectorAll(".mostrar-senha").forEach(botao => {
             ? "text"
             : "password";
 
-        botao.setAttribute(
-            "aria-label",
-            senhaOculta
-                ? "Ocultar senha"
-                : "Mostrar senha"
-        );
+        botao.setAttribute("aria-pressed",String(senhaOculta));
+        localLabel(botao,senhaOculta?"Ocultar senha":"Mostrar senha");
 
     });
 
@@ -197,15 +194,15 @@ function carregando(botao, estado, texto) {
 
     if (estado) {
 
-        botao.dataset.textoOriginal = botao.textContent;
+        botao.dataset.textoOriginal = sourceText(botao);
 
-        botao.textContent = texto;
+        localText(botao,texto);
 
         botao.disabled = true;
 
     } else {
 
-        botao.textContent = botao.dataset.textoOriginal;
+        localText(botao,botao.dataset.textoOriginal);
 
         botao.disabled = false;
 
@@ -438,9 +435,9 @@ try {
 function atualizarEsperaReenvio() {
     const segundos = Math.max(0, Math.ceil((proximoReenvio - Date.now()) / 1000));
     botaoReenvio.disabled = enviandoConfirmacao || segundos > 0;
-    botaoReenvio.textContent = enviandoConfirmacao
+    localText(botaoReenvio,enviandoConfirmacao
         ? "Enviando..."
-        : segundos > 0 ? `Reenviar em ${segundos}s` : "Reenviar e-mail";
+        : segundos > 0 ? `Reenviar em ${segundos}s` : "Reenviar e-mail");
 
     if (segundos === 0 && relogioReenvio !== null) {
         clearInterval(relogioReenvio);

@@ -1,3 +1,5 @@
+import {englishItem,bilingualLabel} from "./catalogos-en.js?v=24";
+import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=24";
 import {mountLaunch} from "./lancamento.js?v=23";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
@@ -7,14 +9,14 @@ import {mountSchedules} from "./rotinas-dados.js?v=18";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
-import {mountCollections} from "./colecoes.js?v=21";
-import {mountGuides} from "./guias.js?v=21";
+import {mountCollections} from "./colecoes.js?v=24";
+import {mountGuides} from "./guias.js?v=24";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
 import {desenharAvatar} from "./avatar.js?v=4";
 import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=18";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
-import {pixelItem,genericPortrait} from "./pixel-icons.js?v=20";
+import {pixelItem,genericPortrait} from "./pixel-icons.js?v=24";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
 
 const $=id=>document.getElementById(id);
@@ -25,14 +27,14 @@ const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",pe
 const farmId=farmIdFromURL();let islandUI=null,guideUI=null,collectionsUI=null,secretsUI=null,waiversUI=null,extrasUI=null,launchUI=null;
 let serverUpdatedAt=null,userId,state=normalize(),ready=false,rev=0,saved=0,timer,activeSave=null;
 const trackingControls=[],bundleViews=[],roomViews=[],villagerViews=[],goalViews=[];
-function notice(text){$("mensagem-dashboard").textContent=text;$("mensagem-dashboard").hidden=!text}
+function notice(text){localText($("mensagem-dashboard"),text);$("mensagem-dashboard").hidden=!text}
 let conflictVisible=false;
-function status(text,retry=false){$("save-status").textContent=text;$("retry").hidden=!retry}
+function status(text,retry=false){localText($("save-status"),text);$("retry").hidden=!retry}
 function showSaveConflict(){conflictVisible=true;$("save-conflict").hidden=false}
 $("conflict-export").addEventListener("click",()=>$("download-progress").click());
 function thumb(name,group){const el=create("span","item-thumb");el.append(pixelItem(name,group));el.setAttribute("aria-hidden","true");return el}
 function track(el){trackingControls.push(el);el.disabled=!ready;return el}
-const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang="pt";try{navLang=localStorage.getItem("stardew-nav-lang")==="en"?"en":"pt"}catch{}const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=langSelect.value;try{localStorage.setItem("stardew-nav-lang",navLang)}catch{}translateNav();showTab()});translateNav();
+const englishTabs={inicio:"Home",perfil:"My profile",centro:"Community Center",perfeicao:"Perfection",relacionamentos:"Friendship",ilha:"Ginger Island",recados:"Secret Notes",pesca:"Fishing",receitas:"Recipes",fabricacao:"Crafting",calendario:"Calendar",museu:"Museum"};let navLang=language();const langSelect=$("nav-language");langSelect.value=navLang;function translateNav(){refreshLocalized(navLang);document.querySelectorAll("[data-en-aria][data-pt-aria]").forEach(el=>el.setAttribute("aria-label",navLang==="en"?el.dataset.enAria:el.dataset.ptAria));document.querySelectorAll("[data-en][data-pt]").forEach(el=>{el.textContent=navLang==="en"?el.dataset.en:el.dataset.pt;el.lang=navLang});document.querySelectorAll("[data-tab]").forEach(btn=>{const span=btn.querySelector("span");if(span){span.textContent=(navLang==="en"?englishTabs:tabs)[btn.dataset.tab];span.lang=navLang}})}langSelect.addEventListener("change",()=>{navLang=chooseLanguage(langSelect.value);translateNav();showTab()});for(const id of ["save-status","conflict-title","conflict-export"])localText($(id),$(id).textContent.trim());const conflictCopy=$("save-conflict").querySelector("p");localText(conflictCopy,conflictCopy.textContent.trim());translateNav();
 function showTab(){const tab=location.hash.slice(1);const name=Object.hasOwn(tabs,tab)?tab:"inicio";for(const key of Object.keys(tabs))$(key).hidden=key!==name;
  document.querySelectorAll("[data-tab]").forEach(btn=>{if(btn.dataset.tab===name)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});$("section-label").textContent=(navLang==="en"?englishTabs:tabs)[name];$("section-label").lang=navLang;}
 document.querySelectorAll("[data-tab],[data-go]").forEach(btn=>btn.addEventListener("click",()=>{location.hash=btn.dataset.tab||btn.dataset.go;window.scrollTo(0,0)}));
@@ -40,7 +42,8 @@ const mobileMenu=$("mobile-menu"),menu=$("main-menu"),narrow=matchMedia("(max-wi
 function syncMenu(){menu.hidden=narrow.matches;mobileMenu.setAttribute("aria-expanded",String(!menu.hidden))}
 mobileMenu.addEventListener("click",()=>{menu.hidden=!menu.hidden;mobileMenu.setAttribute("aria-expanded",String(!menu.hidden))});
 narrow.addEventListener("change",syncMenu);syncMenu();
-menu.addEventListener("click",e=>{if(narrow.matches&&e.target.closest("[data-tab]")){menu.hidden=true;mobileMenu.setAttribute("aria-expanded","false")}});
+menu.addEventListener("click",e=>{if(e.target.closest("[data-tab]")){if(narrow.matches){menu.hidden=true;mobileMenu.setAttribute("aria-expanded","false")}requestAnimationFrame(()=>$("main-content").focus({preventScroll:true}))}});
+menu.addEventListener("keydown",e=>{if(e.key==="Escape"&&narrow.matches){e.preventDefault();menu.hidden=true;mobileMenu.setAttribute("aria-expanded","false");mobileMenu.focus()}});
 document.querySelector(".skip-link").addEventListener("click",e=>{e.preventDefault();$("main-content").focus()});
 window.addEventListener("hashchange",showTab);showTab();
 function changed(){if(!ready)return;rev++;refresh();if(conflictVisible){status("Conflito: alterações locais não salvas.",false);return}status("Alterações pendentes…");clearTimeout(timer);timer=setTimeout(flush,400)}
@@ -185,7 +188,7 @@ function openCatalog(g){
    state.counts[g.id]=catalogTotal(entry);
    changed();refreshCatalog();
   });
-  row.append(thumb(name,g.id),create("span","catalog-name",name),input);
+  row.append(thumb(name,g.id),bilingualLabel(create("span","catalog-name",name),g.id,name),input);
   $("catalog-items").append(row);catalogRows.push({row,name,input});
  }
  $("catalog-clear").disabled=!ready;
@@ -202,7 +205,7 @@ function refreshCatalog(){
  let visible=0;
  for(const {row,name,input} of catalogRows){
   const done=entry.selected.includes(name);input.checked=done;row.classList.toggle("complete",done);
-  row.hidden=!(searchText(name).includes(q)&&(f==="all"||(f==="done"?done:!done)));if(!row.hidden)visible++;
+  row.hidden=!(searchText(name+" "+englishItem(g.id,name)).includes(q)&&(f==="all"||(f==="done"?done:!done)));if(!row.hidden)visible++;
  }
  $("catalog-empty").hidden=visible>0;
 }
@@ -247,10 +250,10 @@ async function init(){
  }catch(e){notice(mensagemPerfil(e));status("Perfil indisponível")}
  guideUI=mountGuides({state,ready,onChange:changed});collectionsUI=mountCollections({state,ready,onChange:changed,openGuide:(kind,name)=>guideUI.open(kind,name),openGifts:name=>{const v=villagers.find(x=>x.name===name);if(v)openGifts(v)}});renderRooms();mountCenter({state,ready,onChange:changed,thumb,guideMatch,openGuide:(kind,name)=>guideUI.open(kind,name)});mountSkills({state,ready,onChange:changed});renderGoals();renderVillagers();islandUI=mountIsland({state,ready,onChange:changed});secretsUI=mountSecrets({state,ready,onChange:changed,openWalnut:id=>islandUI.openWalnut(id)});waiversUI=mountWaivers({state,ready,onChange:changed,basePerfection});extrasUI=mountExtras({state,ready,onChange:changed,thumb,goalCount,goals});launchUI=mountLaunch({state,ready,onChange:changed,normalize,villagers,activeBundles:()=>state.center.mode==="standard"?bundles.filter(b=>bundleCount(b,state)<b.required).flatMap(b=>b.items.filter((_,i)=>!state.bundles[b.id].includes(i))):[],guide:guideUI,replaceProgress,deleteAccount,perfection,calendar:collectionsUI});refresh();translateNav();$("carregando").hidden=true;$("painel-dashboard").hidden=false;
 }
-$("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm("Progresso pendente não salvo. Trocar de fazenda mesmo assim?"))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
+$("trocar-fazenda").addEventListener("click",async()=>{const btn=$("trocar-fazenda");btn.disabled=true;try{const ok=await flush();if(!ok&&!confirm(translate("Progresso pendente não salvo. Trocar de fazenda mesmo assim?")))return;rev=saved;location.assign(minhasFazendasURL())}finally{btn.disabled=false}});
 $("btn-sair").addEventListener("click",async()=>{
  const btn=$("btn-sair");btn.disabled=true;
- try{const ok=await flush();if(!ok&&!confirm("Seu último progresso não foi salvo. Deseja sair mesmo assim?"))return;
+ try{const ok=await flush();if(!ok&&!confirm(translate("Seu último progresso não foi salvo. Deseja sair mesmo assim?")))return;
  const {error}=await supabase.auth.signOut();if(error)throw error;rev=saved;location.replace(login)}
  catch(e){notice("Não foi possível sair da conta. Tente novamente.")}
  finally{btn.disabled=false}

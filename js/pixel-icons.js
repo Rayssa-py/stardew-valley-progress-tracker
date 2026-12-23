@@ -303,6 +303,10 @@ function portraitPixels(id){
  for(let y=0;y<15;y++)for(let x=0;x<15;x++){const c=icon.pixels[Math.floor(y*32/15)*32+Math.floor(x*32/15)];if(c)put(45+x,45+y,c)}
  return {pixels:pix,size:64};
 }
+// Compacta pixels adjacentes da mesma cor em retângulos de uma linha.
+export function* rasterRuns(pixels,size){
+ for(let y=0;y<size;y++)for(let x=0;x<size;){const color=pixels[y*size+x];let end=x+1;while(end<size&&pixels[y*size+end]===color)end++;if(color)yield {x,y,width:end-x,color};x=end}
+}
 const cache=new Map();
 // Render once per key; copy the tiny raster into each independent DOM canvas.
 // Bounded session cache; no network, no persistent storage.
@@ -310,7 +314,7 @@ function canvasFrom(key,make){
  let source=cache.get(key);
  if(!source){
   const data=make();source=document.createElement("canvas");source.width=source.height=data.size;
-  const ctx=source.getContext("2d");if(ctx){for(let y=0;y<data.size;y++)for(let x=0;x<data.size;x++){const v=data.pixels[y*data.size+x];if(v){ctx.fillStyle=v;ctx.fillRect(x,y,1,1)}}}
+  const ctx=source.getContext("2d");if(ctx){for(const run of rasterRuns(data.pixels,data.size)){ctx.fillStyle=run.color;ctx.fillRect(run.x,run.y,run.width,1)}}
   if(cache.size>=1024)cache.delete(cache.keys().next().value);cache.set(key,source);
  }else{cache.delete(key);cache.set(key,source)}
  const c=document.createElement("canvas");c.width=source.width;c.height=source.height;c.setAttribute("aria-hidden","true");

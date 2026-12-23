@@ -50,8 +50,11 @@ assert.deepEqual(mergedXml.catalogs.shipping.selected,["Chirívia","Cenoura"]);
 assert.deepEqual(mergedXml.catalogs.fishing.selected,["Baiacu","Gobi"]); // Venda não comprova captura.
 console.log("OK: cinco códigos de pesca fora da meta de remessas, sem inflar o progresso; IDs desconhecidos permanecem separados.");
 
-import {englishItem} from "../js/catalogos-en.js";
-for(const category of ["fishing","cooking","crafting"]) for(const name of Object.values(saveCatalogs[category])) assert.ok(englishItem(category,name));
+import {englishItem,hasEnglishItem} from "../js/catalogos-en.js";
+for(const category of ["shipping","museum","fishing","cooking","crafting"]) for(const name of Object.values(saveCatalogs[category])) assert.ok(hasEnglishItem(category,name),`${category}: ${name}`);
+assert.equal(englishItem("shipping","Chirívia"),"Parsnip");
+assert.equal(englishItem("museum","Pergaminho dos Anões I"),"Dwarf Scroll I");
+console.log("OK: 551 entradas de coleções possuem aliases em inglês (IDs e nomes salvos preservados).");
 assert.equal(englishItem("fishing","Baiacu"),"Pufferfish");
 assert.equal(englishItem("cooking","Ovo Frito"),"Fried Egg");
 assert.equal(englishItem("crafting","Baú"),"Chest");
