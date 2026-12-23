@@ -103,6 +103,11 @@ try:
   print("OK: login, seleção de idioma persistente, editor, nomes do jogador preservados e rótulos acessíveis")
   page.locator("#farm-save-file").set_input_files(str(ROOT/"tests/save-fixture.xml"))
   page.locator("#farm-import-preview").wait_for(state="visible")
+  page.set_viewport_size({"width":320,"height":850})
+  dims=page.evaluate("({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
+  assert dims["scroll"]<=dims["w"]+2,dims
+  if ARTIFACT: page.screenshot(path=str(Path(ARTIFACT)/"importar-fazenda-320.png"),full_page=False)
+  page.set_viewport_size({"width":1280,"height":850})
   assert page.locator("#nome-fazenda").input_value()=="Quinta de teste"
   assert page.locator("#tipo-fazenda").input_value()=="prado"
   assert page.locator("#nome-pet").input_value()=="Lua"
@@ -297,7 +302,10 @@ try:
   page.wait_for_url("**/pages/fazendas.html*")
   page.locator("#status-fazendas").wait_for(state="visible")
   assert "não tem acesso" in page.locator("#status-fazendas").inner_text()
-  assert page.locator(".farm-option").count()==1
+  assert page.locator(".farm-option").count()==2
+  authorized=page.locator(".farm-option").evaluate_all("(links)=>links.map(a=>new URL(a.href).searchParams.get('farm'))")
+  imported_id=page.evaluate("JSON.parse(localStorage.getItem('test-imported-farms'))[0].id")
+  assert set(authorized)=={"12345678-1234-1234-1234-123456789012",imported_id}
   print("OK: acesso negado no mock, retorno ao seletor sem logout")
   assert not errors,errors
   # Testa o service worker local, sem autenticação e sem dados reais.

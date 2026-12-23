@@ -118,15 +118,15 @@ function snapshotForm(){return {values:Object.fromEntries(fields.map(id=>[id,$(i
 function restoreForm(snapshot){if(!snapshot)return;for(const [id,v] of Object.entries(snapshot.values))$(id).value=v;avatar=normalizarAvatar(snapshot.avatar);atualizarPreview()}
 function clearImport(restore=true){
     ++importRead;pendingImport=null;$("farm-save-file").value="";$("farm-import-preview").hidden=true;importStatus("");
-    if(restore)restoreForm(previousForm);previousForm=null;
+    if(restore)restoreForm(previousForm);previousForm=null;salvar.disabled=false;
 }
 $("cancel-farm-import").addEventListener("click",()=>{if(!writeStarted)clearImport()});
 $("farm-save-file").addEventListener("change",async()=>{
     if(writeStarted)return;
     const file=$("farm-save-file").files[0],request=++importRead;
     if(previousForm)restoreForm(previousForm);pendingImport=null;$("farm-import-preview").hidden=true;
-    if(!file){previousForm=null;return}
-    previousForm=snapshotForm();importStatus("Lendo o save...");
+    if(!file){previousForm=null;salvar.disabled=false;return}
+    previousForm=snapshotForm();salvar.disabled=true;importStatus("Lendo o save...");
     try{
         if(file.size>30_000_000)throw Error("Arquivo maior que 30 MB.");
         const data=readGameSave(await file.text(),villagers.map(v=>v.id));
@@ -139,7 +139,7 @@ $("farm-save-file").addEventListener("change",async()=>{
         pendingImport=data;atualizarPreview();
         renderImportSummary();
         $("farm-import-preview").hidden=false;importStatus("Save lido. Revise os campos antes de salvar.");
-    }catch(e){if(request===importRead)importStatus("Não foi possível ler o save. Escolha o arquivo completo e tente novamente.");}
+    }catch(e){if(request===importRead)importStatus("Não foi possível ler o save. Escolha o arquivo completo e tente novamente.");}finally{if(request===importRead)salvar.disabled=false;}
 });
 function renderImportSummary(){
     if(!pendingImport)return;
@@ -187,7 +187,7 @@ async function iniciar(){
 
 form.addEventListener("submit",async event=>{
     event.preventDefault();
-    if(ocupado||!usuario)return;
+    if(ocupado||!usuario||salvar.disabled)return;
     const dados={
         player_name:$("nome-fazendeiro").value.trim(),
         farm_name:$("nome-fazenda").value.trim(),

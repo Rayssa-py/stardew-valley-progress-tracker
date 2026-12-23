@@ -57,3 +57,5 @@
 @media(max-width:360px){.criacao-fazenda{padding:12px}.avatar-painel,.campos-grade{min-width:0}.galeria-opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}.cabecalho-fazenda{flex-wrap:wrap}}
 
 .import-farm{margin-bottom:18px}.import-farm input[type=file]{display:block;max-width:100%;margin:10px 0;overflow:hidden}.import-farm p{overflow-wrap:anywhere;line-height:1.5}.import-farm label{display:block;margin:8px 0}.import-farm input[type=checkbox]{width:auto;min-height:0}.import-farm button{margin-top:8px}.farm-new+.farm-new{margin-top:10px}
+
+.import-farm{min-width:0}.import-farm input[type=file]{width:100%;box-sizing:border-box}
