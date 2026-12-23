@@ -16,14 +16,28 @@ mock = '''
 const user={id:"test-user",user_metadata:{nome:"Teste"}};
 const farm={id:"12345678-1234-1234-1234-123456789012",user_id:user.id,player_name:"Teste",farm_name:"Quinta de teste",farm_type:"padrao",pet:"gato",avatar:{}};
 const storageKey="test-server-progress";
+const importedKey="test-imported-farms";
+const importedProgressKey=id=>"test-imported-progress-"+id;
+function getFarms(){return [farm,...JSON.parse(localStorage.getItem(importedKey)||"[]")]}
 function query(table){
  let row=null,operation="read";const filters={};
  const result=()=>{
   if(table==="farms"){
-   const found=Object.entries(filters).every(([k,v])=>farm[k]===v);
-   return {data:found?farm:null,error:null};
+   if(operation==="insert"){const candidate={...row};const rows=getFarms();if(rows.some(f=>f.id===candidate.id))return {data:null,error:{code:"23505"}};localStorage.setItem(importedKey,JSON.stringify([...rows.slice(1),candidate]));return {data:candidate,error:null}}
+   const found=getFarms().filter(f=>Object.entries(filters).every(([k,v])=>f[k]===v));
+   return {data:found[0]||null,error:null,rows:found};
   }
   if(table!=="farm_save_progress")return {data:null,error:{code:"TEST_UNSUPPORTED"}};
+  const target=row?.farm_id||filters.farm_id;
+  if(target&&target!==farm.id&&getFarms().some(f=>f.id===target)){
+   const key=importedProgressKey(target),current=JSON.parse(localStorage.getItem(key)||"null");
+   if(operation==="insert"){
+    if(localStorage.getItem("test-fail-progress")==="yes"){localStorage.removeItem("test-fail-progress");return {data:null,error:{code:"TEST_FAIL"}}}
+    if(current)return {data:null,error:{code:"23505"}};
+    localStorage.setItem(key,JSON.stringify(row));return {data:row,error:null};
+   }
+   return {data:current,error:null};
+  }
   let record=JSON.parse(localStorage.getItem(storageKey)||"null")||{state:{},updated_at:"2026-12-21T00:00:00Z",farm_id:farm.id,user_id:user.id};
   if(operation==="insert")return {data:null,error:{code:"23505"}};
   if(!Object.entries(filters).every(([k,v])=>record[k]===v))return {data:null,error:null};
@@ -31,7 +45,7 @@ function query(table){
   return {data:record,error:null};
  };
  const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},update(v){row=v;operation="update";return q},insert(v){row=v;operation="insert";return q},
- async maybeSingle(){return result()},async single(){return result()},then(resolve,reject){const r=result();return Promise.resolve(table==="farms"?{data:r.data?[r.data]:[],error:r.error}:r).then(resolve,reject)}};
+ async maybeSingle(){return result()},async single(){return result()},then(resolve,reject){const r=result();return Promise.resolve(table==="farms"?{data:r.rows||(r.data?[r.data]:[]),error:r.error}:r).then(resolve,reject)}};
  return q;
 }
 export const supabase={auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:null},error:null}),signInWithPassword:async()=>({error:{code:'invalid_credentials'}}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
@@ -87,6 +101,35 @@ try:
   assert page.locator("#nome-preview").inner_text()=="Gato"
   assert page.locator("#titulo-criacao").inner_text()=="Crie uma nova fazenda"
   print("OK: login, seleção de idioma persistente, editor, nomes do jogador preservados e rótulos acessíveis")
+  page.locator("#farm-save-file").set_input_files(str(ROOT/"tests/save-fixture.xml"))
+  page.locator("#farm-import-preview").wait_for(state="visible")
+  assert page.locator("#nome-fazenda").input_value()=="Quinta de teste"
+  assert page.locator("#tipo-fazenda").input_value()=="prado"
+  assert page.locator("#nome-pet").input_value()=="Lua"
+  assert page.locator("#pelagem-animal").input_value()=="4"
+  assert page.locator("#corCabelo").input_value()=="#214263"
+  page.locator("#pets-importados").select_option("1")
+  assert page.locator("#animal-favorito").input_value()=="cachorro"
+  assert page.locator("#nome-pet").input_value()=="Sol"
+  page.locator("#cancel-farm-import").click()
+  assert page.locator("#nome-fazendeiro").input_value()=="Gato"
+  page.locator("#farm-save-file").set_input_files(str(ROOT/"tests/save-fixture.xml"))
+  page.locator("#farm-import-preview").wait_for(state="visible")
+  page.evaluate("localStorage.setItem('test-fail-progress','yes')")
+  page.locator("#salvar-fazenda").click()
+  page.get_by_text("Fazenda criada, mas o progresso ainda não foi confirmado.",exact=False).wait_for()
+  assert page.evaluate("JSON.parse(localStorage.getItem('test-imported-farms')).length")==1
+  page.locator("#salvar-fazenda").click()
+  page.wait_for_url("**/pages/dashboard.html?**")
+  page.locator("#painel-dashboard").wait_for(state="visible")
+  page.evaluate("location.hash='perfil'")
+  page.locator("#perfil").wait_for(state="visible")
+  assert page.locator("#perfil-pet-name").inner_text()=="Lua"
+  assert "Sol" in page.locator("#perfil-pets-list").inner_text()
+  assert page.evaluate("JSON.parse(localStorage.getItem('test-imported-farms')).length")==1
+  assert page.evaluate("JSON.parse(localStorage.getItem('test-imported-progress-'+JSON.parse(localStorage.getItem('test-imported-farms'))[0].id)).state.skills.levels.cultivo")==10
+  print("OK: importar nova fazenda, prévia de cores e pets, cancelar, salvar, repetir após falha sem duplicar e recuperar progresso.")
+
   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#inicio")
   try:
    page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)

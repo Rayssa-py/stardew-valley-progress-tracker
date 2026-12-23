@@ -1,4 +1,5 @@
 import {saveCatalogs,standardBundleSpecs} from "./save-catalogos.js?v=18";
+import {readSaveProfile} from "./save-perfil.js?v=1";
 // Dados importados: apenas campos reconhecidos; o XML nunca é enviado.
 export const seasonNames=["Primavera","Verão","Outono","Inverno"];
 const skillFields={cultivo:"farmingLevel",pesca:"fishingLevel",coleta:"foragingLevel",mineracao:"miningLevel",combate:"combatLevel"};
@@ -82,7 +83,8 @@ export function readGameSave(text,ids,Parser=DOMParser){
  const date=year&&day&&season?{year,day,season}:null;
  const extra=readCollections(root,player);
  if(!Object.keys(levels).length&&!Object.keys(hearts).length&&house===null&&!date&&!seen&&!Object.values(extra.collections).some(a=>a.length)&&!extra.museum.length&&extra.walnuts===null&&!Object.keys(extra.bundles).length)throw Error("Nenhum campo compatível encontrado.");
- return {...extra,name:value(player,"name")||"Fazendeiro",farm:value(player,"farmName")||"Fazenda",levels,hearts,house,date,recados,diario};
+ const profile=readSaveProfile(root,player);
+ return {...extra,name:profile.playerName||"Fazendeiro",farm:profile.farmName||"Fazenda",profile,levels,hearts,house,date,recados,diario};
 }
 export function mergeGameSave(current,parsed,normalize){const s=normalize(current);for(const [k,v] of Object.entries(parsed.levels))s.skills.levels[k]=Math.max(s.skills.levels[k],v);
  if(Object.keys(parsed.levels).length===5&&Math.floor(Object.values(s.skills.levels).reduce((sum,n)=>sum+n,0)/2)>=s.skills.legacy)s.skills.confirmed=true;

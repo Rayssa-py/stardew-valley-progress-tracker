@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<SaveGame>
+<SaveGame xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+ <whichFarm>7</whichFarm><gameVersion>1.6.15</gameVersion><farmhands><Farmer><name>Outro jogador</name></Farmer></farmhands>
  <player>
-  <name>Teste</name><farmName>Quinta de teste</farmName><farmingLevel>10</farmingLevel><fishingLevel>7</fishingLevel>
+  <name>Teste</name><farmName>Quinta de teste</farmName><favoriteThing>Girassóis</favoriteThing><hair>42</hair><skin>10</skin><shirt>15</shirt><pants>-1</pants><accessory>-1</accessory><hairstyleColor><R>33</R><G>66</G><B>99</B></hairstyleColor><newEyeColor><PackedValue>4281554397</PackedValue></newEyeColor><pantsColor><R>19</R><G>42</G><B>78</B></pantsColor><whichPetType>Cat</whichPetType><whichPetBreed>4</whichPetBreed><farmingLevel>10</farmingLevel><fishingLevel>7</fishingLevel>
   <basicShipped>
    <item><key><string>(O)24</string></key><value><int>12</int></value></item>
    <item><key><string>Carrot</string></key><value><int>2</int></value></item>
@@ -33,7 +34,7 @@
   <item><key><string>Crafts Room/14</string></key><value><string>Summer Foraging/O 496 30/396 1 0 398 1 0 402 1 0/3</string></value></item>
   <item><key><string>Pantry/0</string></key><value><string>Spring Crops/O 465 20/Carrot 1 0 188 1 0 190 1 0 192 1 0/0</string></value></item>
  </bundleData>
- <locations>
+ <locations><GameLocation><name>FarmHouse</name><characters><NPC xsi:type="Pet"><name>Lua</name><petType>Cat</petType><breed>4</breed></NPC><NPC xsi:type="Dog"><name>Sol</name><breed>2</breed></NPC><NPC xsi:type="Pet"><name>Tartaruga</name><petType>Turtle</petType><breed>0</breed></NPC></characters></GameLocation>
   <GameLocation><name>ArchaeologyHouse</name><museumPieces><item><key><Vector2><X>1</X><Y>2</Y></Vector2></key><value><string>(O)96</string></value></item></museumPieces></GameLocation>
   <GameLocation><name>CommunityCenter</name><bundles>
    <item><key><int>14</int></key><value><ArrayOfBoolean><boolean>true</boolean><boolean>false</boolean><boolean>false</boolean></ArrayOfBoolean></value></item>

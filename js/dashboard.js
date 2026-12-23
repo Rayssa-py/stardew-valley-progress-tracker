@@ -1,26 +1,26 @@
 import {englishItem,bilingualLabel} from "./catalogos-en.js?v=26";
-import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=26";
-import {mountLaunch} from "./lancamento.js?v=23";
+import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=27";
+import {mountLaunch} from "./lancamento.js?v=27";
 import {mountExtras} from "./expansoes.js?v=15";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=16";
-import {mountSkills} from "./habilidades.js?v=13";
-import {mountCenter} from "./centro-avancado.js?v=17";
-import {mountSchedules} from "./rotinas-dados.js?v=18";
+import {mountSkills} from "./habilidades.js?v=14";
+import {mountCenter} from "./centro-avancado.js?v=18";
+import {mountSchedules} from "./rotinas-dados.js?v=19";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
-import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=17";
-import {mountCollections} from "./colecoes.js?v=26";
-import {mountGuides} from "./guias.js?v=26";
+import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=18";
+import {mountCollections} from "./colecoes.js?v=27";
+import {mountGuides} from "./guias.js?v=27";
 import {guideMatch} from "./guias-dados.js?v=11";
 import {mountIsland} from "./ilha.js?v=14";
-import {desenharAvatar} from "./avatar.js?v=4";
+import {desenharAvatar,normalizarAvatar} from "./avatar.js?v=5";
 import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=18";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=24";
 import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
 
 const $=id=>document.getElementById(id);
-const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined){if(typeof txt==="string"&&translate(txt,"en")!==txt)localText(el,txt);else el.textContent=txt}return el};
 const wiki=(page,label="Consultar na Wiki ↗")=>{const a=create("a","",label);a.href="https://stardewvalleywiki.com/"+page;a.target="_blank";a.rel="noopener noreferrer";return a};
 const login=new URL("../index.html",location.href).href;
 const tabs={inicio:"Início",perfil:"Meu perfil",centro:"Centro Comunitário",perfeicao:"Perfeição",relacionamentos:"Relacionamentos",ilha:"Ilha Gengibre",recados:"Recados secretos",pesca:"Pesca",receitas:"Receitas",fabricacao:"Fabricação",calendario:"Calendário",museu:"Museu",canais:"Canais"};
@@ -86,16 +86,17 @@ async function flush(){
 }
 $("retry").addEventListener("click",flush);
 window.addEventListener("beforeunload",e=>{if(saved!==rev){e.preventDefault();e.returnValue=""}});
+function localizedItem(el,name){const kind=["shipping","fishing","cooking","crafting","museum"].find(k=>englishItem(k,name)!==name);return kind?bilingualLabel(el,kind,name):el}
 function renderRooms(){
  for(const room of rooms){
   const opt=create("option","",room.name);opt.value=room.id;$("room-filter").append(opt);
   const details=create("details","room");details.open=true;
-  const summary=create("summary");const title=create("span","",room.icon+" "+room.name+" · "+rewards[room.id]);const count=create("span");summary.append(title,count);details.append(summary);
+  const summary=create("summary");const title=create("span","",room.icon+" "+room.name+" · "+rewards[room.id]);title.dataset.pt=room.icon+" "+room.name+" · "+rewards[room.id];title.dataset.en=room.icon+" "+translate(room.name,"en")+" · "+translate(rewards[room.id],"en");const count=create("span");summary.append(title,count);details.append(summary);
   const grid=create("div","bundle-grid");
   for(const b of room.bundles){
    const box=create("article","bundle");const head=create("div","bundle-header");const badge=create("span");head.append(create("h3","",b.name),badge);box.append(head);
    if(b.required<b.items.length)box.append(create("small","", "Escolha "+b.required+" de "+b.items.length+" entregas"));
-   b.items.forEach((item,i)=>{const label=create("label");const input=track(create("input"));input.type="checkbox";input.checked=state.bundles[b.id].includes(i);input.addEventListener("change",()=>{const selected=new Set(state.bundles[b.id]);if(input.checked)selected.add(i);else selected.delete(i);state.bundles[b.id]=[...selected];changed()});label.append(input,thumb(item,room.id),create("span","",item));const match=guideMatch(item);if(match){const wrapper=create("div","bundle-guide-row");const btn=create("button","guide-info","Ver ficha");btn.type="button";btn.setAttribute("aria-label","Consultar "+item);btn.addEventListener("click",()=>guideUI?.open(match.kind,match.name));wrapper.append(label,btn);box.append(wrapper)}else box.append(label)});
+   b.items.forEach((item,i)=>{const label=create("label");const input=track(create("input"));input.type="checkbox";input.checked=state.bundles[b.id].includes(i);input.addEventListener("change",()=>{const selected=new Set(state.bundles[b.id]);if(input.checked)selected.add(i);else selected.delete(i);state.bundles[b.id]=[...selected];changed()});label.append(input,thumb(item,room.id),localizedItem(create("span","",item),item));const match=guideMatch(item);if(match){const wrapper=create("div","bundle-guide-row");const btn=create("button","guide-info","Ver ficha");btn.type="button";btn.setAttribute("aria-label","Consultar "+item);btn.addEventListener("click",()=>guideUI?.open(match.kind,match.name));wrapper.append(label,btn);box.append(wrapper)}else box.append(label)});
    grid.append(box);bundleViews.push({b,box,badge});
   }
   details.append(grid);$("rooms").append(details);roomViews.push({room,details,count});
@@ -119,7 +120,7 @@ function renderGoals(){
 
 let activeVillager=null,activeGift="love";
 function giftTile(name){
- const el=create("li","gift-item");el.append(thumb(name,""),create("span","",name));return el;
+ const el=create("li","gift-item");el.append(thumb(name,""),localizedItem(create("span","",name),name));return el;
 }
 function openGifts(v){
  activeVillager=v;activeGift="love";$("gift-title").textContent="Presentes de "+v.name;
@@ -133,7 +134,7 @@ function renderGifts(){
  $("gift-category").textContent=level.name+" · "+level.points+" pontos de amizade";
  const query=searchText($("gift-search").value.trim());
  const individual=individualGiftItems(id,activeGift);
- const matches=name=>searchText(name).includes(query);
+ const matches=name=>[name,...["shipping","fishing","cooking","crafting","museum"].map(k=>englishItem(k,name))].some(n=>searchText(n).includes(query));
  const matched=individual.filter(matches);
  $("gift-items").replaceChildren(...matched.map(giftTile));
  $("gift-empty").hidden=matched.length>0;
@@ -161,7 +162,7 @@ function renderVillagers(){
   const hearts=create("div","hearts");hearts.setAttribute("aria-hidden","true");const goal=create("small","","Meta: "+v.target+" corações");
   const label=create("label");const select=track(create("select"));select.setAttribute("aria-label","Corações de "+v.name);
   for(let n=0;n<=v.max;n++){const opt=create("option","",String(n));opt.value=n;select.append(opt)}select.value=state.hearts[v.id];select.addEventListener("change",()=>{state.hearts[v.id]=clamp(select.value,v.max);changed()});
-  label.append("Corações: ",select);const giftsBtn=create("button","secondary gift-open","Ver presentes →");giftsBtn.addEventListener("click",()=>openGifts(v));const portraitLink=create("a","","Ver retrato oficial na Wiki ↗");portraitLink.href=villagerWiki(v.id);portraitLink.target="_blank";portraitLink.rel="noopener noreferrer";const scheduleBtn=create("button","secondary","Horários e locais →");scheduleBtn.type="button";scheduleBtn.addEventListener("click",()=>schedulesUI.open(v));box.append(head,hearts,goal,label,giftsBtn,scheduleBtn,portraitLink);$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
+  label.append(localText(create("span"),"Corações: "),select);const giftsBtn=create("button","secondary gift-open","Ver presentes →");giftsBtn.addEventListener("click",()=>openGifts(v));const portraitLink=create("a","","Ver retrato oficial na Wiki ↗");portraitLink.href=villagerWiki(v.id);portraitLink.target="_blank";portraitLink.rel="noopener noreferrer";const scheduleBtn=create("button","secondary","Horários e locais →");scheduleBtn.type="button";scheduleBtn.addEventListener("click",()=>schedulesUI.open(v));box.append(head,hearts,goal,label,giftsBtn,scheduleBtn,portraitLink);$("villagers").append(box);villagerViews.push({v,box,hearts,goal});
  }
  $("villager-search").addEventListener("input",filterVillagers);
  $("villager-filter").addEventListener("change",filterVillagers);
@@ -228,8 +229,8 @@ function refresh(){
  for(const [id,[value,label]] of Object.entries(metrics)){document.querySelectorAll('[data-metric="'+id+'"]').forEach(el=>el.textContent=label);document.querySelectorAll('[data-bar="'+id+'"]').forEach(el=>{if(id==="centro")el.max=centerMax(state);el.value=value;el.setAttribute("aria-label",(tabs[id]||tabs.relacionamentos)+": "+label)})}
  for(const {b,box,badge} of bundleViews){const n=bundleCount(b,state);badge.textContent=n+"/"+b.required;box.classList.toggle("complete",n===b.required)}
  for(const {room,count} of roomViews)count.textContent=room.bundles.filter(b=>bundleCount(b,state)===b.required).length+"/"+room.bundles.length;
- for(const {g,count,bar} of goalViews){const n=goalCount(g,state);count.textContent=n+" de "+g.max;bar.value=n}
- for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);goal.textContent=done?"✓ Objetivo atingido":"Meta: "+v.target+" corações"}
+ for(const {g,count,bar} of goalViews){const n=goalCount(g,state);localText(count,n+" de "+g.max);bar.value=n}
+ for(const {v,box,hearts,goal} of villagerViews){const n=state.hearts[v.id];hearts.textContent="♥".repeat(Math.min(n,v.target))+"♡".repeat(Math.max(0,v.target-n));const done=n>=v.target;box.classList.toggle("complete",done);localText(goal,done?"✓ Objetivo atingido":"Meta: "+v.target+" corações")}
  filterVillagers();islandUI?.refresh();guideUI?.refresh();collectionsUI?.refresh();secretsUI?.refresh();waiversUI?.refresh();extrasUI?.refresh();launchUI?.refresh();
 }
 async function init(){
@@ -239,10 +240,13 @@ async function init(){
  try{
   const {data:perfil,error:err}=await buscarPerfil(userId,farmId);if(err)throw err;
   if(!perfil){const dest=new URL(minhasFazendasURL());dest.searchParams.set("aviso","acesso");location.replace(dest.href);return}
-  $("nome-jogador").textContent=perfil.player_name;$("farm-mini").textContent=perfil.farm_name;$("nome-fazenda-dashboard").textContent=perfil.farm_name;
-  $("perfil-nome").textContent=perfil.player_name;$("perfil-tipo").textContent=tiposFazenda[perfil.farm_type]||"Fazenda";$("perfil-pet").textContent=animais[perfil.pet]||"Não escolhido";$("perfil-favorita").textContent=perfil.favorite_thing||"—";
+  $("nome-jogador").textContent=perfil.player_name;$("farm-mini").textContent=perfil.farm_name;delete $("nome-fazenda-dashboard").dataset.en;delete $("nome-fazenda-dashboard").dataset.pt;$("nome-fazenda-dashboard").textContent=perfil.farm_name;
+  $("perfil-nome").textContent=perfil.player_name;localText($("perfil-tipo"),tiposFazenda[perfil.farm_type]||"Fazenda");localText($("perfil-pet"),animais[perfil.pet]||"Não escolhido");$("perfil-favorita").textContent=perfil.favorite_thing||"—";
   $("editar-fazenda").href=editFarmURL(farmId);
-  desenharAvatar($("avatar-dashboard"),perfil.avatar,perfil.pet);
+  const av=normalizarAvatar(perfil.avatar);$("perfil-pet-name").textContent=av.petName||"—";
+  const list=$("perfil-pets-list");list.replaceChildren();$("perfil-pets-label").hidden=$("perfil-pets-list").hidden=!(av.pets||[]).length;
+  for(const pet of av.pets||[]){const li=document.createElement("div"),kind=document.createElement("span");localText(kind,animais[pet.type]);li.append(document.createTextNode(pet.name?pet.name+" · ":""),kind);list.append(li)}
+  desenharAvatar($("avatar-dashboard"),av,perfil.pet);
   try{
    const {data:row,error:errProgress}=await supabase.from("farm_save_progress").select("state,updated_at").eq("user_id",userId).eq("farm_id",farmId).maybeSingle();if(errProgress)throw errProgress;
    state=normalize(row?.state);serverUpdatedAt=row?.updated_at??null;ready=true;status("✓ Progresso sincronizado");

@@ -1,7 +1,7 @@
 // Traduções próprias dos textos factuais de referência já presentes nos guias.
 // Apenas apresentação e pesquisa: nenhum ID, requisito, quantidade ou chave persistida é alterado.
 import {englishItem,hasEnglishItem} from "./catalogos-en.js?v=26";
-import {language,translate} from "./idioma.js?v=26";
+import {language,translate} from "./idioma.js?v=27";
 const phrases={
   "Bombas": "Bombs",
   "Cercas": "Fences",

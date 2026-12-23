@@ -1,18 +1,19 @@
 // Desenho original em pixel art; nenhuma textura ou sprite do jogo é utilizado.
 export const opcoes = {
     pele: ["#fce4c5","#f9d5b3","#f2c59d","#edb889","#e9ab7c","#dfa171","#d69665","#d08c5e","#c88355","#bd784d","#b66f48","#ad6744","#a2613e","#98583a","#905137","#864a33","#7a432d","#703c2b","#663728","#5c3025","#532b22","#48251f","#3c211c","#321c19"],
-    cabelo: ["Curto ondulado","Franja lateral","Cachos","Bob","Comprido","Rabo de cavalo","Coque","Tranças","Moicano","Topete","Afro","Raspado","Chanel com franja","Dois coques"],
-    camisa: ["Lisa","Listras horizontais","Listras verticais","Xadrez","Jardineira","Colete","Camisa com gola","Camiseta com bolso","Cardigã","Blusa de flores","Jaqueta","Moletom","Avental","Camiseta com estrela"],
+    cabelo: ["Curto ondulado","Franja lateral","Cachos","Bob","Comprido","Rabo de cavalo","Coque","Tranças","Moicano","Topete","Afro","Raspado","Chanel com franja","Dois coques","Curto com risca","Ondas longas","Coque lateral","Tranças curtas"],
+    camisa: ["Lisa","Listras horizontais","Listras verticais","Xadrez","Jardineira","Colete","Camisa com gola","Camiseta com bolso","Cardigã","Blusa de flores","Jaqueta","Moletom","Avental","Camiseta com estrela","Suéter com losangos","Camiseta com coração","Jaqueta com bolsos","Camisa de poás"],
     calca: ["Calça reta","Shorts","Saia","Calça com dobra"],
-    acessorio: ["Nenhum","Óculos redondos","Óculos quadrados","Laço","Presilha","Lenço","Brincos","Boné","Chapéu de palha","Headband","Flor","Barba curta","Bigode","Faixa"],
+    acessorio: ["Nenhum","Óculos redondos","Óculos quadrados","Laço","Presilha","Lenço","Brincos","Boné","Chapéu de palha","Headband","Flor","Barba curta","Bigode","Faixa","Tiara de folhas","Óculos coloridos","Boina"],
     corCamisa: ["#ad6543","#e3b748","#507d49","#477aa0","#8765a9","#c7738c","#ece1c1","#555b68"]
 };
 const padrao = {pele:3,cabelo:0,camisa:4,calca:0,acessorio:0,corCamisa:2,corCabelo:"#70432c",corOlhos:"#426a53",corCalca:"#41647b",corAcessorio:"#e6b24c"};
 export const pelagens = {
-    gato: ["Laranja", "Cinza", "Preto", "Creme"],
-    cachorro: ["Caramelo", "Marrom", "Preto", "Creme"]
+    gato: ["Laranja", "Cinza", "Preto", "Creme", "Branco e manchas"],
+    cachorro: ["Caramelo", "Marrom", "Preto", "Creme", "Branco e manchas"]
 };
 const cores = ["corCabelo","corOlhos","corCalca","corAcessorio"];
+const cleanPetName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f]/g," ").trim()).slice(0,28).join(""):"";
 export function normalizarAvatar(valor={}) {
     const a={...padrao};
     for(const k of Object.keys(opcoes)){
@@ -20,7 +21,11 @@ export function normalizarAvatar(valor={}) {
         if(Number.isInteger(n)&&n>=0&&n<opcoes[k].length)a[k]=n;
     }
     for(const k of cores) if(typeof valor?.[k]==="string"&&/^#[0-9a-f]{6}$/i.test(valor[k]))a[k]=valor[k];
-    a.petVariant = Number.isInteger(valor?.petVariant) && valor.petVariant >= 0 && valor.petVariant < 4 ? valor.petVariant : 0;
+    a.petVariant = Number.isInteger(valor?.petVariant) && valor.petVariant >= 0 && valor.petVariant < 5 ? valor.petVariant : 0;
+    for(const k of ["corPelePersonalizada","corCamisaPersonalizada"])if(typeof valor?.[k]==="string"&&/^#[0-9a-f]{6}$/i.test(valor[k]))a[k]=valor[k];
+    const petName=cleanPetName(valor?.petName);if(petName)a.petName=petName;
+    if(Array.isArray(valor?.pets)){a.pets=valor.pets.slice(0,6).filter(p=>p&&["gato","cachorro"].includes(p.type)).map(p=>({type:p.type,name:cleanPetName(p.name),breed:Number.isInteger(p.breed)&&p.breed>=0&&p.breed<=999999?p.breed:null}));if(!a.pets.length)delete a.pets;}
+    if(valor?.sourceStyles&&typeof valor.sourceStyles==="object"){const raw={};for(const k of ["pele","cabelo","camisa","calca","acessorio"]){const v=valor.sourceStyles[k];if(Number.isInteger(v)&&Math.abs(v)<=999999||typeof v==="string"&&/^[A-Za-z0-9_.() -]{1,35}$/.test(v))raw[k]=v;}if(Object.keys(raw).length)a.sourceStyles=raw;}
     return a;
 }
 export function sortearAvatar() {
@@ -39,7 +44,7 @@ export function desenharAvatar(canvas,valor,pet="nenhum") {
     const temPet=pet==="gato"||pet==="cachorro";
     canvas.width=temPet?44:32;canvas.height=40;ctx.imageSmoothingEnabled=false;
     const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
-    const pele=opcoes.pele[a.pele],esc=sombra(pele),cabelo=a.corCabelo,cs=sombra(cabelo),camisa=opcoes.corCamisa[a.corCamisa],ss=sombra(camisa),calca=a.corCalca,ps=sombra(calca),ac=a.corAcessorio,cont="#382a2c";
+    const pele=a.corPelePersonalizada||opcoes.pele[a.pele],esc=sombra(pele),cabelo=a.corCabelo,cs=sombra(cabelo),camisa=a.corCamisaPersonalizada||opcoes.corCamisa[a.corCamisa],ss=sombra(camisa),calca=a.corCalca,ps=sombra(calca),ac=a.corAcessorio,cont="#382a2c";
     // Paisagem original: céu, colinas, flores e chão.
     r(0,0,canvas.width,40,"#a7d7dc");r(0,20,canvas.width,20,"#78a960");r(0,19,7,9,"#649350");r(25,15,7,13,"#679956");r(0,32,canvas.width,8,"#a5bf72");
     if(temPet){r(32,17,12,12,"#679956");r(35,29,1,3,"#548146");r(34,29,3,1,"#fff0c1");r(40,37,1,3,"#548146");r(39,37,3,1,"#fff0c1");}
@@ -67,6 +72,10 @@ export function desenharAvatar(canvas,valor,pet="nenhum") {
         case 11:r(9,5,14,3,cs);r(8,8,16,1,cabelo);break;
         case 12:r(8,7,3,11,cabelo);r(21,7,3,11,cabelo);r(11,8,10,3,cabelo);break;
         case 13:r(5,3,6,6,cabelo);r(21,3,6,6,cabelo);break;
+        case 14:r(9,4,7,3,cabelo);r(17,5,6,2,cabelo);r(16,5,1,4,cs);break;
+        case 15:r(7,8,3,15,cabelo);r(22,8,3,15,cabelo);r(6,18,4,5,cs);r(23,19,4,5,cabelo);break;
+        case 16:r(20,2,7,6,cabelo);r(23,7,4,3,cs);break;
+        case 17:for(let y=9;y<18;y+=3){r(7,y,3,2,cabelo);r(22,y,3,2,cabelo)}break;
     }
     // Corpo, braços e roupas.
     r(11,20,10,1,cont);r(14,19,4,3,pele);r(9,21,14,10,cont);r(6,22,4,8,cont);r(22,22,4,8,cont);
@@ -85,6 +94,10 @@ export function desenharAvatar(canvas,valor,pet="nenhum") {
         case 11:r(12,22,8,2,ss);r(13,27,6,2,ss);break;
         case 12:r(12,23,8,7,"#f1dbad");r(14,26,4,2,ss);break;
         case 13:r(15,23,2,5,"#f5d285");r(13,25,6,1,"#f5d285");break;
+        case 14:for(const x of [12,17]){r(x,23,2,5,ss);r(x-1,25,4,1,"#f1dbad")}break;
+        case 15:r(13,24,2,2,"#f1b7a3");r(17,24,2,2,"#f1b7a3");r(13,26,6,1,"#f1b7a3");r(14,27,4,1,"#f1b7a3");r(15,28,2,1,"#f1b7a3");break;
+        case 16:r(15,22,2,8,ss);r(11,25,3,3,ss);r(18,25,3,3,ss);break;
+        case 17:for(const [x,y] of [[11,23],[16,23],[20,26],[12,28],[17,28]])r(x,y,1,1,"#f1dbad");break;
     }
     if(a.calca===2){r(9,30,14,4,cont);r(10,30,12,3,calca);r(12,34,3,2,pele);r(17,34,3,2,pele)}
     else{r(10,30,12,5,cont);r(11,30,4,a.calca===1?2:5,calca);r(17,30,4,a.calca===1?2:5,calca);if(a.calca===1){r(11,32,4,3,pele);r(17,32,4,3,pele)}if(a.calca===3){r(11,34,4,1,ps);r(17,34,4,1,ps)}}
@@ -103,6 +116,9 @@ export function desenharAvatar(canvas,valor,pet="nenhum") {
         case 11:r(11,17,10,2,cabelo);r(13,19,6,1,cs);break;
         case 12:r(12,15,3,1,cabelo);r(17,15,3,1,cabelo);break;
         case 13:r(8,8,16,2,ac);r(24,9,2,6,ac);break;
+        case 14:r(8,6,16,1,ac);for(const x of [10,15,20])r(x,4,2,3,"#72a35d");break;
+        case 15:r(9,11,6,4,ac);r(17,11,6,4,ac);r(15,12,2,1,ac);r(11,12,2,2,"#a7d7dc");r(19,12,2,2,"#a7d7dc");break;
+        case 16:r(8,2,16,5,ac);r(7,6,18,2,ac);r(10,1,11,1,ac);r(13,6,7,1,cs);break;
     }
 
     // Animal de estimação original, ao lado do fazendeiro, sem cobrir o avatar.
@@ -139,13 +155,13 @@ const mapaCachorro=[
     "...ooo.ooo..."
 ];
 function desenharAnimal(ctx,pet,variant){
-    const coresPet=pet==="gato"?["#d99753","#89939b","#514b55","#e6cb9e"]:["#d4a05d","#966148","#4f4951","#e4cda8"];
+    const coresPet=pet==="gato"?["#d99753","#89939b","#514b55","#e6cb9e","#f5e6cf"]:["#d4a05d","#966148","#4f4951","#e4cda8","#f5e6cf"];
     const cor=coresPet[variant]||coresPet[0];
     const paleta={o:"#423033",h:sombra(cor,.72),H:cor,e:"#38413b",n:"#704647"};
     const mapa=pet==="gato"?mapaGato:mapaCachorro;
     ctx.fillStyle="#567c4b";ctx.fillRect(29,36,13,1);
     mapa.forEach((linha,y)=>[...linha].forEach((ch,x)=>{
         if(!paleta[ch])return;
-        ctx.fillStyle=paleta[ch];ctx.fillRect(29+x,25+y,1,1);
+        ctx.fillStyle=variant===4&&ch==="H"&&(x+y)%5<2?"#9a7e65":paleta[ch];ctx.fillRect(29+x,25+y,1,1);
     }));
 }

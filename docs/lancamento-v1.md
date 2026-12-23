@@ -6,7 +6,7 @@
 
 - Importação local ampliada de saves, prévia por categoria, backup JSON e múltiplas fazendas.
 - Catálogos de remessas, pesca, receitas, fabricação, museu, relacionamentos e perfeição integrados.
-- Calendário, consultas médicas e horários de referência, Ilha Gengibre, recados secretos e progresso do Centro Comunitário.
+- Calendário, horários de referência dos moradores e consultas da clínica no jogo, Ilha Gengibre, recados secretos e progresso do Centro Comunitário.
 - Navegação mobile, PWA com contingência de conexão e melhorias de acessibilidade.
 - Exclusão de conta testada pela desenvolvedora; validação de cascata/isolamento ainda necessária.
 
@@ -49,3 +49,14 @@ Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma con
 - Após a correção do aviso de conflito, houve confirmação manual de funcionamento. A exclusão foi validada no cenário de conta descartável e o acesso de outra conta foi bloqueado na interface. A auditoria de RLS não equivale a certificação de segurança.
 - Login e telas de fazenda disponíveis em português e inglês; o painel continua parcialmente traduzido. Melhoria de foco por teclado e renderização de miniaturas, modelos de issues e [página de suporte](../suporte.html).
 - Antes da versão estável: revisar resultado da nova CI, testar idioma e importação no site publicado, definir canal privado sem expor contato pessoal, revisar retenção e limites, acessibilidade e desempenho em dispositivo real. Não criar tag ou anunciar versão estável antes dessas verificações.
+
+
+## Candidata atual — importação ampliada e revisão final
+
+- Tela Minhas fazendas: criar manualmente ou importar save completo. A importação reconhece nome, fazenda, coisa favorita quando presente, mapa padrão, cores RGB, até seis gatos/cães e referências numéricas de aparência. O desenho original não reproduz os sprites; penteado, pele, roupa, acessórios e pelagem precisam de revisão manual. O editor da fazenda existente permite importar apenas o perfil; importação de progresso ocorre separadamente em Meu perfil. Ao criar uma nova fazenda, há opção para importar também o progresso reconhecido.
+- Compatibilidade testada com XML sintético legado e moderno e detecção indicativa de multiplayer. Apenas o jogador anfitrião e campos compartilhados já reconhecidos são importados; não há suporte a seleção dos demais jogadores, mods ou importação integral.
+- Tradução ampliada em Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, rotinas e controles de habilidades; inglês continua parcial nos catálogos de presentes, textos de pontos da ilha, horários e expansões.
+- Horários: duas possibilidades de chuva para Sebastian, avisos de funcionamento de lojas e eventos. Fontes: [Sebastian](https://pt.stardewvalleywiki.com/Sebastian), [Marnie](https://stardewvalleywiki.com/Marnie%27s_Ranch), [Robin](https://stardewvalleywiki.com/Robin), [Willy](https://stardewvalleywiki.com/Willy).
+- Canais de ajuda com seis criadores e créditos vinculados ao GitHub.
+
+**Ainda não publicar v1.0.0:** terminar testes reais do novo importador e da recuperação após falha de gravação, confirmar Safari/iOS e Android, definir um canal privado de suporte do projeto (não divulgar dados pessoais), verificar política de retenção dos prestadores, revisar tradução e horários remanescentes.

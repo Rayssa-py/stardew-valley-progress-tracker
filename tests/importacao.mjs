@@ -29,9 +29,10 @@ import {fileURLToPath} from "node:url";
 import {readGameSave} from "../js/lancamento-dados.js";
 const path=fileURLToPath(new URL("./save-fixture.xml",import.meta.url));
 const parsedRoot=JSON.parse(execFileSync("python3",["-c",`import json,sys,xml.etree.ElementTree as ET
-def node(e): return dict(localName=e.tag.split('}')[-1],textContent=''.join(e.itertext()),children=[node(c) for c in e])
+def node(e): return dict(localName=e.tag.split('}')[-1],textContent=''.join(e.itertext()),children=[node(c) for c in e],xmlType=e.attrib.get('{http://www.w3.org/2001/XMLSchema-instance}type'))
 print(json.dumps(node(ET.parse(sys.argv[1]).getroot())))`,path],{encoding:"utf8"}));
-class FixtureParser{parseFromString(){return {documentElement:parsedRoot,querySelector:()=>null}}}
+function hydrate(n){n.getAttributeNS=()=>n.xmlType??null;for(const c of n.children)hydrate(c);return n}
+class FixtureParser{parseFromString(){return {documentElement:hydrate(parsedRoot),querySelector:()=>null}}}
 const xmlResult=readGameSave("<SaveGame/>",["Abigail"],FixtureParser);
 assert.deepEqual(xmlResult.collections.shipping,["Chirívia","Cenoura"]);
 assert.deepEqual(xmlResult.collections.fishing,["Baiacu","Gobi"]);
@@ -85,3 +86,29 @@ assert.equal(englishGuideText(craftOrigins["Asa de Morcego"]),"Bats in the Mines
 assert.equal(englishIngredient("Gosma"),"Slime");
 assert.deepEqual(ingredientList([["Asa de Morcego",30],["Gosma",30]]),{pt:"30× Asa de Morcego · 30× Gosma",en:"30× Bat Wing · 30× Slime"});
 assert.ok(fishSource(fishGuide["Baiacu"]).en.includes("Ginger Island"));console.log("OK: traduções dos dados de fabricação, pesca, receitas e museu, incluindo materiais, fontes, categorias e desbloqueios.");
+
+// Dados de perfil e pets de saves sintéticos legados/modernos. Não reproduz sprites.
+import {normalizarAvatar} from "../js/avatar.js";
+import {readColor,importedPetVariant} from "../js/save-perfil.js";
+assert.equal(xmlResult.profile.playerName,"Teste");
+assert.equal(xmlResult.profile.farmType,"prado");
+assert.equal(xmlResult.profile.favoriteThing,"Girassóis");
+assert.equal(xmlResult.profile.colors.corCabelo,"#214263");
+assert.equal(xmlResult.profile.colors.corCalca,"#132a4e");
+assert.equal(xmlResult.profile.styles.cabelo,42);
+assert.equal(xmlResult.profile.multiplayer,true);
+assert.deepEqual(xmlResult.profile.pets,[{type:"gato",name:"Lua",breed:4},{type:"cachorro",name:"Sol",breed:2}]);
+assert.equal(importedPetVariant(xmlResult.profile.pets[0]),4);
+assert.equal(normalizarAvatar({petVariant:4,petName:"Lua",pets:xmlResult.profile.pets}).petName,"Lua");
+assert.equal(normalizarAvatar({petVariant:99}).petVariant,0);
+assert.equal(normalizarAvatar({corPelePersonalizada:"#abcdef"}).corPelePersonalizada,"#abcdef");
+assert.equal(normalizarAvatar({corPelePersonalizada:"bad"}).corPelePersonalizada,undefined);
+assert.equal(readColor({children:[{localName:"PackedValue",textContent:"4278190335"}]}),"#ff0000");
+assert.equal(readColor({children:[{localName:"R",textContent:"999"}]}),null);
+assert.equal(mergedXml.skills.levels.cultivo,10);
+console.log("OK: perfil, RGB, referência de estilo, gatos/cães modernos e legados, anfitrião e cores personalizadas.");
+
+const rainySeb=resolveSchedule("Sebastian",{season:"spring",weekday:"wed",weather:"rain"});assert.equal(rainySeb.alternatives.length,1);assert.match(rainySeb.route,/Cais/);assert.match(rainySeb.alternatives[0],/Saloon/);
+assert.match(resolveSchedule("Willy",{weekday:"sat",weather:"rain"}).note,/peixaria/);
+assert.match(resolveSchedule("Marnie",{weekday:"mon"}).note,/Rancho/);
+console.log("OK: alternativas de chuva e exceções de lojas.");

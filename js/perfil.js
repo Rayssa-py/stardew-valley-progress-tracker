@@ -9,10 +9,10 @@ export function editFarmURL(id){const u=new URL("fazenda.html",location.href);u.
 export function minhasFazendasURL(){return new URL("fazendas.html?v=17",location.href).href}
 export function listarFazendas(userId){return supabase.from("farms").select(fields).eq("user_id",userId).order("created_at",{ascending:true})}
 export function buscarPerfil(userId,farmId){return supabase.from("farms").select(fields).eq("user_id",userId).eq("id",farmId).maybeSingle()}
-export function salvarPerfil(userId,dados,farmId){
+export function salvarPerfil(userId,dados,farmId,newId=null){
  const row={player_name:dados.player_name,farm_name:dados.farm_name,favorite_thing:dados.favorite_thing,pet:dados.pet,farm_type:dados.farm_type,avatar:dados.avatar};
  if(farmId)return supabase.from("farms").update(row).eq("user_id",userId).eq("id",farmId).select("id").single();
- return supabase.from("farms").insert({...row,user_id:userId}).select("id").single();
+ return supabase.from("farms").insert({...row,user_id:userId,...(newId?{id:newId}:{})}).select("id").single();
 }
 export function mensagemPerfil(error){
  if(["PGRST205","42P01"].includes(error?.code))return "A atualização de múltiplas fazendas ainda precisa da migração do Supabase. Nenhum dado anterior foi apagado.";

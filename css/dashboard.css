@@ -200,3 +200,5 @@ main,section,.card,.room,.bundle,.guide-card,.villager,.exp-card{min-width:0}
 
 /* Recomendações de canais: cartões responsivos, sem conteúdo incorporado. */
 .channel-group{margin:0 0 24px}.channel-group h2{margin:0 0 14px}.channel-card h3{min-width:0;overflow-wrap:anywhere}.channel-card .guide-meta{margin:0;flex:1}.channel-symbol{display:grid;place-items:center;width:48px;height:42px;flex:none;background:#925139;color:#fff7df;border:2px solid #613522;border-radius:5px;box-shadow:0 2px #613522;font-size:19px}.channel-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;text-align:center;width:100%;white-space:normal}.channel-link:focus-visible{outline:3px solid var(--green-dark);outline-offset:3px}
+
+.farm-new+.farm-new{margin-top:12px}.profile dd div{overflow-wrap:anywhere}.profile .note{font-size:14px}

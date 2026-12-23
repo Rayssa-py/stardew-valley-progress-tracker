@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <title>Stardew Tracker | Sua fazenda</title>
     <link rel="stylesheet" href="../css/login.css?v=25">
-    <link rel="stylesheet" href="../css/fazenda.css?v=17">
+    <link rel="stylesheet" href="../css/fazenda.css?v=18">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,6 +26,20 @@
             </header>
             <p id="estado-criacao" class="mensagem info" role="status">Carregando sua conta...</p>
             <form id="form-fazenda" hidden>
+                <section class="secao-criacao import-farm" aria-labelledby="import-farm-title">
+                    <h2 id="import-farm-title">Importar fazenda do Stardew Valley</h2>
+                    <p id="import-farm-info">Selecione o save completo (nome e número, não SaveGameInfo). Confira e ajuste o perfil antes de salvar. O arquivo é lido somente neste dispositivo.</p>
+                    <label for="farm-save-file">Arquivo do jogo</label>
+                    <input id="farm-save-file" type="file" aria-describedby="import-farm-info">
+                    <p role="status" id="farm-import-status"></p>
+                    <div id="farm-import-preview" hidden>
+                        <p id="farm-import-summary"></p>
+                        <p>As cores são importadas quando reconhecidas. Os códigos de aparência e pelagem precisam de revisão: o desenho do Tracker é original e não é idêntico ao jogo.</p>
+                        <p id="farm-style-ids"></p>
+                        <label id="import-progress-option"><input id="import-farm-progress" type="checkbox" checked> Importar também o progresso reconhecido</label>
+                        <button type="button" class="botao-link" id="cancel-farm-import">Descartar importação</button>
+                    </div>
+                </section>
                 <div class="criacao-grade">
                     <section class="avatar-painel" aria-label="Prévia do avatar">
                         <div class="avatar-moldura">
@@ -44,6 +58,8 @@
                                 <div class="campo"><label for="nome-fazenda">Nome da fazenda</label><input id="nome-fazenda" maxlength="60" placeholder="Ex.: Fazenda Girassol" required></div>
                                 <div class="campo"><label for="coisa-favorita">Coisa favorita (opcional)</label><input id="coisa-favorita" maxlength="60" placeholder="Ex.: Morangos"></div>
                                 <div class="campo"><label for="animal-favorito">Animal de estimação</label><select id="animal-favorito"><option value="gato">Gato</option><option value="cachorro">Cachorro</option><option value="nenhum">Sem animal por enquanto</option></select></div>
+                                <div class="campo" id="campo-nome-pet"><label for="nome-pet">Nome do animal (opcional)</label><input id="nome-pet" maxlength="28"></div>
+                                <div class="campo" id="campo-pets-importados" hidden><label for="pets-importados">Animal importado para exibir no avatar</label><select id="pets-importados"></select></div>
                                 <div class="campo" id="campo-pelagem"><label for="pelagem-animal">Pelagem do animal</label><select id="pelagem-animal"></select></div>
                                 <div class="campo"><label for="tipo-fazenda">Tipo de fazenda</label><select id="tipo-fazenda"><option value="padrao">Padrão</option><option value="rio">Entre rios</option><option value="floresta">Floresta</option><option value="colina">Colinas</option><option value="selvagem">Remota</option><option value="quatro-cantos">Quatro cantos</option><option value="praia">Praia</option><option value="prado">Prado</option></select></div>
                             </div>
@@ -65,7 +81,7 @@
                                 <label for="corCabelo">Cor do cabelo<input type="color" id="corCabelo" data-avatar-cor></label>
                                 <label for="corOlhos">Cor dos olhos<input type="color" id="corOlhos" data-avatar-cor></label>
                                 <label for="corCalca">Cor da calça<input type="color" id="corCalca" data-avatar-cor></label>
-                                <label for="corAcessorio">Cor do acessório<input type="color" id="corAcessorio" data-avatar-cor></label>
+                                <label for="corPelePersonalizada">Cor de pele personalizada<input type="color" id="corPelePersonalizada" data-avatar-cor></label><label for="corCamisaPersonalizada">Cor de roupa personalizada<input type="color" id="corCamisaPersonalizada" data-avatar-cor></label><label for="corAcessorio">Cor do acessório<input type="color" id="corAcessorio" data-avatar-cor></label>
                             </div>
                         </section>
                     </div>
@@ -79,6 +95,6 @@
         </section>
     </main>
     <footer class="rodape">Projeto de fãs não oficial de Stardew Valley.</footer>
-    <script type="module" src="../js/fazenda.js?v=24"></script>
+    <script type="module" src="../js/fazenda.js?v=25"></script>
 <script src="../js/pwa.js?v=17" defer></script></body>
 </html>

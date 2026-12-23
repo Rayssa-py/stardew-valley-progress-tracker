@@ -1,3 +1,4 @@
+import {localText} from "./idioma.js?v=27";
 import {chosenItems,remixDone,lost,joja,rewards} from "./centro-dados.js?v=13";
 import {remixRooms} from "./progresso-dados.js?v=17";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -28,7 +29,7 @@ export function mountCenter({state,ready,onChange,thumb,guideMatch,openGuide}){
  }
  function draw(){
   standard.hidden=c.mode!=="standard";root.replaceChildren();extra.replaceChildren();
-  document.getElementById("center-unit").textContent=c.mode==="joja"?"Projetos concluídos":"Conjuntos concluídos";
+  localText(document.getElementById("center-unit"),c.mode==="joja"?"Projetos concluídos":"Conjuntos concluídos");delete document.getElementById("center-unit").dataset.pt;delete document.getElementById("center-unit").dataset.en;
   if(c.mode==="remixed"){
    root.append(el("p","note","Selecione em cada sala os conjuntos que aparecem no seu jogo e ajuste os itens sorteados. Os conjuntos padrão continuam salvos separadamente."));
    for(const room of remixRooms){

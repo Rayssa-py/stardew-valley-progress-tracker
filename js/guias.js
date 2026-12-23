@@ -1,5 +1,5 @@
-import {englishGuideText,englishIngredient,dualText,guidePair,pairText,ingredientList,fishSource,fishSeasons} from "./guias-en.js?v=26";
-import {localText,translate} from "./idioma.js?v=26";
+import {englishGuideText,englishIngredient,dualText,guidePair,pairText,ingredientList,fishSource,fishSeasons} from "./guias-en.js?v=27";
+import {localText,translate} from "./idioma.js?v=27";
 import {fishGuide,recipeGuide,ingredientOrigins,guideMatch,fold,matchesHour} from "./guias-dados.js?v=11";
 import {toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem} from "./pixel-icons.js?v=24";

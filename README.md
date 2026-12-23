@@ -43,6 +43,9 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 
 - [x] Progresso geral de perfeição (11 categorias, listas individuais e cálculo estimado)
 - [x] Criação da primeira fazenda e personalização do avatar (migração Supabase necessária)
+- [x] Criação de fazenda a partir do save completo, importação opcional do progresso e prévia do perfil
+- [x] Importação de cores reconhecidas, dados de mapa, nomes e até seis gatos/cães; escolha do pet no avatar
+- [x] Mais opções originais de cabelo, roupas, acessórios, pelagens e cores personalizadas
 - [x] Cadastro de múltiplas fazendas por conta e seleção após login (migração necessária)
 - [x] Guia de pesca: 72 entradas de coleção e 5 variantes extras do Qi; locais, horários, estações, clima e método
 - [x] Livro de 81 receitas culinárias: ingredientes, fontes, desbloqueio e atributos do jogo
@@ -353,3 +356,16 @@ Nova aba **Canais / Channels** com seis criadores selecionados pelos seus guias 
 - [ezlilyy](https://www.youtube.com/@ezlilyy) — Inglês: Guias de recursos raros, dicas para melhorar a rotina da fazenda e estratégias de progresso.
 
 O nome da desenvolvedora nos créditos de privacidade, no rodapé do painel e neste README é um link para o perfil público no GitHub. A aba é estática, não altera o progresso nem precisa de migração SQL. O teste de navegador verifica os seis links, a tradução, o acesso pelo menu, os créditos e a responsividade das 13 abas. A validação automática desta atualização ainda precisa concluir.
+
+
+### Importação ampliada da fazenda — candidata à versão 1.0
+
+Em **Minhas fazendas → Importar fazenda do jogo**, selecione o arquivo completo da fazenda. O editor mostra os campos reconhecidos antes de salvar; permite desistir, alterar os campos e escolher se deseja importar o progresso. No editor de uma fazenda existente, a importação muda apenas o perfil quando confirmado; o progresso continua em Meu perfil → Dados da fazenda. A importação não modifica nem envia o XML original.
+
+- Dados reconhecidos: nome do jogador principal, nome/tipo do mapa padrão, coisa favorita, cores RGB (incluindo PackedValue), referências de estilo, espécies e nomes de até seis cães/gatos encontrados. O animal principal é mostrado ao lado do avatar; demais pets ficam na lista. A preferência inicial do jogador não prova adoção. A aparência original do Tracker não corresponde aos IDs de sprites do jogo: códigos aparecem como referência e estilos/pelagem devem ser revisados manualmente.
+- Novos estilos originais: 18 cabelos, 18 roupas e 17 acessórios, cinco pelagens de cada espécie e cores de pele/roupa personalizadas. Nenhuma arte do jogo é copiada.
+- A criação utiliza as tabelas existentes (`farms`, `farm_save_progress`), sem nova migração. A gravação de perfil e progresso são duas operações, não uma transação; se a segunda falhar, a tentativa permite repetir sem duplicar a fazenda ou substituir progresso já criado. Após fechar a tela, a fazenda pode existir sem progresso: use a importação no perfil.
+- A leitura foi testada com exemplos sintéticos dos formatos de gatos/cães legados e atuais, cores, mapa e indicação de multiplayer. Apenas anfitrião; não importar farmhands, mods, tartarugas, animais de produção ou itens sem correspondência. Referências: [Saves](https://stardewvalleywiki.com/Saves), [The Player](https://stardewvalleywiki.com/The_Player), [Pets](https://stardewvalleywiki.com/Modding:Pets).
+- Tradução ampliada em títulos e controles principais, metas de perfeição, conjuntos padrão, amizades e parte das rotinas; textos de presentes, expansões, recados, ilha e horários ainda não estão integralmente traduzidos. Horários de Sebastian em chuva e avisos de lojas/eventos foram revisados; não são agenda exaustiva.
+
+**Estado de lançamento:** candidato, não release estável. A nova CI e testes reais do importador, Android/iOS, acessibilidade, retenção e contato privado dedicado ainda requerem confirmação. Consulte o [roteiro final atualizado](docs/validacao-v1.md#roteiro-final-atualizado--nova-importação-de-fazenda) e [notas de lançamento](docs/lancamento-v1.md). Não é necessário repetir testes já confirmados, salvo regressão nas áreas alteradas.

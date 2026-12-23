@@ -1,5 +1,5 @@
-import {englishGuideText,englishIngredient,dualText,guidePair,pairText,ingredientList,fishSource} from "./guias-en.js?v=26";
-import {localText,translate} from "./idioma.js?v=26";
+import {englishGuideText,englishIngredient,dualText,guidePair,pairText,ingredientList,fishSource} from "./guias-en.js?v=27";
+import {localText,translate} from "./idioma.js?v=27";
 import {craftGuide,craftOrigins,museumItems,seasons} from "./colecoes-dados.js?v=12";
 import {fishGuide,ingredientOrigins,guideMatch,fold} from "./guias-dados.js?v=11";
 import {catalogTotal,toggleCatalog} from "./catalogos.js?v=9";

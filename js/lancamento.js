@@ -1,4 +1,4 @@
-import {backupFile,readBackup,readGameSave,mergeGameSave,normalizeDay} from "./lancamento-dados.js?v=23";
+import {backupFile,readBackup,readGameSave,mergeGameSave,normalizeDay} from "./lancamento-dados.js?v=27";
 import {fishGuide,guideMatch} from "./guias-dados.js?v=11";
 import {seasons} from "./colecoes-dados.js?v=12";
 const $=id=>document.getElementById(id);
