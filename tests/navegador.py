@@ -36,7 +36,7 @@ function query(table){
 }
 export const supabase={auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session:null},error:null}),signInWithPassword:async()=>({error:{code:'invalid_credentials'}}),signOut:async()=>({error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from:query};
 '''
-tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu"]
+tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu","canais"]
 try:
  with sync_playwright() as p:
   executable = os.environ.get("CHROMIUM_BIN")
@@ -96,6 +96,23 @@ try:
    raise
   page.locator("#nav-language").select_option("en")
   assert page.locator("#perfil h1").inner_text()=="My profile"
+  page.locator("[data-tab=canais]").click()
+  page.locator("#canais").wait_for(state="visible")
+  assert page.locator("#canais h1").inner_text()=="Channels"
+  assert page.locator("#channels-pt").inner_text()=="Portuguese-language channels"
+  assert page.locator("#channels-en").inner_text()=="English-language channels"
+  assert page.locator("[data-tab=canais]").get_attribute("aria-current")=="page"
+  links=page.locator("#canais .channel-link").evaluate_all("(links)=>links.map(a=>({href:a.href,target:a.target,rel:a.rel,text:a.innerText,aria:a.getAttribute('aria-label')}))")
+  assert {l["href"] for l in links}=={"https://www.youtube.com/@eduanttunes","https://www.youtube.com/@dicasstardewvalley","https://www.youtube.com/@wendyjr_","https://www.youtube.com/channel/UCHcGF97GA3W3k72jangweOg","https://www.youtube.com/channel/UC-PhFNesHQQUYE56H0TQMDQ","https://www.youtube.com/@ezlilyy"} and len(links)==6
+  assert all(l["target"]=="_blank" and {"noopener","noreferrer"}<=set(l["rel"].split()) and "View YouTube channel" in l["text"] and l["aria"].startswith("Open ") for l in links)
+  assert page.locator("footer a[href='https://github.com/Rayssa-py']").inner_text()=="Rayssa-py"
+  assert page.evaluate("""async()=>{const html=await(await fetch('../privacidade.html')).text();const doc=new DOMParser().parseFromString(html,'text/html');return [...doc.querySelectorAll('a')].some(a=>a.getAttribute('href')==='https://github.com/Rayssa-py' && a.textContent==='Rayssa-py')}""")
+  page.locator("#nav-language").select_option("pt")
+  assert page.locator("#canais h1").inner_text()=="Canais"
+  assert page.locator("#channels-pt").inner_text()=="Canais em português"
+  assert page.locator("#canais .channel-link").first.inner_text()=="Ver canal no YouTube ↗"
+  page.locator("#nav-language").select_option("en")
+  print("OK: seis canais, links seguros, traduções e créditos da desenvolvedora")
   assert page.locator("#save-status").inner_text()=="✓ Progress synchronized"
   assert page.locator("#pesca-items [data-pt='Baiacu']").inner_text()=="Pufferfish"
   assert page.locator("#museu-items [data-pt='Pergaminho dos Anões I']").inner_text()=="Dwarf Scroll I"
@@ -181,7 +198,7 @@ try:
     page.locator("#"+tab).wait_for(state="visible")
     dimensions=page.evaluate("({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
     assert dimensions["scroll"]<=dimensions["w"]+2,(w,tab,dimensions)
-   print(f"OK: {w}px, 12 abas sem rolagem horizontal")
+   print(f"OK: {w}px, 13 abas sem rolagem horizontal")
    if ARTIFACT and w in (360,1280):
     page.evaluate("location.hash='inicio'")
     page.locator("#inicio").wait_for(state="visible")

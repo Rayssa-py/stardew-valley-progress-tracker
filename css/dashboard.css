@@ -197,3 +197,6 @@ main,section,.card,.room,.bundle,.guide-card,.villager,.exp-card{min-width:0}
 .save-conflict strong{display:block;font-size:1.15rem}.save-conflict p{margin:8px 0 12px}.save-conflict button{min-height:44px;max-width:100%}
 
 .site-language{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:14px;font-weight:700}.site-language select{max-width:100%;padding:7px 10px;border:1px solid #986132;background:#fff4d4;color:#52351e;border-radius:4px;min-height:36px}
+
+/* Recomendações de canais: cartões responsivos, sem conteúdo incorporado. */
+.channel-group{margin:0 0 24px}.channel-group h2{margin:0 0 14px}.channel-card h3{min-width:0;overflow-wrap:anywhere}.channel-card .guide-meta{margin:0;flex:1}.channel-symbol{display:grid;place-items:center;width:48px;height:42px;flex:none;background:#925139;color:#fff7df;border:2px solid #613522;border-radius:5px;box-shadow:0 2px #613522;font-size:19px}.channel-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;text-align:center;width:100%;white-space:normal}.channel-link:focus-visible{outline:3px solid var(--green-dark);outline-offset:3px}

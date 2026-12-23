@@ -18,6 +18,8 @@ Stardew Tracker é uma aplicação web não oficial
 desenvolvida para auxiliar jogadores de Stardew Valley
 a acompanhar seu progresso dentro do jogo.
 
+Desenvolvido por [Rayssa-py](https://github.com/Rayssa-py).
+
 O principal objetivo é oferecer uma ferramenta
 interativa para alcançar os 100% de perfeição.
 
@@ -54,7 +56,8 @@ Cadastro, confirmação, login por e-mail e Google, recuperação e reenvio fora
 - [x] Isenções de perfeição, contribuição separada e custo em moeda do jogo
 - [x] 12 metas de monstros por categoria
 - [x] Centro Comunitário (30 conjuntos padrão e entregas individuais)
-- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário, Museu e Recados Secretos
+- [x] Painel principal com Início, Perfil, Centro Comunitário, Perfeição, Relacionamentos, Ilha Gengibre, Pesca, Receitas, Fabricação, Calendário, Museu, Recados Secretos e Canais
+- [x] Recomendações de seis canais do YouTube em português e inglês, com temas e links externos
 - [x] Salvamento independente por fazenda no Supabase (migração necessária)
 - [x] 154 itens de remessa, 4 obeliscos, relógio de ouro e 7 frutas-estrela
 - [x] Catálogos com busca, filtros e miniaturas originais em pixel art; ícones genéricos de perfil e links para retratos na Wiki
@@ -336,3 +339,17 @@ A [validação da atualização de idiomas e acessibilidade](https://github.com/
 ### Tradução das fichas e catálogos — correção de interface
 
 A desenvolvedora identificou que a ficha **Monster Musk / Almíscar de Monstro** ainda apresentava categoria, desbloqueio, materiais e origens em português no modo inglês. Foi separado um módulo de tradução de textos factuais já presentes nos guias (`js/guias-en.js`), com 456 frases e 20 aliases adicionais de ingredientes/materiais. As fichas, cartões, categorias, estações, clima, desbloqueios e origens de fabricação (149), pesca (77, incluindo cinco variantes extras do Qi), culinária (81) e museu (95) agora têm textos em inglês e português. Não altera quantidades, requisitos, chaves de catálogo nem estado do save. A busca reconhece termos ingleses dos materiais, origens e desbloqueios; os textos principais de introdução e mensagens de estado também foram ampliados. Testes de dados verificam a cobertura das traduções e testes de navegador reproduzem a ficha relatada, verificam outros três catálogos e a volta ao português. A tradução integral das outras áreas, como horários dos moradores, recados, Centro Comunitário e Ilha, continua parcial. A última CI anterior (contraste dos formulários) [foi aprovada](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51454421304). Nenhuma migração SQL necessária. A nova CI e a confirmação visual no site publicado ainda precisam ser verificadas.
+
+
+### Canais recomendados e créditos
+
+Nova aba **Canais / Channels** com seis criadores selecionados pelos seus guias sobre Stardew Valley, em português e inglês. Os textos da aba acompanham o idioma do menu; os nomes dos canais permanecem originais. Os links abrem em nova aba, sem incorporar vídeos ou carregar imagens de terceiros. São recomendações independentes, não afiliadas; vídeos podem conter spoilers ou refletir versões anteriores do jogo.
+
+- [Edu Anttunes](https://www.youtube.com/@eduanttunes) — Português: Guias para começar uma fazenda, completar o Centro Comunitário e avançar rumo à perfeição.
+- [Dicas Stardew Valley](https://www.youtube.com/@dicasstardewvalley) — Português: Dicas práticas, curiosidades, novidades do jogo e guias de atividades para cada estação.
+- [WendyJr_](https://www.youtube.com/@wendyjr_) — Português: Tutoriais para iniciantes e jogadores experientes, com estratégias de amizade e exploração.
+- [Salmence](https://www.youtube.com/channel/UCHcGF97GA3W3k72jangweOg) — Inglês: Guias detalhados de início de jogo, estações, cultivos, coleta e Centro Comunitário.
+- [Wickedy](https://www.youtube.com/channel/UC-PhFNesHQQUYE56H0TQMDQ) — Inglês: Explicações sobre mecânicas do jogo, itens difíceis de encontrar, segredos e dicas para iniciantes.
+- [ezlilyy](https://www.youtube.com/@ezlilyy) — Inglês: Guias de recursos raros, dicas para melhorar a rotina da fazenda e estratégias de progresso.
+
+O nome da desenvolvedora nos créditos de privacidade, no rodapé do painel e neste README é um link para o perfil público no GitHub. A aba é estática, não altera o progresso nem precisa de migração SQL. O teste de navegador verifica os seis links, a tradução, o acesso pelo menu, os créditos e a responsividade das 13 abas. A validação automática desta atualização ainda precisa concluir.
