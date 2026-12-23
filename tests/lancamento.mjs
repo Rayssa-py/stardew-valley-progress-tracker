@@ -43,3 +43,12 @@ for(const data of [renderItemPixels("Chirívia","shipping"),renderItemPixels("At
  assert.ok(runs.length<data.pixels.filter(Boolean).length);
  console.log("OK: raster idêntico; "+data.pixels.filter(Boolean).length+" pixels opacos em "+runs.length+" chamadas de desenho.");
 }
+
+// Verifica pares estáticos de texto/fundo escolhidos para o formulário. Não substitui auditoria visual.
+import {readFileSync} from "node:fs";
+const loginCSS=readFileSync(new URL("../css/login.css",import.meta.url),"utf8");
+function luminance(hex){const c=hex.slice(1).match(/../g).map(v=>{const s=parseInt(v,16)/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function colorOf(rule,property){const start=loginCSS.lastIndexOf(rule+"{");assert.ok(start>=0,rule);const end=loginCSS.indexOf("}",start);const color=loginCSS.slice(start,end).match(new RegExp("(?:^|[;{])"+property+":(#[0-9a-f]{6})","i"));assert.ok(color,rule);return color[1]}
+for(const [fg,bg] of [[colorOf(".descricao,.divisor p","color"),"#ffe2a8"],[colorOf(".campo input::placeholder","color"),"#fff0cd"],["#fff6ce",colorOf(".botao-entrar","background-color")],["#fff6ce",colorOf(".botao-entrar:hover:not(:disabled)","background-color")],[colorOf(".recuperar-senha button:hover,.botao-voltar:hover","color"),"#ffe2a8"]])assert.ok(ratio(fg,bg)>=4.5,[fg,bg,ratio(fg,bg)]);
+console.log("OK: pares de contraste selecionados >= 4,5:1.");

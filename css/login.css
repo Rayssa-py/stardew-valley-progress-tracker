@@ -763,3 +763,11 @@ button:focus-visible {
 
 /* Seletor de idioma: não interfere nos formulários de autenticação ou edição. */
 .site-language{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:14px;color:#52351e}.site-language select{max-width:100%;font:inherit;padding:7px 10px;border:2px solid #986132;background:#fff4d4;color:#52351e;border-radius:4px;min-height:36px}.site-language select:focus-visible{outline:3px solid #315f3c;outline-offset:2px}
+
+/* Contraste de texto e foco dos formulários (sem mudar a estrutura visual). */
+.descricao,.divisor p{color:#80532d}
+.campo input::placeholder{color:#80532d;opacity:1}
+.botao-entrar{background-color:#46782d}
+.botao-entrar:hover:not(:disabled){background-color:#39662a}
+.recuperar-senha button:hover,.botao-voltar:hover{color:#733c1b}
+.campo input:focus-visible{outline:3px solid #315f3c;outline-offset:3px}
