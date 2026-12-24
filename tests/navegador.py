@@ -264,7 +264,8 @@ try:
   assert "All universally loved gifts" in page.locator("#gift-rules").inner_text()
   page.locator("#gift-search").fill("Amethyst")
   assert page.locator("#gift-items .gift-item").count()==1
-  page.keyboard.press("Escape")
+  page.locator("#gift-close").click()
+  page.locator("#gift-dialog").wait_for(state="hidden")
   page.locator("#villager-search").fill("Harvey")
   page.locator("#villagers button:visible",has_text="Schedules and locations").first.click()
   page.locator("#schedule-season").select_option("summer")
