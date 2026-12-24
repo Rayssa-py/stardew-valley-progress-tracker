@@ -22,6 +22,7 @@ jobs:
           for f in js/*.js sw.js; do node --check "$f" || exit 1; done
           node tests/lancamento.mjs
           node tests/importacao.mjs
+          python tests/seo.py
       - name: Instalar navegador para testes locais
         run: |
           pip install playwright==1.58.0
