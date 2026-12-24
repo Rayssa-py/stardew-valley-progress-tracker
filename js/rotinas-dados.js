@@ -1,4 +1,7 @@
+import {dualText} from "./guias-en.js?v=28";
+import {specialSchedule,scenariosFor,specialEN} from "./rotinas-especiais.js?v=1";
 import {localText,translate,language} from "./idioma.js?v=28";
+const st=(v,lang=language())=>lang==="en"?(specialEN[v]??translate(v,"en")):v;
 // Rotinas típicas diurnas. Horas do relógio do jogo; não representam GPS em tempo real.
 const s=(home,base,notes,seasons={})=>({home,base,notes,seasons});
 export const schedules={
@@ -87,14 +90,20 @@ export const specialResidents=[
  {id:"Mr._Qi",name:"Sr. Qi",home:"Sala de Nozes da Ilha Gengibre",notes:"Acesso condicionado ao progresso da ilha.",hours:"Após desbloqueio"},
  {id:"Professor_Snail",name:"Professor Caracol",home:"Tenda de pesquisa na Ilha",notes:"Após resgate, fica no escritório de campo.",hours:"Após resgate"}
 ];
-export function resolveSchedule(id,{season="spring",weekday="typical",weather="normal",day=0,year=0,center="unknown",bus="unknown",joja="unknown"}={}){
+export function resolveSchedule(id,{season="spring",weekday="typical",weather="normal",day=0,year=0,center="unknown",bus="unknown",joja="unknown",scenario="regular"}={}){
  const data=schedules[id];if(!data)return null;
  if(day>=1&&day<=28)weekday=week[(day-1)%7];
  if(id==="Kent"&&year===1)return {route:"—     Ainda não chegou ao Vale",label:"Indisponível no primeiro ano",note:data.notes};
  const festival=festivals[season]?.[day];
  if(festival)return {route:"—     "+festival+" · consulte a programação do evento",label:"Dia de festival: rotina normal não garantida",note:data.notes};
+ const ctx={season,weekday,weather,day,year,bus,scenario};
+ // Explicit confirmed exceptions and green rain may change ordinary appointments.
+ if(weather==="green"||["construction","roommate","vendor","married"].includes(scenario)){
+  const special=specialSchedule(id,ctx);if(special)return special;
+ }
  const clinic=clinicDates[season]?.[day]?.[id];
  if(clinic)return {route:"—     "+clinic+" · deslocamento e consulta na clínica",label:"Consulta marcada no calendário (intervalo aproximado)",note:data.notes};
+ const special=specialSchedule(id,ctx);if(special)return special;
  let conditionNote="";
  const conditionRoutes=[];
  let conditionRoute=null;
@@ -106,7 +115,7 @@ export function resolveSchedule(id,{season="spring",weekday="typical",weather="n
   if(bus==="yes")conditionRoute=repairedBus;
   if(bus==="unknown"){conditionRoutes.push(repairedBus);conditionNote="Alternativa: ônibus reparado."}
  }
- if(id==="Shane"&&weather==="normal"&&["mon","tue","wed","thu","fri"].includes(weekday)){
+ if(id==="Shane"&&(weather==="rain"||weather==="normal"&&["mon","tue","wed","thu","fri"].includes(weekday))){
   if(joja==="closed")conditionRoute=closedJoja;
   if(joja==="unknown"){conditionRoutes.push(closedJoja);conditionNote="Alternativa: Joja fechado."}
  }
@@ -135,18 +144,20 @@ export function mountSchedules({wiki,getDate}){
   document.getElementById("schedule-source").href=data?wiki(active.id):"https://stardewvalleywiki.com/"+extra.id;
   document.getElementById("schedule-filters").hidden=!data;
   const center=document.getElementById("schedule-center"),bus=document.getElementById("schedule-bus"),joja=document.getElementById("schedule-joja");
+  const scenario=document.getElementById("schedule-scenario");
   const selectedDay=Number(day.value);weekday.disabled=selectedDay>=1&&selectedDay<=28;
   if(weekday.disabled)weekday.value=week[(selectedDay-1)%7];
-  const result=data?resolveSchedule(active.id,{season:season.value,weekday:weekday.value,weather:weather.value,day:selectedDay,year:Number(year.value),center:center.value,bus:bus.value,joja:joja.value}):{route:"—     "+extra.hours,label:"Disponibilidade habitual",note:extra.notes};
-  document.getElementById("schedule-notes").textContent=(result.noteParts||[result.note]).map(x=>translate(x)).join(" ");
+  const result=data?resolveSchedule(active.id,{season:season.value,weekday:weekday.value,weather:weather.value,day:selectedDay,year:Number(year.value),center:center.value,bus:bus.value,joja:joja.value,scenario:scenario.value}):{route:"—     "+extra.hours,label:"Disponibilidade habitual",note:extra.notes};
+  document.getElementById("schedule-event").hidden=!result.eventPage;if(result.eventPage)document.getElementById("schedule-event").href="https://stardewvalleywiki.com/"+result.eventPage;
+  document.getElementById("schedule-notes").textContent=(result.noteParts||[result.note]).map(x=>st(x)).join(" ");
   body.replaceChildren();
-  for(const entry of [result.route,...(result.alternatives||[]).map((r,i)=>"—     "+(language()==="en"?"Alternative ":"Alternativa ")+(i+2)+";"+r)].join(";").split(";")){const row=document.createElement("li"),time=document.createElement("strong"),place=document.createElement("span");const parts=entry.match(/^(\d\d:\d\d(?:–\d\d:\d\d)?|—)\s+(.*)$/);time.textContent=parts?.[1]||"—";localText(place,parts?.[2]||entry);row.append(time,place);body.append(row)}
-  localText(document.getElementById("schedule-reference"),result.label);
+  for(const entry of [result.route,...(result.alternatives||[]).map((r,i)=>"—     "+(language()==="en"?"Alternative ":"Alternativa ")+(i+2)+";"+r)].join(";").split(";")){const row=document.createElement("li"),time=document.createElement("strong"),place=document.createElement("span");const parts=entry.match(/^(\d\d:\d\d(?:–\d\d:\d\d)?|—)\s+(.*)$/);time.textContent=parts?.[1]||"—";dualText(place,parts?.[2]||entry,st(parts?.[2]||entry,"en"));row.append(time,place);body.append(row)}
+  dualText(document.getElementById("schedule-reference"),result.label,st(result.label,"en"));
  };
  document.getElementById("nav-language")?.addEventListener("change",draw);
- for(const e of [season,weekday,weather,day,year,...["schedule-center","schedule-bus","schedule-joja"].map(id=>document.getElementById(id))])e.addEventListener("change",draw);
+ for(const e of [season,weekday,weather,day,year,...["schedule-center","schedule-bus","schedule-joja","schedule-scenario"].map(id=>document.getElementById(id))])e.addEventListener("change",draw);
  document.getElementById("schedule-close").addEventListener("click",()=>dialog.close());
- function open(v){active=v;for(const id of ["schedule-center","schedule-bus","schedule-joja"])document.getElementById(id).value="unknown";const date=getDate?.();if(date){season.value=({Primavera:"spring",Verão:"summer",Outono:"fall",Inverno:"winter"})[date.season]||"spring";day.value=date.day;year.value=date.year}draw();dialog.showModal()}
+ function open(v){active=v;const select=document.getElementById("schedule-scenario");select.replaceChildren();for(const id of scenariosFor(v.id)){const labels={regular:"Rotina habitual / não informado",married:"Casamento no jogo",construction:"Obra na fazenda confirmada",moved:"Leo já mora na montanha",roommate:"Krobus mora na fazenda",lowFriendship:"Nenhum jogador tem 6 corações com a dupla indicada",resort:"Visita ao resort confirmada no jogo",vendor:"Vendedor do Festival do Deserto confirmado"};const o=document.createElement("option");o.value=id;dualText(o,labels[id],st(labels[id],"en"));select.append(o)}select.value="regular";for(const id of ["schedule-center","schedule-bus","schedule-joja"])document.getElementById(id).value="unknown";const date=getDate?.();if(date){season.value=({Primavera:"spring",Verão:"summer",Outono:"fall",Inverno:"winter"})[date.season]||"spring";day.value=date.day;year.value=date.year}draw();dialog.showModal()}
  const residents=document.getElementById("special-residents");
  if(residents)for(const v of specialResidents){const card=document.createElement("article");card.className="exp-card";const h=document.createElement("h3");localText(h,v.name);const p=document.createElement("p");localText(p,v.home);const b=document.createElement("button");b.type="button";b.className="secondary";localText(b,"Horários e locais →");b.addEventListener("click",()=>open(v));card.append(h,p,b);residents.append(card)}
  return {open};

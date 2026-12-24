@@ -62,3 +62,10 @@ Em 23/12/2026, a desenvolvedora confirmou a exclusão pelo aplicativo de uma con
 **Ainda não publicar v1.0.0:** confirmar diferentes versões/co-op e recuperação real após falha de gravação, confirmar Safari/iOS e Android, definir um canal privado de suporte do projeto (não divulgar dados pessoais), verificar política de retenção dos prestadores, revisar tradução e horários remanescentes.
 
 A [validação automatizada corrigida](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51466086905) foi aprovada e a desenvolvedora confirmou o funcionamento da atualização de importação em seu teste manual. O lançamento estável permanece condicionado às verificações específicas acima.
+
+## Candidata final — revisão de catálogos e situações especiais
+
+- Inglês ampliado para os dados de todas as expansões e preferências de presentes existentes; alterações não modificam progresso salvo.
+- Filtros extras de situação nas agendas, incluindo chuva verde, visitas confirmadas ao resort, eventos sazonais, mudança de residência, amizade, construção e rotinas após casamento. Os horários são consultivos; quando uma combinação não pode ser confirmada, a ficha aponta a fonte correspondente.
+- Testes automatizados de dados, Chromium e teste de fumaça WebKit móvel programados na CI. A [CI da atualização anterior](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51468235076) foi aprovada.
+- Nenhuma migração SQL. O roteiro de validação preserva os resultados reais já relatados pela desenvolvedora, sem presumir testes não documentados. Antes da tag estável, verificar a nova CI e os itens manuais restantes.

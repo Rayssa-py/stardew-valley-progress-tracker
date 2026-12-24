@@ -53,8 +53,9 @@ export const supabase={auth:{getUser:async()=>({data:{user},error:null}),getSess
 tabs = ["inicio","perfil","centro","perfeicao","relacionamentos","ilha","recados","pesca","receitas","fabricacao","calendario","museu","canais"]
 try:
  with sync_playwright() as p:
+  engine = os.environ.get("BROWSER_ENGINE","chromium")
   executable = os.environ.get("CHROMIUM_BIN")
-  browser = p.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
+  browser = p.webkit.launch(headless=True) if engine=="webkit" else p.chromium.launch(executable_path=executable, headless=True, args=["--no-sandbox"])
   context = browser.new_context(viewport={"width": 1280, "height": 850}, service_workers="block")
   page = context.new_page()
   errors = []
@@ -65,6 +66,26 @@ try:
    elif r.request.url.startswith(base): r.continue_()
    else: r.abort()
   page.context.route("**/*",route)
+  if engine=="webkit":
+   page.set_viewport_size({"width":390,"height":844})
+   page.goto(base+"/index.html")
+   page.locator("#site-language").select_option("en")
+   assert page.locator("#aba-entrar").inner_text()=="Sign in"
+   page.goto(base+"/pages/dashboard.html?farm=12345678-1234-1234-1234-123456789012#perfil")
+   page.locator("#painel-dashboard").wait_for(state="visible",timeout=30000)
+   assert page.locator("#perfil h1").inner_text()=="My profile"
+   page.locator("#power-books").evaluate("(el)=>el.open=true")
+   page.locator("#power-books-search").fill("Animal Catalogue")
+   assert page.locator("#power-books .exp-card:visible").count()==1
+   for tab in tabs:
+    page.evaluate("(tab)=>location.hash=tab",tab)
+    page.locator("#"+tab).wait_for(state="visible")
+    dims=page.evaluate("({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})")
+    assert dims["scroll"]<=dims["w"]+2,(tab,dims)
+   assert not errors,errors
+   print("OK: WebKit móvel simulado, login, tradução, busca e 13 abas responsivas.")
+   browser.close()
+   raise SystemExit(0)
   # Localização das telas reais com autenticação simulada; não envia credenciais.
   page.goto(base+"/index.html")
   page.locator("#site-language").select_option("en")
@@ -226,6 +247,42 @@ try:
   assert page.locator("#schedule-center").is_visible()
   page.keyboard.press("Escape")
   print("OK: inglês e busca nas nozes, recados e horários.")
+  page.evaluate("location.hash='perfil'")
+  page.locator("#perfil").wait_for(state="visible")
+  page.locator("#power-books").evaluate("(el)=>el.open=true")
+  page.locator("#power-books-search").fill("Animal Catalogue")
+  assert page.locator("#power-books .exp-card:visible").count()==1
+  book=page.locator("#power-books .exp-card:visible")
+  assert "Animal Catalogue" in book.inner_text() and "Marnie's Ranch" in book.inner_text()
+  page.locator("#power-books-search").fill("")
+  page.locator("#power-books").evaluate("(el)=>el.open=false")
+  page.evaluate("location.hash='relacionamentos'")
+  page.locator("#relacionamentos").wait_for(state="visible")
+  page.locator("#villager-search").fill("Abigail")
+  page.locator("#villagers .gift-open:visible").first.click()
+  assert "Gifts for Abigail" in page.locator("#gift-title").inner_text()
+  assert "All universally loved gifts" in page.locator("#gift-rules").inner_text()
+  page.locator("#gift-search").fill("Amethyst")
+  assert page.locator("#gift-items .gift-item").count()==1
+  page.keyboard.press("Escape")
+  page.locator("#villager-search").fill("Harvey")
+  page.locator("#villagers button:visible",has_text="Schedules and locations").first.click()
+  page.locator("#schedule-season").select_option("summer")
+  page.locator("#schedule-day").fill("0")
+  page.locator("#schedule-day").dispatch_event("change")
+  page.locator("#schedule-year").fill("1")
+  page.locator("#schedule-year").dispatch_event("change")
+  page.locator("#schedule-weather").select_option("green")
+  assert "Green rain" in page.locator("#schedule-reference").inner_text()
+  assert "Saloon" in page.locator("#schedule-body").inner_text()
+  page.locator("#schedule-weather").select_option("normal")
+  page.locator("#schedule-weekday").select_option("mon")
+  page.locator("#schedule-scenario").select_option("resort")
+  assert "Resort visit confirmed" in page.locator("#schedule-reference").inner_text()
+  page.keyboard.press("Escape")
+  page.locator("#villager-search").fill("")
+  print("OK: livros e presentes em inglês, filtro de chuva verde e visita confirmada ao resort.")
+
 
   assert page.locator("#pesca-items input[aria-label='Caught: Pufferfish']").count()==1
   page.locator("#nav-language").select_option("pt")

@@ -1,11 +1,13 @@
+import {giftEN,giftRuleEN} from "./idioma-v1.js?v=1";
+import {dualText} from "./guias-en.js?v=28";
 import {englishItem,bilingualLabel} from "./catalogos-en.js?v=26";
 import {chooseLanguage,language,localText,refreshLocalized,translate} from "./idioma.js?v=28";
 import {mountLaunch} from "./lancamento.js?v=27";
-import {mountExtras} from "./expansoes.js?v=15";
+import {mountExtras} from "./expansoes.js?v=16";
 import {mountSecrets,mountWaivers} from "./segredos.js?v=17";
 import {mountSkills} from "./habilidades.js?v=15";
 import {mountCenter} from "./centro-avancado.js?v=19";
-import {mountSchedules} from "./rotinas-dados.js?v=20";
+import {mountSchedules} from "./rotinas-dados.js?v=21";
 import {rewards} from "./centro-dados.js?v=13";
 import {supabase} from "./supabase.js";
 import {buscarPerfil,mensagemPerfil,tiposFazenda,animais,farmIdFromURL,editFarmURL,minhasFazendasURL} from "./perfil.js?v=18";
@@ -17,7 +19,7 @@ import {desenharAvatar,normalizarAvatar} from "./avatar.js?v=5";
 import {rooms,bundles,villagers,goals,normalize,clamp,bundleCount,centerCount,centerMax,friendshipCount,goalCount,basePerfection,perfection} from "./progresso-dados.js?v=18";
 import {catalogs,toggleCatalog,catalogTotal} from "./catalogos.js?v=9";
 import {pixelItem,genericPortrait} from "./pixel-icons.js?v=24";
-import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=9";
+import {giftTastes,universalGifts,giftLevels,individualGiftItems,villagerWiki} from "./presentes.js?v=10";
 
 const $=id=>document.getElementById(id);
 const create=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined){if(typeof txt==="string"&&translate(txt,"en")!==txt)localText(el,txt);else el.textContent=txt}return el};
@@ -120,38 +122,38 @@ function renderGoals(){
 
 let activeVillager=null,activeGift="love";
 function giftTile(name){
- const el=create("li","gift-item");el.append(thumb(name,""),localizedItem(create("span","",name),name));return el;
+ const el=create("li","gift-item");el.append(thumb(name,""),dualText(create("span"),name,giftEN[name]||name));return el;
 }
 function openGifts(v){
- activeVillager=v;activeGift="love";$("gift-title").textContent="Presentes de "+v.name;
- $("gift-portrait").replaceChildren(genericPortrait(v.id));$("gift-portrait").href=villagerWiki(v.id);$("gift-portrait").setAttribute("aria-label","Consultar retrato oficial de "+v.name+" na Wiki");$("gift-wiki").href=villagerWiki(v.id);
+ activeVillager=v;activeGift="love";dualText($("gift-title"),"Presentes de "+v.name,"Gifts for "+translate(v.name,"en"));
+ $("gift-portrait").replaceChildren(genericPortrait(v.id));$("gift-portrait").href=villagerWiki(v.id);$("gift-portrait").dataset.ptAria="Consultar retrato oficial de "+v.name+" na Wiki";$("gift-portrait").dataset.enAria="View "+translate(v.name,"en")+"’s official portrait on the Wiki";$("gift-portrait").setAttribute("aria-label",navLang==="en"?$("gift-portrait").dataset.enAria:$("gift-portrait").dataset.ptAria);$("gift-wiki").href=villagerWiki(v.id);
  $("gift-search").value="";renderGifts();$("gift-dialog").showModal();$("gift-search").focus();
 }
 function renderGifts(){
  if(!activeVillager)return;
  const id=activeVillager.id,level=giftLevels.find(l=>l.id===activeGift),data=giftTastes[id]?.[activeGift];
  $("gift-tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gift===activeGift)));
- $("gift-category").textContent=level.name+" · "+level.points+" pontos de amizade";
+ dualText($("gift-category"),level.name+" · "+level.points+" pontos de amizade",translate(level.name,"en")+" · "+level.points+" friendship points");
  const query=searchText($("gift-search").value.trim());
  const individual=individualGiftItems(id,activeGift);
- const matches=name=>[name,...["shipping","fishing","cooking","crafting","museum"].map(k=>englishItem(k,name))].some(n=>searchText(n).includes(query));
+ const matches=name=>[name,giftEN[name]||name].some(n=>searchText(n).includes(query));
  const matched=individual.filter(matches);
  $("gift-items").replaceChildren(...matched.map(giftTile));
  $("gift-empty").hidden=matched.length>0;
- const rules=(data?.rules||[]);$("gift-rules").replaceChildren(...rules.map(rule=>create("li","",rule)));
+ const rules=(data?.rules||[]);$("gift-rules").replaceChildren(...rules.map(rule=>dualText(create("li"),rule,giftRuleEN[rule]||rule)));
  $("gift-rules-box").hidden=rules.length===0;
  // A lista universal é separada: regras e preferências individuais prevalecem.
  const universal=universalGifts[activeGift];
  $("gift-universal").hidden=activeGift==="love";
  $("gift-universal-items").replaceChildren(...universal.items.filter(matches).map(giftTile));
- $("gift-universal-rules").replaceChildren(...universal.rules.map(r=>create("li","",r)));
+ $("gift-universal-rules").replaceChildren(...universal.rules.map(r=>dualText(create("li"),r,giftRuleEN[r]||r)));
  $("gift-universal").open=!!query;
 }
 for(const g of giftLevels){
  const button=create("button","gift-tab",g.icon+" "+g.name);button.dataset.gift=g.id;button.type="button";
  button.addEventListener("click",()=>{activeGift=g.id;renderGifts()});$("gift-tabs").append(button);
 }
-$("gift-search").addEventListener("input",renderGifts);
+$("gift-search").addEventListener("input",renderGifts);langSelect.addEventListener("change",()=>{if(activeVillager)renderGifts()});
 $("gift-close").addEventListener("click",()=>$("gift-dialog").close());
 $("gift-dialog").addEventListener("close",()=>{activeVillager=null});
 

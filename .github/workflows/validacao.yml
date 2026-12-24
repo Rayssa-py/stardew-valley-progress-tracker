@@ -37,3 +37,18 @@ jobs:
           name: imagens-validacao
           path: imagens-validacao/
           if-no-files-found: ignore
+  webkit-mobile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar WebKit
+        run: |
+          pip install playwright==1.58.0
+          python -m playwright install --with-deps webkit
+      - name: Verificar interface móvel no WebKit
+        run: python tests/navegador.py
+        env:
+          BROWSER_ENGINE: webkit

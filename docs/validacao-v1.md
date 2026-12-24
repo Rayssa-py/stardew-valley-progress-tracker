@@ -134,3 +134,21 @@ A [execução corrigida](https://github.com/Rayssa-py/stardew-valley-progress-tr
 - [ ] Conferir a CI no GitHub; o teste de navegador usa dados simulados e não substitui a confirmação no site publicado.
 
 Os testes de dados locais incluem os 67 grupos de nozes (130 nozes), os 38 recados/fragmentos e as variantes de horários acima. Ainda não é uma agenda completa; expansões, presentes e alguns controles seguem com tradução parcial.
+
+### Validação da candidata final — 23/12/2026
+
+| Verificação | Estado |
+| --- | --- |
+| Cadastro/login, Google, recuperação, exclusão de conta descartável | Confirmado pela desenvolvedora nas etapas anteriores |
+| Sincronização, aviso de conflito, bloqueio de acesso e responsividade móvel | Relatados como funcionais; casos específicos em ambiente real não documentados permanecem abertos |
+| Importação ampliada de save/perfil/pets | Fluxo principal confirmado no site; versão/plataforma não informadas |
+| Traduções das expansões e presentes | Teste de cobertura local aprovado; teste visual automatizado incluído |
+| Filtros de situação dos moradores | Teste local aprovado; recorrência sazonal e exceções consultivas, não agenda exaustiva |
+| GitHub Actions da revisão anterior | [Aprovado](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51468235076) |
+| CI desta revisão, incluindo teste WebKit em viewport móvel | A confirmar |
+| Safari/iOS e Chrome/Android reais, importação de save co-op/variações de versões | A confirmar apenas os cenários ainda não realizados |
+| Canal privado de suporte, revisão de retenção e acessibilidade real | A confirmar, sem divulgar dados pessoais |
+
+Teste manual focado: em inglês, abra Meu perfil → Livros de poder e procure Animal Catalogue; em Relacionamentos, abra os presentes de Abigail e procure Amethyst; confira Harvey no verão com chuva verde no primeiro ano, Robin com obra confirmada, Leo após mudança, Leah no dia 15 do inverno. Compare com português e confirme que não houve alteração das marcações. Não é necessário repetir o teste real de exclusão já aprovado, salvo regressão nessa funcionalidade.
+
+O teste WebKit em Linux aproxima a engine usada pelo Safari, mas não substitui instalação de PWA, importação e rede em dispositivo iOS. Não apresentar uma garantia de segurança nem declarar v1.0.0 oficial até a decisão de lançamento informada pelos resultados.

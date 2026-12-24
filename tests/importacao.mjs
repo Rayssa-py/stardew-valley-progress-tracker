@@ -134,3 +134,36 @@ assert.match(resolveSchedule("Leah",{weekday:"mon"}).route,/11:00 Armazém/);
 assert.match(resolveSchedule("Leah",{weather:"rain"}).route,/16:00 Sai para o Saloon/);
 assert.match(resolveSchedule("Shane",{weekday:"thu",joja:"closed"}).route,/09:00 Cozinha/);
 console.log("OK: traduções das 67 fontes, 38 recados/fragmentos e condições de horários.");
+
+import * as expansions from "../js/expansoes-dados.js";
+import {giftTastes,universalGifts} from "../js/presentes.js";
+import {expansionEN,giftEN,giftRuleEN} from "../js/idioma-v1.js";
+import {scenariosFor,nightVisitors,desertVisitors} from "../js/rotinas-especiais.js";
+for(const group of ["mastery","books","powers","qi","buildings","house","renovations","achievements"])for(const row of expansions[group]){
+ for(const field of ["name","detail","group","materials","source"]){if(row[field]&&field!=="source"||row[field]&&field==="source"&&group!=="mastery")assert.ok(Object.hasOwn(expansionEN,row[field]),group+" "+row[field]);}
+ for(const o of row.objectives||[])assert.ok(Object.hasOwn(expansionEN,o.label),o.label);
+}
+for(const tastes of [...Object.values(giftTastes),universalGifts])for(const level of Object.values(tastes)){
+ for(const item of level.items)assert.ok(Object.hasOwn(giftEN,item),item);
+ for(const rule of level.rules)assert.ok(Object.hasOwn(giftRuleEN,rule),rule);
+}
+assert.ok(giftTastes.Sam.hate.items.includes("Minério de Irídio"));
+assert.ok(giftTastes.Vincent.dislike.items.includes("Inhame"));
+assert.equal(giftEN["Minério de Irídio"],"Iridium Ore");
+assert.ok(!Object.keys(giftEN).some(x=>x==="Name"||x.includes("[[")));
+assert.match(resolveSchedule("Harvey",{season:"summer",weather:"green",year:1}).route,/Saloon/);
+assert.match(resolveSchedule("Harvey",{season:"summer",weather:"green",year:2}).label,/anos seguintes/);
+assert.equal(resolveSchedule("Leah",{season:"winter",day:15}).eventPage,"Night_Market");
+assert.match(resolveSchedule("Sandy",{season:"fall",day:15,bus:"yes"}).route,/13:00 Passeio/);
+assert.match(resolveSchedule("Harvey",{season:"spring",day:15,bus:"yes"}).route,/Posto médico/);
+assert.match(resolveSchedule("Robin",{scenario:"construction",weather:"rain"}).route,/Obra na fazenda/);
+assert.match(resolveSchedule("Krobus",{scenario:"roommate",weather:"rain"}).route,/Varanda/);
+assert.match(resolveSchedule("Leo",{scenario:"moved",weekday:"tue"}).route,/Museu/);
+assert.match(resolveSchedule("Abigail",{scenario:"lowFriendship",season:"summer",day:25}).route,/Sebastian/);
+assert.match(resolveSchedule("Harvey",{scenario:"resort",weekday:"mon"}).route,/11:00 Resort/);
+assert.match(resolveSchedule("Harvey",{scenario:"resort",weekday:"tue"}).label,/não garantida/);
+assert.match(resolveSchedule("Leah",{scenario:"vendor",season:"winter",day:15}).label,/indisponível/);
+assert.match(resolveSchedule("Leah",{scenario:"married",season:"winter",day:15}).label,/casamento/);
+assert.ok(scenariosFor("Robin").includes("construction"));
+assert.ok(nightVisitors[17].includes("Sam")&&desertVisitors[16].includes("Robin"));
+console.log("OK: todos os textos de expansões e presentes, festivais e situações especiais.");

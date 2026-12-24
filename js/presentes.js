@@ -251,7 +251,7 @@ export const giftTastes={
         "Raiz de Inverno"
       ],
       "rules": [
-        "Todos os Neutros Universais (exceto Periódico Trimestral de Combate e Compêndio de Monstros",
+        "Todos os Neutros Universais (exceto Periódico Trimestral de Combate e Compêndio de Monstros)",
         "Todos os Leites"
       ]
     },
@@ -396,7 +396,7 @@ export const giftTastes={
     },
     "hate": {
       "items": [
-        "[[Minério de {rídio]]",
+        "Minério de Irídio",
         "Barra de Cobre",
         "Barra de Ferro",
         "Barra de Irídio",
@@ -616,10 +616,7 @@ export const giftTastes={
         "Raiz-forte"
       ],
       "rules": [
-        "Todos os Gostos Universais (exceto:",
-        "Minerais de coleta além de Cristal de Terra",
-        "Gemas além de Diamante e Fragmento Prismático",
-        "Hash Brown, Biscoitos, Bolo Rosa, Carpa-surpresa, Hambúrguer de Sobrevivência, Panquecas, Pizza, Pudim de Arroz, Sorvete, e Tortilha)",
+        "Todos os Gostos Universais (exceto minerais de coleta além de Cristal de Terra, gemas além de Diamante e Fragmento Prismático, Hash Brown, Biscoitos, Bolo Rosa, Carpa-surpresa, Hambúrguer de Sobrevivência, Panquecas, Pizza, Pudim de Arroz, Sorvete e Tortilha)",
         "Todos os Ovos (exceto Ovo Nulo)",
         "Todas as Frutas",
         "Todos os Leites"
@@ -2081,7 +2078,7 @@ export const giftTastes={
         "Gengibre",
         "Inhame da Neve",
         "Morel",
-        "Name",
+        "Inhame",
         "Quartzo",
         "Raiz de Inverno"
       ],
