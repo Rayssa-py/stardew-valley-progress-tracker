@@ -145,7 +145,7 @@ Os testes de dados locais incluem os 67 grupos de nozes (130 nozes), os 38 recad
 | Traduções das expansões e presentes | Teste de cobertura local aprovado; teste visual automatizado incluído |
 | Filtros de situação dos moradores | Teste local aprovado; recorrência sazonal e exceções consultivas, não agenda exaustiva |
 | GitHub Actions da revisão anterior | [Aprovado](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51468235076) |
-| CI desta revisão, incluindo teste WebKit em viewport móvel | A confirmar |
+| CI desta revisão, incluindo teste WebKit em viewport móvel | [Aprovada nos dois jobs](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51470628794) |
 | Safari/iOS e Chrome/Android reais, importação de save co-op/variações de versões | A confirmar apenas os cenários ainda não realizados |
 | Canal privado de suporte, revisão de retenção e acessibilidade real | A confirmar, sem divulgar dados pessoais |
 
@@ -154,3 +154,5 @@ Teste manual focado: em inglês, abra Meu perfil → Livros de poder e procure A
 O teste WebKit em Linux aproxima a engine usada pelo Safari, mas não substitui instalação de PWA, importação e rede em dispositivo iOS. Não apresentar uma garantia de segurança nem declarar v1.0.0 oficial até a decisão de lançamento informada pelos resultados.
 
 Na [primeira CI desta revisão](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51470220477), os testes de dados e WebKit móvel passaram. O teste Chromium chegou à ficha de presentes em inglês, mas Escape no campo de pesquisa não fechou o diálogo; o teste seguinte ficou bloqueado pelo diálogo ainda aberto. A sequência foi corrigida para usar o botão de fechar e verificar que o diálogo realmente desapareceu. Mantivemos a verificação de Escape em outros diálogos e as demais asserções.
+
+A [segunda execução](https://github.com/Rayssa-py/stardew-valley-progress-tracker/actions/runs/51470628794) terminou com sucesso nos dois jobs: testes (sintaxe, dados, Chromium) e webkit-mobile. Os resultados são do código validado; estes ajustes de documentação apenas registram a evidência.
